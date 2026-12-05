@@ -134,6 +134,7 @@ h3{font:900 italic 28px Rubik,system-ui,sans-serif;margin:0}
  <div class="srow"><span>Flip speed</span><div class="stp"><button data-k="spd" data-d="-1" aria-label="Slower flips">−</button><b id="sv-spd"></b><button data-k="spd" data-d="1" aria-label="Faster flips">+</button></div></div>
  <div class="srow"><span>Spin speed</span><div class="stp"><button data-k="tws" data-d="-1" aria-label="Slower spins">−</button><b id="sv-tws"></b><button data-k="tws" data-d="1" aria-label="Faster spins">+</button></div></div>
  <div class="srow"><span>Replay</span><div class="seg" role="radiogroup" aria-label="Replay camera"><button data-rc="cine" role="radio">Cinematic</button><button data-rc="still" role="radio">Still</button></div></div>
+ <div class="srow"><span>Gravity</span><div class="seg" role="radiogroup" aria-label="Gravity"><button data-gv="og" role="radio">OG</button><button data-gv="float" role="radio">Floaty</button></div></div>
  <div class="srow"><span>Classic camera</span><button class="tog" id="ccT" aria-label="Classic camera, close and high over your shoulder"><i></i></button></div>
  <div class="srow"><span>Slow mo</span><button class="tog" id="sloT" aria-label="Slow motion in the air"><i></i></button></div>
  <div class="srow"><span>Sound</span><button class="tog" id="sndT" aria-label="Sound"><i></i></button></div>
@@ -164,7 +165,7 @@ const $=s=>document.querySelector(s);
 const PI=Math.PI,TAU=PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 const wrap=a=>{a=(a+PI)%TAU;if(a<0)a+=TAU;return a-PI};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const SHIN=.68,VOT=.15,G=14,AIR_TS=.85,AIR_F=.8,EDGE_ANG=.96,VMAX=8,VFLAT=7.8,VHAND=6.8,SPIN0=2.65,OMEGA0=2.6,ZD=[-6,2.5],STEP=1/120,LV0=.32,LW=1.4,LFALL=1,CROUCH_T=.25;
+const SHIN=.68,VOT=.15,G=14,AIR_TS=.85,EDGE_ANG=.96,VMAX=8,VFLAT=7.8,VHAND=6.8,SPIN0=2.65,OMEGA0=2.6,ZD=[-6,2.5],STEP=1/120,LV0=.32,LW=1.4,LFALL=1,CROUCH_T=.25;
 /* gym: a springboard launches ~1.5x a flat jump's height. trampolines: the first jump is a little springier than the floor, each pumped bounce adds TPUMP m
    of height up to TMAX above the bed, an unpumped one keeps TDECAY of it, and below TSTICK you stick it. BT = time on the bed per bounce.
    TAP = how long before touchdown a press counts as the tap for the next bounce, TRTOL = how far off upright the bed still takes you */
@@ -177,7 +178,7 @@ const HEART=f=>`<svg viewBox="0 0 20 20"><path d="M10 17.5S2 12.6 2 7.2A4.2 4.2 
 const STAR=f=>`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="${f?'#ffc94d':'rgba(255,255,255,.15)'}"/></svg>`;
 
 /* ---------- save ---------- */
-const DEF={coins:0,unlocked:1,stars:{},best:{},jp:0,fs:0,outfit:0,owned:[0],snd:1,plays:0,f1:0,f2:3,fl:'back',face:1,map:0,spot:0,freeBest:0,seenFree:0,spd:1,tws:1,rcam:'cine',slo:0,mv:{},blood:1,ccam:0};
+const DEF={coins:0,unlocked:1,stars:{},best:{},jp:0,fs:0,outfit:0,owned:[0],snd:1,plays:0,f1:0,f2:3,fl:'back',face:1,map:0,spot:0,freeBest:0,seenFree:0,spd:1,tws:1,rcam:'cine',slo:0,mv:{},blood:1,ccam:0,grav:'float'};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('stickit-v1')||'{}'))}catch(e){S=Object.assign({},DEF)}S.mv=Object.assign({},S.mv);
 const save=()=>{try{localStorage.setItem('stickit-v1',JSON.stringify(S))}catch(e){}};
 /* the old paid Spin speed upgrade is now the free flip speed control: refund it */
@@ -194,12 +195,13 @@ const upCost=l=>(l+1)*150;
 
 /* ---------- audio ---------- */
 let AC=null;
+const airF=()=>S.grav==='og'?1:.9;
 const ac=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC};
 function tone(f,d,type,vol,f2){const a=ac();if(!a||!S.snd)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 let NB=null;
 function noise(d,vol,f,f2,q){const a=ac();if(!a||!S.snd)return;if(!NB){NB=a.createBuffer(1,a.sampleRate,a.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
  const t=a.currentTime,s=a.createBufferSource(),bq=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;bq.type='bandpass';bq.Q.value=q||1;bq.frequency.setValueAtTime(f,t);if(f2)bq.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(bq).connect(g).connect(a.destination);s.start(t);s.stop(t+d)}
-const sfx={jump(){noise(.35,.35,500,2600,.8)},kick(){tone(170,.12,'sine',.55,70);noise(.08,.3,700,200)},flip(){noise(.18,.18,900,2200,2)},land(){tone(140,.2,'sine',.6,45);noise(.12,.3,300,120)},
+const sfx={jump(){noise(.35,.35,500,2600,.8)},kick(){tone(170,.12,'sine',.55,70);noise(.08,.3,700,200)},flip(){noise(.18,.18,900,2200,2)},land(k=0){tone(140,.2,'sine',.6,45);noise(.12,.3,300,120);tone(62,.16+.14*k,'sine',.3+.5*k,30)},
  win(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.16),i*75))},crash(){noise(.6,.7,380,70,.6);tone(95,.35,'square',.12,40)},boing(d){tone(70+d*60,.28,'sine',.45,190+d*160);noise(.1,.12,400,150)},pump(){tone(300,.12,'triangle',.18,520)},foam(){noise(.45,.45,900,180,.5);tone(110,.2,'sine',.2,60)},
  click(){tone(660,.05,'square',.05)},grab(){tone(540,.09,'triangle',.3,360);noise(.07,.22,2600,1300,3)},coin(){tone(1250,.08,'square',.07);setTimeout(()=>tone(1680,.14,'square',.07),70)},bad(){tone(300,.25,'sawtooth',.1,150)}};
 
@@ -341,7 +343,7 @@ const L=Array.from({length:15},()=>new V3()),W=Array.from({length:15},()=>new V3
 // pose = [hipL,hipR,kneeL,kneeR,shoulderL,shoulderR,elbowL,elbowR]
 const STAND=[.05,-.05,.08,.1,.12,.08,.25,.3],CROUCH=[1.25,1.2,2.1,2.1,-.7,-.78,.2,.25],OPEN=[.3,.28,.45,.42,1.95,1.85,.3,.3],
  TUCK=[2.35,2.3,2.55,2.55,.55,.5,.1,.1],PIKE=[2.2,2.2,.05,.05,1.35,1.3,0,0],LAYOUT=[-.18,-.14,.05,.05,3,2.95,.05,.05],ARMSIN=[-.05,-.05,.05,.05,.3,.3,2.4,2.4],SPINP=[.18,.15,.3,.3,.25,.25,2.5,2.5],
- LAND=[1.05,1,1.75,1.75,1.3,1.25,.25,.25],HANG=[0,0,.15,.15,PI,PI,0,0],HANDP=[0,0,.05,.05,PI,PI,0,0];
+ LAND=[1.05,1,1.75,1.75,1.3,1.25,.25,.25],HEAVY=[1.6,1.55,2.4,2.4,.95,.9,.55,.55],HANG=[0,0,.15,.15,PI,PI,0,0],HANDP=[0,0,.05,.05,PI,PI,0,0];
 /* knees giving on a trampoline bed: most of the way to a landing crouch */
 const BNC=LAND.map((v,i)=>v*.6+[.05,-.05,.08,.1,.12,.08,.25,.3][i]*.4);
 const SPINB=[...LAYOUT.slice(0,4),...ARMSIN.slice(4)];
@@ -680,7 +682,7 @@ function buildGym(m){newWorld();const v=mapVar(m),day=v.k==='day';setTheme(v.the
 /* ---------- game state ---------- */
 let simT=0,FOAMB=[];
 let mode='level',st='menu',paused=false,jIdx=0,hearts=3,lvlScore=0,stT=0,lastRes=null,menuT=0,curLevel=1,spot={t:'edge',x:0,y:40,bx:0,by:0};
-const _vo=new V3(),ch={P:new V3(),v:new V3(),vo:new V3(),th:0,Lm:0,ph:0,ph0:0,tw:false,twT:0,twS:0,h:0,holdT:0,blend:1,from:STAND,charge:0,cT:0,lam:0,lv:0,slot:1,kicks:0,kickCD:0,ut:[0,0,0,0,0],al:0,av:0,hold:false,foot:new V3(),landTh:0,landPose:STAND.slice(),lastFlip:0,base:0,bar:{x:0,y:0},catches:0,preH:0,ign:[],cb:1,kp:0,wd:0,rel:0,ex:0};
+const _vo=new V3(),ch={P:new V3(),v:new V3(),vo:new V3(),lp:[0,0,0,0,0,0,0,0],imp:0,th:0,Lm:0,ph:0,ph0:0,tw:false,twT:0,twS:0,h:0,holdT:0,blend:1,from:STAND,charge:0,cT:0,lam:0,lv:0,slot:1,kicks:0,kickCD:0,ut:[0,0,0,0,0],al:0,av:0,hold:false,foot:new V3(),landTh:0,landPose:STAND.slice(),lastFlip:0,base:0,bar:{x:0,y:0},catches:0,preH:0,ign:[],cb:1,kp:0,wd:0,rel:0,ex:0};
 const cj=Array.from({length:15},()=>new V3());
 const rp=Array.from({length:15},()=>new V3()),rq=Array.from({length:15},()=>new V3()),rg=new Array(15).fill(false);
 const STK=[[1,2],[1,3],[1,4],[3,4],[3,5],[5,7],[4,6],[6,8],[2,9],[2,10],[9,10],[9,11],[11,13],[10,12],[12,14],[3,9],[4,10],[3,10],[4,9],[1,9],[1,10],[2,3],[2,4],[0,3],[0,4]].map(s=>[s[0],s[1],0]);
@@ -748,11 +750,12 @@ function ftip(n){const f=FLIPS[n===1?S.f1:S.f2];tip(`Button ${n}: ${f.n}`+(f.x?`
  for(const ev of ['touchstart','touchend'])b.addEventListener(ev,e=>{if(!wasReady)noLoupe(e)},{passive:false})});
 /* settings panel: one row per setting, add new rows here */
 function stepSet(k,d){let i=SPDS.indexOf(S[k]);if(i<0)i=2;const n=clamp(i+d,0,SPDS.length-1);if(n===i)return false;S[k]=SPDS[n];save();sfx.click();syncSet();return true}
-function syncSet(){for(const k of ['spd','tws']){const i=SPDS.indexOf(S[k]);$('#sv-'+k).textContent=S[k]+'×';$(`[data-k="${k}"][data-d="-1"]`).disabled=i===0;$(`[data-k="${k}"][data-d="1"]`).disabled=i===SPDS.length-1}document.querySelectorAll('[data-rc]').forEach(b=>{const on=b.dataset.rc===S.rcam;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});$('#sndT').classList.toggle('on',!!S.snd);$('#sndT').setAttribute('aria-pressed',S.snd?'true':'false');$('#sloT').classList.toggle('on',!!S.slo);$('#sloT').setAttribute('aria-pressed',S.slo?'true':'false');$('#bldT').classList.toggle('on',!!S.blood);$('#bldT').setAttribute('aria-pressed',S.blood?'true':'false');$('#ccT').classList.toggle('on',!!S.ccam);$('#ccT').setAttribute('aria-pressed',S.ccam?'true':'false')}
+function syncSet(){for(const k of ['spd','tws']){const i=SPDS.indexOf(S[k]);$('#sv-'+k).textContent=S[k]+'×';$(`[data-k="${k}"][data-d="-1"]`).disabled=i===0;$(`[data-k="${k}"][data-d="1"]`).disabled=i===SPDS.length-1}document.querySelectorAll('[data-gv]').forEach(b=>{const on=b.dataset.gv===S.grav;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});document.querySelectorAll('[data-rc]').forEach(b=>{const on=b.dataset.rc===S.rcam;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});$('#sndT').classList.toggle('on',!!S.snd);$('#sndT').setAttribute('aria-pressed',S.snd?'true':'false');$('#sloT').classList.toggle('on',!!S.slo);$('#sloT').setAttribute('aria-pressed',S.slo?'true':'false');$('#bldT').classList.toggle('on',!!S.blood);$('#bldT').setAttribute('aria-pressed',S.blood?'true':'false');$('#ccT').classList.toggle('on',!!S.ccam);$('#ccT').setAttribute('aria-pressed',S.ccam?'true':'false')}
 function openSettings(){syncSet();$('#setWrap').hidden=false;sfx.click()}
 function closeSettings(){$('#setWrap').hidden=true;save()}
 $('#setWrap').addEventListener('pointerdown',e=>{if(e.target.id==='setWrap'){e.preventDefault();closeSettings()}});
 document.querySelectorAll('#setP [data-k]').forEach(b=>b.onclick=()=>stepSet(b.dataset.k,+b.dataset.d));
+document.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>{if(S.grav===b.dataset.gv)return;S.grav=b.dataset.gv;save();syncSet();sfx.click()});
 document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{if(S.rcam===b.dataset.rc)return;S.rcam=b.dataset.rc;save();syncSet();sfx.click()});
 $('#sndT').onclick=()=>{S.snd=S.snd?0:1;save();syncSet();sfx.click()};$('#sloT').onclick=()=>{S.slo=S.slo?0:1;save();syncSet();sfx.click()};$('#bldT').onclick=()=>{S.blood=S.blood?0:1;if(!S.blood)bloodClear();save();syncSet();sfx.click()};$('#ccT').onclick=()=>{S.ccam=S.ccam?0:1;save();syncSet();camSnap=true;sfx.click()};$('#setX').onclick=closeSettings;$('#setB').onclick=openSettings;
 $('#replayB').onclick=()=>{sfx.click();startReplay(lastRec)};
@@ -784,21 +787,21 @@ function launchBar(){const a=ch.al,av=ch.av,rc=.88,k=1.12*(1+.045*S.jp);ch.from=
 /* ---------- landing / crash ---------- */
 /* debug: last crashes with how far the body was from any surface */
 const CRASHLOG=[],DBG={};function surfGap(){let m=9;for(const p of W){for(const b of CB){const dx=Math.max(b.x0-p.x,0,p.x-b.x1),dy=Math.max(p.y-b.top,b.bot!==undefined?b.bot-p.y:0,0);m=Math.min(m,Math.hypot(dx,dy))}for(const c of CR)m=Math.min(m,Math.hypot(p.x-c.x,p.y-c.y)-c.r)}return m}
-function crash(why){CRASHLOG.push({from:st,why:why||ch.why||'',x:+ch.P.x.toFixed(2),y:+ch.P.y.toFixed(2),gap:+surfGap().toFixed(2),t:+stT.toFixed(2),th:+wrap(ch.th).toFixed(2)});if(CRASHLOG.length>60)CRASHLOG.shift();ch.vc=ch.ps=st==='charge'?0:ch.v.length();{const u=Math.min(1,(simT-ch.tOff)/VOT),k=st==='air'?(1-u)*(1-u):0;for(let i=0;i<15;i++){rp[i].copy(W[i]).addScaledVector(ch.vo,k);rq[i].copy(Wp[i]).addScaledVector(ch.vo,k)}}ch.vo.set(0,0,0);ragCapV(Math.max(ch.vc,3)*1.15);st='crash';stT=0;STK.forEach(s=>s[2]=rp[s[0]].distanceTo(rp[s[1]]));ragSettle();
+function crash(why){CRASHLOG.push({from:st,why:why||ch.why||'',x:+ch.P.x.toFixed(2),y:+ch.P.y.toFixed(2),gap:+surfGap().toFixed(2),t:+stT.toFixed(2),th:+wrap(ch.th).toFixed(2)});if(CRASHLOG.length>60)CRASHLOG.shift();ch.vc=ch.ps=st==='charge'?0:ch.v.length();{const u=Math.min(1,(simT-ch.tOff)/VOT),k=st==='air'?(1-u)*(1-u):0;for(let i=0;i<15;i++){rp[i].copy(W[i]).addScaledVector(ch.vo,k);rq[i].copy(Wp[i]).addScaledVector(ch.vo,k)}}ch.vo.set(0,0,0);ragCapV(Math.max(ch.vc,3)*1.15);camKick(1+4*clamp((ch.vc-8)/12,0,1));st='crash';stT=0;STK.forEach(s=>s[2]=rp[s[0]].distanceTo(rp[s[1]]));ragSettle();
  $('#trick').textContent='';sfx.crash();$('#meter').hidden=true;$('#fpHint').textContent='';if(mode==='level'){hint('');toast(why?'TOO FAR':'BAILED',why?'You leaned off':'');markGhost()}}
 function markGhost(){const j=J(),b=lvl.b[j.to],fx=(W[13].x+W[14].x)/2;if(fx>b.x0&&fx<b.x1){ghost.position.set(fx,b.top+.03,-.2);ghost.visible=true}}
 function land(b,nf){if(b.tramp&&st==='air'){bounceIn(b,nf);return}const a=wrap(ch.th),d=ch.ph-ch.ph0,twOk=Math.abs(d-Math.round(d/PI)*PI)<.55;
  if(Math.abs(a)>(b.rod?.6:.78)||!twOk){ch.why=!twOk?'twist':'angle';crash();return}
- const fx=b.rod?b.rod.x:(W[13].x+W[14].x)/2;ch.foot.set(fx,b.top,0);ch.landTh=a;ch.landPose=cur.slice();ch.ph=ch.ph0+Math.round(d/PI)*PI;ch.tw=false;stT=0;
- $('#trick').textContent='';sfx.land();
+ const fx=b.rod?b.rod.x:(W[13].x+W[14].x)/2;ch.foot.set(fx,b.top,0);ch.landTh=a;ch.landPose=cur.slice();ch.imp=clamp((-ch.v.y-7)/11,0,1);camKick(1+3*ch.imp);mix(LAND,HEAVY,ch.imp,ch.lp);ch.ph=ch.ph0+Math.round(d/PI)*PI;ch.tw=false;stT=0;
+ $('#trick').textContent='';sfx.land(ch.imp);
  if(mode==='free'){st='landed';sfx.win();const r=score(a,null);const coins=Math.floor(r.pts/30);S.coins+=coins;const best=r.pts>S.freeBest;if(best)S.freeBest=r.pts;S.seenFree=1;save();
   return}
  hint('');const j=J();markGhost();
  if(b===lvl.b[j.from]){st='short';toast('TOO SHORT','Free retry');return}
  if(fx<j.z0||fx>j.z1){st='missed';sfx.bad();toast('OFF THE MARK','−1 heart');return}
  st='landed';burst(j.fx,b.top+2.4);sfx.win();const r=score(a,j);lvlScore+=r.pts;lastRes=r;hud();toast(r.prec[0].toUpperCase()+'!','+'+r.pts)}
-/* seconds (game time, so AIR_F included) until the lower foot reaches the trampoline bed below it, 9 if there isn't one */
-function bedETA(){const fy=Math.min(W[13].y,W[14].y),fx=(W[13].x+W[14].x)/2;for(const b of CB)if(b.tramp&&fx>b.x0-.3&&fx<b.x1+.3&&fy>=b.t0-.05){const v=ch.v.y;return (v+Math.sqrt(v*v+2*G*(fy-b.t0)))/G/AIR_F}return 9}
+/* seconds (game time, so airF() included) until the lower foot reaches the trampoline bed below it, 9 if there isn't one */
+function bedETA(){const fy=Math.min(W[13].y,W[14].y),fx=(W[13].x+W[14].x)/2;for(const b of CB)if(b.tramp&&fx>b.x0-.3&&fx<b.x1+.3&&fy>=b.t0-.05){const v=ch.v.y;return (v+Math.sqrt(v*v+2*G*(fy-b.t0)))/G/airF()}return 9}
 function bedsUp(){for(const b of CB)if(b.tramp){b.top=b.t0;if(b.bed)b.bed.position.y=b.t0}}
 /* trampoline: a feet-first touchdown starts a bounce. tap as you touch down to pump higher, hold through it to push off toward the foam pit or mat
    ahead, press nothing and the bounces die down until you stick it. flips from every bounce add up into one combo */
@@ -806,7 +809,7 @@ function bounceIn(b,nf){const a=wrap(ch.th),d=ch.ph-ch.ph0,twOk=Math.abs(d-Math.
  if(Math.abs(a)>TRTOL||!twOk){ch.why=!twOk?'twist':'angle';crash();return}
  const n=Math.round((ch.th-ch.base)/TAU);ch.preH+=Math.abs(n)*2;ch.base+=n*TAU;ch.maxF=Math.max(ch.maxF,Math.abs(n));ch.lastFlip=0;ch.bnc++;
  ch.ph=ch.ph0+Math.round(d/PI)*PI;ch.tw=false;ch.tb=b;ch.tH=ch.v.y*ch.v.y/(2*G);ch.tIn=simT;ch.landTh=ch.th-ch.base;ch.landPose=cur.slice();if(nf)mix(ch.landPose,BNC,.7,ch.landPose);
- ch.tD=clamp(.1+.032*Math.abs(ch.v.y),.12,.5);ch.foot.set(clamp((W[13].x+W[14].x)/2,b.x0+.35,b.x1-.35),b.t0,0);st='bounce';stT=0;$('#trick').textContent='';sfx.boing(ch.tD)}
+ ch.tD=clamp(.1+.032*Math.abs(ch.v.y),.12,.5);ch.foot.set(clamp((W[13].x+W[14].x)/2,b.x0+.35,b.x1-.35),b.t0,0);st='bounce';stT=0;$('#trick').textContent='';sfx.boing(ch.tD);camKick(.5+4*(ch.tD-.12))}
 /* a press from TAP s before touchdown on is the tap: pump, and if you're still holding .1 s after the bed throws you, you're flipping.
    a hold from before that, still held when the bed throws you = push off */
 function bounceOut(){const b=ch.tb,pump=ch.pDn>=(ch.ap||ch.tIn-TAP),push=!pump&&ch.hold&&b.push!==undefined;
@@ -816,7 +819,7 @@ function bounceOut(){const b=ch.tb,pump=ch.pDn>=(ch.ap||ch.tIn-TAP),push=!pump&&
  if(push)vx=(b.push-ch.foot.x)/((vy+Math.sqrt(vy*vy+2*G*(b.t0-b.pushY)))/G);else vx=clamp((cx-ch.foot.x)*G/(2*vy)*.6,-1.5,1.5);
  const dir=(S.fl==='back'?1:-1)*(Math.cos(ch.ph)>0?1:-1);ground(cur,ch.th,ch.ph,ch.foot.x,b.t0);worldPt(PC,gP,ZERO,ch.th,ch.ph,ch.P);
  ch.v.set(vx,vy,0);ch.Lm=dir*SPIN0*1.15;ch.from=cur.slice();ch.sw=push?0:1;toAir();ch.pk=pump&&ch.hold?1:0;if(pump)sfx.pump();if((pump||push)&&!S.seenTr){S.seenTr=1;save()}}
-function stickIt(b){ch.foot.y=b.t0;ch.landTh=wrap(ch.th);ch.landPose=cur.slice();ch.ph=ch.ph0+Math.round((ch.ph-ch.ph0)/PI)*PI;stT=0;st='landed';sfx.land();
+function stickIt(b){ch.foot.y=b.t0;ch.landTh=wrap(ch.th);ch.landPose=cur.slice();ch.imp=0;mix(LAND,HEAVY,0,ch.lp);ch.ph=ch.ph0+Math.round((ch.ph-ch.ph0)/PI)*PI;stT=0;st='landed';sfx.land();
  if(mode==='free'){sfx.win();const r=score(ch.landTh,null);S.coins+=Math.floor(r.pts/30);if(r.pts>S.freeBest)S.freeBest=r.pts;S.seenFree=1;save()}}
 /* foam pit: whatever you land on, you sink in. half points and no clean-landing bonus */
 function foamIn(b){if(mode==='free'){const r=score(9,null),pts=Math.round(r.pts*.5/5)*5;S.coins+=Math.floor(pts/30);if(pts>S.freeBest)S.freeBest=pts;S.seenFree=1;save()}
@@ -862,9 +865,9 @@ function step(dt){stT+=dt;simT+=dt;if(st!=='crash')for(let i=0;i<15;i++)Wp[i].co
   /* walls are solid while swinging: bounce off, or push off with the feet. only bounce when moving into the wall */
   const wi=swingHit();if(wi<0)ch.wd=0;else if(!ch.wd||Math.sign(ch.av)===ch.wd){ch.wd=Math.sign(ch.av);ch.al=al0;hangDraw(cur,ch.al,ch.ph);const v0=Math.abs(ch.av),sg=Math.sign(ch.av);ch.av=wi>=11?-ch.av*.85-sg*1.2:-ch.av*.3;if(wi>=11&&v0>1.5)sfx.kick()}
   if(ch.cb<1){ch.cb=Math.min(1,ch.cb+dt/.14);const e=ease(ch.cb);for(let i=0;i<15;i++)W[i].lerpVectors(cj[i],W[i],e)}}
- else if(st==='air'){/* floaty: you travel the same arc at AIR_F pace, so every jump keeps its path and lands where it did, but you hang
+ else if(st==='air'){/* floaty: you travel the same arc at airF() pace (Gravity setting: OG = 1, Floaty = .9), so every jump keeps its path and lands where it did, but you hang
      longer and spin in real time, so there's room for more rotation. velocities stay in path units, so launches, bounces, kicks and catches line up */
-  const da=dt*AIR_F;ch.v.y-=G*da;ch.P.addScaledVector(ch.v,da);const fi=ch.slot===2?S.f2:S.f1,ft=FLIPS[fi];ch.kickCD-=dt;
+  const da=dt*airF();ch.v.y-=G*da;ch.P.addScaledVector(ch.v,da);const fi=ch.slot===2?S.f2:S.f1,ft=FLIPS[fi];ch.kickCD-=dt;
   /* coming down onto a trampoline, a press inside the last TAP s is the tap for the next bounce: it doesn't spin or tuck you */
   if(!ch.ap&&ch.v.y<0&&bedETA()<TAP)ch.ap=simT;const hd=ch.hold&&!(ch.ap&&ch.pDn>=ch.ap);
   ch.h+=((hd?1:0)-ch.h)*Math.min(1,dt*16);if(hd){ch.holdT+=dt;ch.ut[fi]+=dt}
@@ -879,7 +882,7 @@ function step(dt){stT+=dt;simT+=dt;if(st!=='crash')for(let i=0;i<15;i++)Wp[i].co
  else if(st==='bounce'){const b=ch.tb,u=stT/BT,dp=ch.tD*Math.sin(PI*Math.min(1,u));b.top=b.t0-dp;if(b.bed)b.bed.position.y=b.top;
   ch.th=ch.base+ch.landTh*(1-ease(Math.min(1,u*1.6)));if(u<.5)mix(ch.landPose,BNC,ease(u*2),cur);else mix(BNC,STAND,ease((u-.5)*2),cur);
   ground(cur,ch.th,ch.ph,ch.foot.x,b.top);if(u>=1)bounceOut()}
- else if(st==='landed'||st==='missed'||st==='short'){const u=stT;if(u<.12)mix(ch.landPose,LAND,1-(1-u/.12)**2,cur);else mix(LAND,STAND,ease(clamp((u-.28)/.62,0,1)),cur);
+ else if(st==='landed'||st==='missed'||st==='short'){const u=stT,im=ch.imp||0,ta=.12+.06*im,tb=.28+.32*im;if(u<ta)mix(ch.landPose,ch.lp,1-(1-u/ta)**2,cur);else mix(ch.lp,STAND,ease(clamp((u-tb)/(.62+.3*im),0,1)),cur);
   ground(cur,ch.landTh*(1-ease(Math.min(1,u/.25))),ch.ph,ch.foot.x,ch.foot.y);
   if(mode==='free'){if(u>1.6)goSpot(S.spot,true)}
   else{if(st==='landed'&&u>1.1&&$('#cardWrap').hidden&&!replay){recOn=false;showResult()}if(st==='missed'&&u>1.4)loseHeart();if(st==='short'&&u>1.1)setupJump()}}
@@ -1171,6 +1174,8 @@ $('#shopB').onclick=()=>{sfx.click();openShop(()=>{$('#menuCoins').innerHTML=COI
 
 /* ---------- camera ---------- */
 let camGoal=null,camSnap=true,FD=8,baseFov=48;
+/* weight: a hard landing, bounce or bail knocks the camera down a touch on a stiff spring, so impacts land with some mass behind them */
+let ckY=0,ckV=0;const _ck=new V3();function camKick(a){if(!replay)ckV-=a}
 /* classic camera (free play): close, high and turned, looking down over your shoulder into the drop, and it follows you all the way down.
    a longer lens from further back keeps you big on screen without the camera ending up inside the buildings in front of you */
 const CCAM={pitch:.9,yaw:.4,fs:.625,h:1.65,w:1.9},ccFov=()=>baseFov*CCAM.fs;const camP=new V3(),camL=new V3(),gp=new V3(),gl=new V3();
@@ -1200,7 +1205,7 @@ function updCam(dt){let sp=3.2;
  /* indoor maps: keep the camera inside the room */
  if(mode==='free'&&curMap&&curMap.room){const r=curMap.room;gp.x=clamp(gp.x,r[0]+1,r[1]-1);gp.y=clamp(gp.y,.6,r[2]-4);gp.z=Math.min(gp.z,r[3]-1)}
  {const fv=mode==='free'&&S.ccam&&!replay&&st!=="menu"?ccFov():baseFov;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}}
- const k=camSnap?1:1-Math.exp(-dt*sp);camP.lerp(gp,k);camL.lerp(gl,k);camSnap=false;if(!DBG.cam){cam.position.copy(camP);cam.lookAt(camL)}sky.position.copy(camP);
+ const k=camSnap?1:1-Math.exp(-dt*sp);camP.lerp(gp,k);camL.lerp(gl,k);camSnap=false;ckV+=(-180*ckY-16*ckV)*dt;ckY+=ckV*dt;if(!DBG.cam){cam.position.copy(camP);cam.position.y+=ckY;cam.lookAt(_ck.copy(camL).setY(camL.y+ckY*.8))}sky.position.copy(camP);
  key.target.position.copy(Wd[2]);key.position.copy(key.target.position).add(_b.set(-9,16,11))}
 
 /* ---------- ui visibility ---------- */
@@ -1227,7 +1232,7 @@ function loop(now){requestAnimationFrame(loop);if(stageEl.clientWidth!==rsW||sta
  if(mode==='level'&&zoneMs[jIdx]&&(st==='ready'||st==='charge'||st==='swing'||st==='air'))zoneMs[jIdx].material.opacity=.35+Math.sin(clock*5)*.12;
  if(camGoal||mode==='free')updCam(dt);R.render(scene,cam)}
 ctrlSync();menuRefresh();requestAnimationFrame(loop);
-window.__g={AIR_F,CCAM,get stT(){return stT},bloodFrame,bloodClear,btx,decal,bFace,get decals(){return decals},DBG,anim,rp,rq,RN,STK,ragIter,ragStep,bodyFrame,RU,RF,RL,cam,drawBody,Wd,render(){R.render(scene,cam)},set hearts(v){hearts=v},set jIdx(v){jIdx=v},setupJump,set st(v){st=v},step,launch,launchBar,goSpot,startFree,ch,get st(){return st},get spot(){return spot},get lvl(){return lvl},get jIdx(){return jIdx},startLevel,press,holds,W,get hearts(){return hearts},get score(){return lvlScore},genLevel,S,MAPS,get mode(){return mode},get CR(){return CR},catchBar,rodHit,set paused(v){paused=v},snap(){camSnap=true},CRASHLOG,get rec(){return rec},get lastRec(){return lastRec},get replay(){return replay},startReplay,VJ,shoe,get CB(){return CB},get curMap(){return curMap},get world(){return world}};
+window.__g={get AIR_F(){return airF()},CCAM,get stT(){return stT},bloodFrame,bloodClear,btx,decal,bFace,get decals(){return decals},DBG,anim,rp,rq,RN,STK,ragIter,ragStep,bodyFrame,RU,RF,RL,cam,drawBody,Wd,render(){R.render(scene,cam)},set hearts(v){hearts=v},set jIdx(v){jIdx=v},setupJump,set st(v){st=v},step,launch,launchBar,goSpot,startFree,ch,get st(){return st},get spot(){return spot},get lvl(){return lvl},get jIdx(){return jIdx},startLevel,press,holds,W,get hearts(){return hearts},get score(){return lvlScore},genLevel,S,MAPS,get mode(){return mode},get CR(){return CR},catchBar,rodHit,set paused(v){paused=v},snap(){camSnap=true},CRASHLOG,get rec(){return rec},get lastRec(){return lastRec},get replay(){return replay},startReplay,VJ,shoe,get CB(){return CB},get curMap(){return curMap},get world(){return world}};
 }
 </script>
 </body></html>
