@@ -280,7 +280,7 @@ const rim=new THREE.DirectionalLight(0xff8a7a,.55);rim.position.set(10,8,-20);sc
 const SU={uTop:{value:new THREE.Color()},uMid:{value:new THREE.Color()},uHor:{value:new THREE.Color()},uGnd:{value:new THREE.Color()},uSun:{value:new V3(.35,.07,-1)}};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(600,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:SU,
  vertexShader:'varying vec3 w;void main(){w=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:'uniform vec3 uTop,uMid,uHor,uGnd,uSun;varying vec3 w;void main(){float h=w.y;vec3 c=h>0.?mix(mix(uHor,uMid,smoothstep(0.,.2,h)),uTop,smoothstep(.16,.62,h)):mix(uHor,uGnd,smoothstep(0.,-.12,h));float d=max(dot(w,normalize(uSun)),0.);c+=vec3(1.,.85,.65)*smoothstep(.9985,.999,d)+uHor*pow(d,14.)*.35;gl_FragColor=vec4(c,1.);}'}));
+ fragmentShader:'uniform vec3 uTop,uMid,uHor,uGnd,uSun;varying vec3 w;void main(){float h=w.y;vec3 c=h>0.?mix(mix(uHor,uMid,smoothstep(0.,.2,h)),uTop,smoothstep(.16,.62,h)):mix(uHor,uGnd,smoothstep(0.,.12,-h));float d=max(dot(w,normalize(uSun)),0.);c+=vec3(1.,.85,.65)*smoothstep(.9985,.999,d)+uHor*pow(d,14.)*.35;gl_FragColor=vec4(c,1.);}'}));
 scene.add(sky);
 
 const pat=[];{const r=rng(7);for(let i=0;i<16;i++)pat.push(r()<.38?r():-1)}
@@ -330,12 +330,12 @@ function setTheme(n){const t=THEMES[n];SU.uTop.value.setRGB(...t.top);SU.uMid.va
 /* ---------- confetti ---------- */
 const CN=140,cg=new THREE.BufferGeometry(),cpos=new Float32Array(CN*3),ccol=new Float32Array(CN*3),cvel=new Float32Array(CN*3);
 cg.setAttribute('position',new THREE.BufferAttribute(cpos,3));cg.setAttribute('color',new THREE.BufferAttribute(ccol,3));
-const conf=new THREE.Points(cg,new THREE.PointsMaterial({size:.16,vertexColors:true,transparent:true,depthWrite:false}));conf.frustumCulled=false;scene.add(conf);let confT=99;
+const conf=new THREE.Points(cg,new THREE.PointsMaterial({size:.16,vertexColors:true,transparent:true,depthWrite:false}));conf.frustumCulled=false;conf.visible=false;scene.add(conf);let confT=99;
 const CC=[0x3dffc0,0xff3d7f,0xffc94d,0xffffff,0x8b5cff].map(c=>new THREE.Color(c));
 const FC=[0x3d8bff,0xffd23d,0xff4d6a,0x3dd68c,0xffffff].map(c=>new THREE.Color(c));
 /* foam cubes thrown up when you drop into the pit */
-function splash(x,y){for(let i=0;i<CN;i++){cpos.set([x+(Math.random()-.5)*1.4,y,(Math.random()-.5)*1.8],i*3);const a=Math.random()*TAU,s=.4+Math.random()*2;cvel.set([Math.cos(a)*s,1.2+Math.random()*3.2,Math.sin(a)*s],i*3);const c=FC[i%5];ccol.set([c.r,c.g,c.b],i*3)}cg.attributes.color.needsUpdate=true;confT=0}
-function burst(x,y){for(let i=0;i<CN;i++){cpos.set([x,y,-1],i*3);const a=Math.random()*TAU,s=2+Math.random()*5;cvel.set([Math.cos(a)*s*.7,4+Math.random()*6,Math.sin(a)*s*.5],i*3);const c=CC[i%5];ccol.set([c.r,c.g,c.b],i*3)}cg.attributes.color.needsUpdate=true;confT=0}
+function splash(x,y){for(let i=0;i<CN;i++){cpos.set([x+(Math.random()-.5)*1.4,y,(Math.random()-.5)*1.8],i*3);const a=Math.random()*TAU,s=.4+Math.random()*2;cvel.set([Math.cos(a)*s,1.2+Math.random()*3.2,Math.sin(a)*s],i*3);const c=FC[i%5];ccol.set([c.r,c.g,c.b],i*3)}cg.attributes.color.needsUpdate=true;confT=0;conf.visible=true}
+function burst(x,y){for(let i=0;i<CN;i++){cpos.set([x,y,-1],i*3);const a=Math.random()*TAU,s=2+Math.random()*5;cvel.set([Math.cos(a)*s*.7,4+Math.random()*6,Math.sin(a)*s*.5],i*3);const c=CC[i%5];ccol.set([c.r,c.g,c.b],i*3)}cg.attributes.color.needsUpdate=true;confT=0;conf.visible=true}
 
 /* ---------- character ---------- */
 const mats={};['shirt','pants','skin','cap','shoe'].forEach(k=>mats[k]=new THREE.MeshStandardMaterial({roughness:.65}));mats.skin.color.set(0xd29a72);
@@ -1203,7 +1203,7 @@ function stain(x,y,z){const i=sI;sI=(sI+1)%SN;sData[i]={x,y,z,s:.025+Math.random
 var BPARTS;const BNOISE=`float bh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float bn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(bh(i),bh(i+vec3(1,0,0)),f.x),mix(bh(i+vec3(0,1,0)),bh(i+vec3(1,1,0)),f.x),f.y),mix(mix(bh(i+vec3(0,0,1)),bh(i+vec3(1,0,1)),f.x),mix(bh(i+vec3(0,1,1)),bh(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `,BMIX=`#include <map_fragment>
-float bm=0.;for(int k=0;k<6;k++){vec4 s=uBS[k];if(s.w>0.){float d=length(vBP-s.xyz)/s.w;bm=max(bm,smoothstep(1.,.72,d+.5*(bn(vBP*(3./s.w)+float(k)*7.13)-.5)));}}
+float bm=0.;for(int k=0;k<6;k++){vec4 s=uBS[k];if(s.w>0.){float d=length(vBP-s.xyz)/s.w;bm=max(bm,1.-smoothstep(.72,1.,d+.5*(bn(vBP*(3./s.w)+float(k)*7.13)-.5)));}}
 diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.012,.018),bm*.93);`;
 function bloodMat(m){const c=m.clone(),bs=Array.from({length:6},()=>new THREE.Vector4());c.userData.bs=bs;c.userData.base=m;
  c.onBeforeCompile=sh=>{sh.uniforms.uBS={value:bs};sh.vertexShader='varying vec3 vBP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBP=position;');
@@ -1375,7 +1375,7 @@ function loop(now){requestAnimationFrame(loop);if(stageEl.clientWidth!==rsW||sta
   if(st==='air'&&mode==='level'){const fl=Math.floor((Math.abs(ch.th-ch.base)+.5)/TAU)+ch.preH/2,hf=Math.floor((ch.ph-ch.ph0+.3)/PI);$('#trick').textContent=(fl?fl+(fl>1?' flips':' flip'):'')+(hf?(fl?' · ':'')+(hf/2)+' twist':'')}}
  {const ia=replay||Wr[2].distanceToSquared(W[2])>2.25?1:Math.min(1,acc/STEP);for(let i=0;i<15;i++)Wd[i].lerpVectors(Wr[i],W[i],ia);
   if(!replay&&st==='air'&&(ch.vo.x||ch.vo.y)){const u=Math.min(1,(simT+acc-ch.tOff)/VOT),k=(1-u)*(1-u);if(k>0)for(let i=0;i<15;i++)Wd[i].addScaledVector(ch.vo,k);else ch.vo.set(0,0,0)}}{const DJ=DBG.hold||(replay?VJ:anim(Wd,dt*tScale()));drawBody(DJ);if(recOn&&!replay&&DJ===VJ&&dt>0)recFrame(dt*slo)}ui();{const on=st==='air'&&ch.hold;if(on!==slotOn[0]||ch.slot!==slotOn[1]){slotOn=[on,ch.slot];$('#bF1').classList.toggle('on',on&&ch.slot===1);$('#bF2').classList.toggle('on',on&&ch.slot===2)}}
- bloodFrame(dt);if(confT<3){confT+=dt;for(let i=0;i<CN;i++){cvel[i*3+1]-=9*dt;for(let k=0;k<3;k++){cvel[i*3+k]*=.985;cpos[i*3+k]+=cvel[i*3+k]*dt}}cg.attributes.position.needsUpdate=true;conf.material.opacity=Math.max(0,1-confT/3)}
+ bloodFrame(dt);if(confT<3){confT+=dt;for(let i=0;i<CN;i++){cvel[i*3+1]-=9*dt;for(let k=0;k<3;k++){cvel[i*3+k]*=.985;cpos[i*3+k]+=cvel[i*3+k]*dt}}cg.attributes.position.needsUpdate=true;conf.material.opacity=Math.max(0,1-confT/3);if(confT>=3)conf.visible=false}
  if(world)world.traverse(o=>{if(o.userData.flag)o.rotation.y=Math.sin(clock*3+o.position.x)*.35;if(o.userData.blink!==undefined)o.visible=((clock+o.userData.blink)%1.6)<.35});
  if(mode==='level'&&zoneMs[jIdx]&&(st==='ready'||st==='charge'||st==='swing'||st==='air'))zoneMs[jIdx].material.opacity=.35+Math.sin(clock*5)*.12;
  if(camGoal||mode==='free')updCam(dt);R.render(scene,cam)}
