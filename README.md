@@ -15,3 +15,5 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
 - `index.html`: the whole game
 - `manifest.webmanifest`, `icon-*.png`: Home Screen app name and icon
 - `sw.js`: offline cache (always fetches the newest version first when online)
+- `maps/*.jpg`: the pictures on the Maps cards
+- `tools/mapshots.js`: renders those pictures with the game itself (`node tools/mapshots.js`, needs Playwright). After adding a map to `MAPS` in `index.html`, run it and give the map `pic:'maps/<name>.jpg'`

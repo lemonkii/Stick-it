@@ -84,6 +84,9 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 .item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:rgba(255,255,255,.07);border-radius:16px;padding:12px;width:100%;text-align:left}
 .item b{font-weight:900}.item p{margin:0;color:var(--dim);font-size:14px}
 button.item.cur{outline:2px solid var(--mint)}
+.list.maps{grid-template-columns:repeat(2,minmax(0,1fr))}.maps .item{grid-template-columns:1fr;gap:7px;padding:6px 6px 9px;align-content:start}.maps .item>b{padding:0 4px;font-size:15px}
+.mpic{position:relative;display:block}.mpic img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:11px;background:rgba(0,0,0,.3)}
+.mpic i{position:absolute;right:6px;top:6px;font:800 11px/1 Rubik,system-ui,sans-serif;background:rgba(14,10,34,.78);padding:4px 7px;border-radius:9px}
 .pips{display:flex;gap:4px;margin-top:4px}.pips i{width:20px;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}.pips i.on{background:var(--mint)}
 .buy{min-height:44px;padding:0 14px;border-radius:12px;background:var(--mint);color:#11122a;font-weight:900;display:inline-flex;align-items:center;gap:5px}.buy[disabled]{opacity:.4;cursor:default}
 @media (orientation:landscape) and (max-height:520px){#fpHint{top:calc(env(safe-area-inset-top) + 22px);bottom:auto;padding:0 calc(max(var(--sl),var(--sr)) + 124px);font-size:16px}
@@ -92,7 +95,7 @@ button.item.cur{outline:2px solid var(--mint)}
  #menu .mbtns{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(340px,42vw)}
  .card .grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin-top:10px}.card .grid button{border-radius:12px;font-size:16px}
  .card{width:min(780px,100%);padding:16px 18px;border-radius:20px}.card h2,.card h3{font-size:26px;margin:0 0 4px}
- .list.maps{grid-template-columns:repeat(4,1fr);margin-top:6px}.list.maps .item{grid-template-columns:1fr;grid-template-rows:1fr auto;align-content:stretch}.maps .item>div{align-self:start}.list.maps .item p{font-size:12.5px;line-height:1.3}}
+ .list.maps{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px}.list.maps .item p{font-size:12.5px;line-height:1.3}}
 .buy svg{width:18px;height:18px}.buy.ghost{background:rgba(255,255,255,.14);color:#fff}
 .sw{width:34px;height:34px;border-radius:10px;display:inline-block;vertical-align:middle;margin-right:10px;border:2px solid rgba(255,255,255,.4)}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
@@ -466,19 +469,19 @@ function genLevel(n){const r=rng(n*9973+17),rr=(a,b)=>a+(b-a)*r();const nj=n===1
 
 /* ---------- free play maps ---------- */
 const MAPS=[
- {n:'Rooftops',d:'Dusk over the old town. Ledges, a railing, bars, a stairwell to wall flip off and an 18 m drop.',theme:'dusk',seed:3,
+ {n:'Rooftops',d:'Dusk over the old town. Ledges, a railing, bars, a stairwell to wall flip off and an 18 m drop.',pic:'maps/rooftops.jpg',theme:'dusk',seed:3,
   b:[{x0:-14,x1:0,top:40},{x0:2.2,x1:16,top:36.5},{x0:18.5,x1:30,top:33},{x0:32.5,x1:44,top:30},{x0:46,x1:64,top:12},{x0:26,x1:29,top:37,k:'housing',base:33,z:[-3,1.2]}],
   spots:[{n:'Ledge',t:'edge',x:0,y:40},{n:'Flat roof',t:'flat',x:-6,y:40},{n:'Scaffold bar',t:'bar',x:16,y:36.5},{n:'Parapet',t:'hand',x:30,y:33},{n:'Railing',t:'rail',x:44,y:30},{n:'Pipe',t:'bar',x:44,y:30,bx:46.6,by:27},
    {n:'Stairwell',t:'flat',x:21.8,y:33,w:1},{n:'Stairwell roof',t:'edge',x:29,y:37}]},
- {n:'Crane yard',d:'Night shift on a building site. Scaffold bars, planks and a container wall.',theme:'night',seed:9,ground:1,crane:1,
+ {n:'Crane yard',d:'Night shift on a building site. Scaffold bars, planks and a container wall.',pic:'maps/crane-yard.jpg',theme:'night',seed:9,ground:1,crane:1,
   b:[{x0:-60,x1:90,top:0,k:'ground',z:[-40,30]},{x0:-10,x1:0,top:12,k:'concrete'},{x0:3,x1:9,top:7,bot:6.7,k:'plank',z:[-1.7,1.7]},{x0:12.5,x1:18.5,top:4,bot:3.7,k:'plank',z:[-1.7,1.7]},{x0:24,x1:28,top:2.6,k:'crate',z:[-1.3,1.3]},{x0:40,x1:46,top:5.2,k:'stack',z:[-1.5,1.5]}],
   spots:[{n:'Tower rail',t:'rail',x:0,y:12},{n:'High bar',t:'bar',x:0,y:12,bx:2.3,by:10.3},{n:'Scaffold bar',t:'bar',x:9,y:7},{n:'Plank',t:'hand',x:18.5,y:4},{n:'Container',t:'edge',x:28,y:2.6},{n:'Concrete',t:'flat',x:36,y:0,w:1},
    {n:'Stack top',t:'edge',x:46,y:5.2}]},
- {n:'Skyline',d:'Morning, seventy metres up. Giant swings, an elevator core to kick off and huge air.',theme:'morning',seed:21,
+ {n:'Skyline',d:'Morning, seventy metres up. Giant swings, an elevator core to kick off and huge air.',pic:'maps/skyline.jpg',theme:'morning',seed:21,
   b:[{x0:-12,x1:0,top:70},{x0:2,x1:26,top:48},{x0:28.5,x1:44,top:40},{x0:46,x1:64,top:41},{x0:19,x1:22.5,top:54,k:'housing',base:48,z:[-3,1.2]}],
   spots:[{n:'Edge of the world',t:'edge',x:0,y:70},{n:'Sky bar',t:'bar',x:0,y:70,bx:2.3,by:67.4},{n:'Handstand',t:'hand',x:26,y:48},{n:'Helipad',t:'flat',x:36,y:40},{n:'Gap',t:'edge',x:44,y:40},
    {n:'Elevator core',t:'flat',x:14.5,y:48,w:1},{n:'Core top',t:'edge',x:22.5,y:54}]},
- {n:'Back alley',d:'Night between the warehouses. Wall flips, a chimney to kick your way up and a fire escape.',theme:'night',seed:33,ground:1,
+ {n:'Back alley',d:'Night between the warehouses. Wall flips, a chimney to kick your way up and a fire escape.',pic:'maps/back-alley.jpg',theme:'night',seed:33,ground:1,
   b:[{x0:-60,x1:90,top:0,k:'ground',z:[-40,30]},{x0:-20,x1:0,top:14},{x0:3.4,x1:12,top:4.6},{x0:27,x1:44,top:11},{x0:18,x1:20.5,top:1.5,k:'dumpster',z:[-1.2,1.2]}],
   spots:[{n:'Chimney',t:'flat',x:1.7,y:0,w:1},{n:'Rooftop drop',t:'edge',x:0,y:14},{n:'Warehouse',t:'edge',x:12,y:4.6},{n:'Fire escape',t:'bar',x:12,y:4.6,bx:14.3,by:3.6},
    {n:'Dumpster',t:'edge',x:20.5,y:1.5},{n:'Back lot',t:'flat',x:23,y:0,w:1},{n:'Water tower',t:'edge',x:44,y:11}]}];
@@ -617,8 +620,8 @@ document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{if(S.rcam===b.d
 $('#sndT').onclick=()=>{S.snd=S.snd?0:1;save();syncSet();sfx.click()};$('#sloT').onclick=()=>{S.slo=S.slo?0:1;save();syncSet();sfx.click()};$('#setX').onclick=closeSettings;$('#setB').onclick=openSettings;
 $('#replayB').onclick=()=>{sfx.click();startReplay(lastRec)};
 $('#spPrev').onclick=()=>{sfx.click();goSpot(S.spot-1)};$('#spNext').onclick=()=>{sfx.click();goSpot(S.spot+1)};
-/* every free play map, built from MAPS so new maps show up here and in the main menu's Maps card on their own */
-const mapList=cur=>`<div class="list maps">${MAPS.map((m,i)=>`<button class="item${i===cur?' cur':''}" data-m="${i}"><div><b>${m.n}</b><p>${m.d}</p></div><span class="tag">${m.spots.length} spots</span></button>`).join('')}</div>`;
+/* every free play map, built from MAPS so new maps show up here and in the main menu's Maps card on their own. pic is a picture of the map (tools/mapshots.js renders them); a map without one shows its description */
+const mapList=cur=>`<div class="list maps">${MAPS.map((m,i)=>`<button class="item${i===cur?' cur':''}" data-m="${i}" aria-label="${m.n}, ${m.spots.length} spots">${m.pic?`<span class="mpic"><img src="${m.pic}" alt="${m.d}" width="640" height="400" decoding="async" draggable="false"><i>${m.spots.length} spots</i></span><b>${m.n}</b>`:`<div><b>${m.n}</b><p>${m.d}</p></div><span class="tag">${m.spots.length} spots</span>`}</button>`).join('')}</div>`;
 const bindMaps=()=>document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ac();sfx.click();startFree(+b.dataset.m,0)});
 $('#fpMenu').onclick=()=>{sfx.click();showCard(`<h3>Free play</h3>${mapList(MAPS.indexOf(curMap))}<div class="row"><button class="sm" id="cA">Resume</button><button class="sm" id="cB">Shop</button><button class="sm" id="cC">Main menu</button></div>`,{cA:hideCard,cB:()=>openShop(hideCard),cC:toMenu});bindMaps()};
 
