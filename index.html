@@ -986,9 +986,9 @@ function ragSettle(){
 /* ---------- blood ---------- */
 /* bails bleed. a bone hitting something hard leaves a splat cut to the face it hit, a pool spreads under the head or hips once the body
    settles, droplets spray and spot the ground, and the body takes blood where it hit. body blood belongs to the attempt and is gone on
-   respawn; world blood stays BLF0 s then fades by BLF1. each attempt keeps its blood in its recording (rec.bl) so a replay shows it arrive on time */
-const BLF0=20,BLF1=30,BLMAX=60,BLHIT=3.2,BLWALL=2.4,PLANE1=new THREE.PlaneGeometry(1,1),ZAX=new V3(0,0,1),BTX={},decals=[],bloodG=new THREE.Group();scene.add(bloodG);R.localClippingEnabled=true;
-let bc=0;const RPV=Array.from({length:15},()=>new V3()),blCD=new Float32Array(15).fill(-9),_bc=new V3(),_bn=new V3(),_bt=new V3(),_bs=new V3(),_bp=new V3();
+   respawn; world blood stays BLF0 real seconds then fades out by BLF1. each attempt keeps its blood in its recording (rec.bl) so a replay shows it arrive on time */
+const BLF0=5,BLF1=10,BLMAX=60,BLHIT=3.2,BLWALL=2.4,PLANE1=new THREE.PlaneGeometry(1,1),ZAX=new V3(0,0,1),BTX={},decals=[],bloodG=new THREE.Group();scene.add(bloodG);R.localClippingEnabled=true;
+let bc=0,bcr=0;const RPV=Array.from({length:15},()=>new V3()),blCD=new Float32Array(15).fill(-9),_bc=new V3(),_bn=new V3(),_bt=new V3(),_bs=new V3(),_bp=new V3();
 const recT=()=>recOn?rec.T||0:-1,bl=()=>rec.bl||(rec.bl={body:[],fx:[]}),bPl=(a,b,c,d)=>new THREE.Plane(new V3(a,b,c),d);
 function blTex(kind,seed){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),r=rng(seed*31+7),C=128;
  const blob=(cx,cy,R0,wob)=>{const p0=r()*6,p1=r()*6,p2=r()*6;x.beginPath();for(let k=0;k<=56;k++){const a=k/56*TAU,rr=R0*(1+wob*(.5*Math.sin(3*a+p0)+.35*Math.sin(5*a+p1)+.22*Math.sin(11*a+p2)));x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.fill()};
@@ -1020,7 +1020,7 @@ function decal(kind,c,n,size,cp){onSurf(c,n);if(decals.length>=BLMAX){const o=de
  const tx=kind==='pool'?btx('pool',0):kind==='wall'?btx('wall',decals.length%2):btx('floor',decals.length%3);
  const m=new THREE.Mesh(PLANE1,new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:kind==='pool'?.5:.62,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4-decals.length%4,clippingPlanes:cp}));
  m.quaternion.setFromUnitVectors(ZAX,n);m.rotateZ(kind==='wall'?(Math.random()-.5)*.3:Math.random()*TAU);m.position.copy(c).addScaledVector(n,.004);m.scale.setScalar(.001);m.receiveShadow=true;m.renderOrder=1;bloodG.add(m);
- const d={m,kind,size,born:bc,rec,rt:recT(),grow:kind==='pool'?1.8:.1};decals.push(d);return d}
+ const d={m,kind,size,born:bc,bornR:bcr,rec,rt:recT(),grow:kind==='pool'?1.8:.1};decals.push(d);return d}
 /* droplets in flight, and the spots they leave */
 const DN=320,dg=new THREE.BufferGeometry(),dpos=new Float32Array(DN*3).fill(-1e4),dvel=new Float32Array(DN*3),dli=new Uint8Array(DN);let dI=0;dg.setAttribute('position',new THREE.BufferAttribute(dpos,3));
 const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.arc(16,16,14,0,TAU);x.fill();return new THREE.CanvasTexture(c)})();
@@ -1029,7 +1029,7 @@ const SN=300,stainG=new THREE.CircleGeometry(.5,12).rotateX(-PI/2),stains=new TH
 stains.count=0;stains.frustumCulled=false;stains.receiveShadow=true;scene.add(stains);const sData=[];let sI=0;const _sm=new THREE.Matrix4(),_sq=new THREE.Quaternion();
 function spray(c,n,s,live){const k=Math.round(clamp((s-2.5)*3,4,28));for(let j=0;j<k;j++){const i=dI;dI=(dI+1)%DN;const sp=.6+Math.random()*(.8+s*.22),q=i*3;
   dpos[q]=c.x+n.x*.03;dpos[q+1]=c.y+n.y*.03+.01;dpos[q+2]=c.z;dvel[q]=n.x*sp*.8+(Math.random()-.5)*sp*1.3;dvel[q+1]=n.y*sp*.7+Math.random()*sp*.8+.6;dvel[q+2]=(Math.random()-.5)*sp*1.3;dli[i]=live?1:2}}
-function stain(x,y,z){const i=sI;sI=(sI+1)%SN;sData[i]={x,y,z,s:.025+Math.random()*.05,born:bc,rec,rt:recT()};stains.count=Math.max(stains.count,i+1)}
+function stain(x,y,z){const i=sI;sI=(sI+1)%SN;sData[i]={x,y,z,s:.025+Math.random()*.05,born:bc,bornR:bcr,rec,rt:recT()};stains.count=Math.max(stains.count,i+1)}
 /* body parts that take blood each get their own copy of their material, with up to 6 spots painted on in the part's own space */
 var BPARTS;const BNOISE=`float bh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float bn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(bh(i),bh(i+vec3(1,0,0)),f.x),mix(bh(i+vec3(0,1,0)),bh(i+vec3(1,1,0)),f.x),f.y),mix(mix(bh(i+vec3(0,0,1)),bh(i+vec3(1,0,1)),f.x),mix(bh(i+vec3(0,1,1)),bh(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -1062,15 +1062,15 @@ function bloodPool(){if(ch.soft||!S.blood||ch.pool||stT<.35)return;let v=0;for(l
 function bloodClear(){for(const d of decals){bloodG.remove(d.m);d.m.material.dispose()}decals.length=0;stains.count=0;sData.length=0;sI=0;dli.fill(0);dpos.fill(-1e4);dg.attributes.position.needsUpdate=true}
 var blReady=true;
 /* per frame: blood clock, replayed sprays, droplets, growing and fading splats, spots, and the body's blood */
-function bloodFrame(dt,g2){const gdt=g2!==undefined?g2:replay?dt:dt*tScale();if(!replay)bc+=gdt;const RF=replay?replay.f:null,vis=(o,g)=>{const a=RF&&o.rec===RF?replay.t-o.rt:bc-o.born;return a<0?-1:a};
+function bloodFrame(dt,g2){const gdt=g2!==undefined?g2:replay?dt:dt*tScale();if(!replay){bc+=gdt;bcr+=dt}const RF=replay?replay.f:null,vis=(o,g)=>{const a=RF&&o.rec===RF?replay.t-o.rt:bc-o.born;return a<0?-1:a};
  if(RF&&RF.bl){for(const e of RF.bl.fx)if(e.t>replay.bt&&e.t<=replay.t)spray(_bc.set(e.x,e.y,e.z),_bn.set(e.nx,e.ny,0),e.s,0);replay.bt=replay.t}
  let live=false;for(let i=0;i<DN;i++){if(!dli[i])continue;live=true;const q=i*3;dvel[q+1]-=G*gdt;const x=dpos[q]+dvel[q]*gdt,y=dpos[q+1]+dvel[q+1]*gdt,z=dpos[q+2]+dvel[q+2]*gdt;let top=y<0?0:null;
   if(top===null)for(const b of CB){const zz=b.z||ZD;if(x>b.x0&&x<b.x1&&z>zz[0]&&z<zz[1]&&y<b.top&&y>(b.bot===undefined?-1e9:b.bot)){top=b.tramp||b.foam?-1e9:b.top;break}}
   if(top!==null){if(dli[i]===1&&dvel[q+1]<0&&dpos[q+1]>=top-.03)stain(x,top,z);dli[i]=0;dpos[q+1]=-1e4;continue}dpos[q]=x;dpos[q+1]=y;dpos[q+2]=z}
  if(live||dg.userData.live)dg.attributes.position.needsUpdate=true;dg.userData.live=live;
- for(let k=decals.length-1;k>=0;k--){const d=decals[k],a=vis(d),f=bc-d.born;if(f>BLF1){bloodG.remove(d.m);d.m.material.dispose();decals.splice(k,1);continue}
+ for(let k=decals.length-1;k>=0;k--){const d=decals[k],a=vis(d),f=bcr-d.bornR;if(f>BLF1){bloodG.remove(d.m);d.m.material.dispose();decals.splice(k,1);continue}
   d.m.visible=a>=0;if(a<0)continue;const u=Math.min(1,a/d.grow);d.m.scale.setScalar(d.size*(d.kind==='pool'?.12+.88*(1-(1-u)**2.5):.6+.4*u));d.m.material.opacity=f<BLF0?1:1-(f-BLF0)/(BLF1-BLF0)}
- for(let i=0;i<stains.count;i++){const e=sData[i];let s=0;if(e){const a=vis(e),f=bc-e.born;if(a>=0&&f<BLF1)s=e.s*Math.min(1,a/.06+.2)*(f<BLF0?1:1-(f-BLF0)/(BLF1-BLF0))}
+ for(let i=0;i<stains.count;i++){const e=sData[i];let s=0;if(e){const a=vis(e),f=bcr-e.bornR;if(a>=0&&f<BLF1)s=e.s*Math.min(1,a/.06+.2)*(f<BLF0?1:1-(f-BLF0)/(BLF1-BLF0))}
   _sm.compose(_bt.set(e?e.x:0,e?e.y+.003:-1e4,e?e.z:0),_sq,_bs.setScalar(Math.max(s,1e-4)));stains.setMatrixAt(i,_sm)}if(stains.count)stains.instanceMatrix.needsUpdate=true;
  for(const P of BPARTS){P.n=0;for(const v of P.o.material.userData.bs)v.w=0}const L=RF?RF.bl:rec.bl;if(!L||!S.blood)return;
  for(let k=L.body.length-1;k>=0;k--){const e=L.body[k],a=RF?replay.t-e.rt:bc-e.born,P=BPARTS[e.o];if(a<0||P.n>=6)continue;P.o.material.userData.bs[P.n++].set(e.p.x,e.p.y,e.p.z,e.r*Math.min(1,.3+.7*a/e.grow))}}
