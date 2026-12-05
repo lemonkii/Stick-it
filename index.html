@@ -130,8 +130,9 @@ h3{font:900 italic 28px Rubik,system-ui,sans-serif;margin:0}
  <div class="srow"><span>Flip speed</span><div class="stp"><button data-k="spd" data-d="-1" aria-label="Slower flips">−</button><b id="sv-spd"></b><button data-k="spd" data-d="1" aria-label="Faster flips">+</button></div></div>
  <div class="srow"><span>Spin speed</span><div class="stp"><button data-k="tws" data-d="-1" aria-label="Slower spins">−</button><b id="sv-tws"></b><button data-k="tws" data-d="1" aria-label="Faster spins">+</button></div></div>
  <div class="srow"><span>Replay</span><div class="seg" role="radiogroup" aria-label="Replay camera"><button data-rc="cine" role="radio">Cinematic</button><button data-rc="still" role="radio">Still</button></div></div>
+ <div class="srow"><span>Slow mo</span><button class="tog" id="sloT" aria-label="Slow motion in the air"><i></i></button></div>
  <div class="srow"><span>Sound</span><button class="tog" id="sndT" aria-label="Sound"><i></i></button></div>
- <p class="snote">Faster flips or spins score fewer points in career.</p></div></div>
+ <p class="snote">Slow mo plays the air time at about half speed. Slow mo, faster flips or faster spins score fewer points in career.</p></div></div>
 <div id="toast"></div>
 
 <div id="menu" class="scr">
@@ -166,7 +167,7 @@ const HEART=f=>`<svg viewBox="0 0 20 20"><path d="M10 17.5S2 12.6 2 7.2A4.2 4.2 
 const STAR=f=>`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="${f?'#ffc94d':'rgba(255,255,255,.15)'}"/></svg>`;
 
 /* ---------- save ---------- */
-const DEF={coins:0,unlocked:1,stars:{},best:{},jp:0,fs:0,outfit:0,owned:[0],snd:1,plays:0,f1:0,f2:3,fl:'back',face:1,map:0,spot:0,freeBest:0,seenFree:0,spd:1,tws:1,rcam:'cine'};
+const DEF={coins:0,unlocked:1,stars:{},best:{},jp:0,fs:0,outfit:0,owned:[0],snd:1,plays:0,f1:0,f2:3,fl:'back',face:1,map:0,spot:0,freeBest:0,seenFree:0,spd:1,tws:1,rcam:'cine',slo:0};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('stickit-v1')||'{}'))}catch(e){S=Object.assign({},DEF)}
 const save=()=>{try{localStorage.setItem('stickit-v1',JSON.stringify(S))}catch(e){}};
 /* the old paid Spin speed upgrade is now the free flip speed control: refund it */
@@ -607,13 +608,13 @@ function ftip(n){const f=FLIPS[n===1?S.f1:S.f2];tip(`Button ${n}: ${f.n}`+(f.x?`
  b.onclick=()=>{if(wasReady&&st==='ready'){sfx.click();CYC[n+1]()}wasReady=false}});
 /* settings panel: one row per setting, add new rows here */
 function stepSet(k,d){let i=SPDS.indexOf(S[k]);if(i<0)i=2;const n=clamp(i+d,0,SPDS.length-1);if(n===i)return false;S[k]=SPDS[n];save();sfx.click();syncSet();return true}
-function syncSet(){for(const k of ['spd','tws']){const i=SPDS.indexOf(S[k]);$('#sv-'+k).textContent=S[k]+'×';$(`[data-k="${k}"][data-d="-1"]`).disabled=i===0;$(`[data-k="${k}"][data-d="1"]`).disabled=i===SPDS.length-1}document.querySelectorAll('[data-rc]').forEach(b=>{const on=b.dataset.rc===S.rcam;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});$('#sndT').classList.toggle('on',!!S.snd);$('#sndT').setAttribute('aria-pressed',S.snd?'true':'false')}
+function syncSet(){for(const k of ['spd','tws']){const i=SPDS.indexOf(S[k]);$('#sv-'+k).textContent=S[k]+'×';$(`[data-k="${k}"][data-d="-1"]`).disabled=i===0;$(`[data-k="${k}"][data-d="1"]`).disabled=i===SPDS.length-1}document.querySelectorAll('[data-rc]').forEach(b=>{const on=b.dataset.rc===S.rcam;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});$('#sndT').classList.toggle('on',!!S.snd);$('#sndT').setAttribute('aria-pressed',S.snd?'true':'false');$('#sloT').classList.toggle('on',!!S.slo);$('#sloT').setAttribute('aria-pressed',S.slo?'true':'false')}
 function openSettings(){syncSet();$('#setWrap').hidden=false;sfx.click()}
 function closeSettings(){$('#setWrap').hidden=true;save()}
 $('#setWrap').addEventListener('pointerdown',e=>{if(e.target.id==='setWrap'){e.preventDefault();closeSettings()}});
 document.querySelectorAll('#setP [data-k]').forEach(b=>b.onclick=()=>stepSet(b.dataset.k,+b.dataset.d));
 document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{if(S.rcam===b.dataset.rc)return;S.rcam=b.dataset.rc;save();syncSet();sfx.click()});
-$('#sndT').onclick=()=>{S.snd=S.snd?0:1;save();syncSet();sfx.click()};$('#setX').onclick=closeSettings;$('#setB').onclick=openSettings;
+$('#sndT').onclick=()=>{S.snd=S.snd?0:1;save();syncSet();sfx.click()};$('#sloT').onclick=()=>{S.slo=S.slo?0:1;save();syncSet();sfx.click()};$('#setX').onclick=closeSettings;$('#setB').onclick=openSettings;
 $('#replayB').onclick=()=>{sfx.click();startReplay(lastRec)};
 $('#spPrev').onclick=()=>{sfx.click();goSpot(S.spot-1)};$('#spNext').onclick=()=>{sfx.click();goSpot(S.spot+1)};
 $('#fpMenu').onclick=()=>{sfx.click();showCard(`<h3>Free play</h3><div class="list maps">${MAPS.map((m,i)=>`<button class="item${m===curMap?' cur':''}" data-m="${i}"><div><b>${m.n}</b><p>${m.d}</p></div><span class="tag">${m.spots.length} spots</span></button>`).join('')}</div><div class="row"><button class="sm" id="cA">Resume</button><button class="sm" id="cB">Shop</button><button class="sm" id="cC">Main menu</button></div>`,{cA:hideCard,cB:()=>openShop(hideCard),cC:toMenu});
@@ -652,7 +653,7 @@ function score(a,j){const halves=Math.round(Math.abs(ch.th-ch.base)/PI)+ch.preH,
  let base=halves*50+tw*45;if(!base)base=20;let m=1;
  if(flips>1)m*=1+.25*(flips-1);if(halves&&!back){m*=1.2;tags.push('front ×1.2')}if(Math.cos(ch.ph0)<0){m*=1.3;tags.push('blind ×1.3')}
  if(spot.t==='bar'||ch.catches){m*=1.15;tags.push('bar ×1.15')}if(ch.catches){const k=+(1+.4*ch.catches).toFixed(1);m*=k;tags.push('catch ×'+k)}if(spot.t==='hand'){m*=1.2;tags.push('handstand ×1.2')}
- if(layout){m*=1.5;tags.push('layout ×1.5')}else if(pike){m*=1.25;tags.push('pike ×1.25')}if(combo){m*=1.3;tags.push('combo ×1.3')}if(ch.kicks){const k=+(1+.3*ch.kicks).toFixed(1);m*=k;tags.push('wall ×'+k)}if(S.tws!==1&&tw){const k=+(1/S.tws).toFixed(2);m*=k;tags.push('spin speed ×'+k)}if(Math.abs(a)<.2){m*=1.2;tags.push('clean ×1.2')}if(S.spd!==1&&halves){const k=+(1/S.spd).toFixed(2);m*=k;tags.push('flip speed ×'+k)}
+ if(layout){m*=1.5;tags.push('layout ×1.5')}else if(pike){m*=1.25;tags.push('pike ×1.25')}if(combo){m*=1.3;tags.push('combo ×1.3')}if(ch.kicks){const k=+(1+.3*ch.kicks).toFixed(1);m*=k;tags.push('wall ×'+k)}if(S.tws!==1&&tw){const k=+(1/S.tws).toFixed(2);m*=k;tags.push('spin speed ×'+k)}if(Math.abs(a)<.2){m*=1.2;tags.push('clean ×1.2')}if(S.spd!==1&&halves){const k=+(1/S.spd).toFixed(2);m*=k;tags.push('flip speed ×'+k)}if(S.slo){m*=.8;tags.push('slow mo ×0.8')}
  let prec=null;if(j){const d=Math.abs(ch.foot.x-j.fx)/((j.z1-j.z0)/2);prec=d<.2?['Perfect',1.5]:d<.5?['Great',1.2]:['Nice',1];m*=prec[1]}
  const RW={1:'Half ',2:'',3:'1½ ',4:'Double ',5:'2½ ',6:'Triple ',7:'3½ ',8:'Quad ',9:'4½ ',10:'Quint '};
  let name=halves===0?(tw?'Spin jump':spot.t==='hand'?'Handstand drop':'Plain jump'):(RW[halves]!==undefined?RW[halves]:flips+'× ')+(layout?'Layout ':pike?'Pike ':'')+(back?'Backflip':'Frontflip');if(ch.catches)name=(ch.catches>1?'×'+ch.catches+' catch ':'Catch ')+name;if(ch.kicks)name='Wall '+(ch.kicks>1?'×'+ch.kicks+' ':'')+name;
@@ -906,12 +907,14 @@ let uiKey='',slotOn=[false,1];function ui(){const inGame=$('#menu').hidden,cardO
 const stageEl=$('#stage');let rsW=0,rsH=0;
 function resize(){const w=stageEl.clientWidth||innerWidth,h=stageEl.clientHeight||innerHeight;rsW=w;rsH=h;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?58:48;cam.updateProjectionMatrix();const t=Math.tan(cam.fov*PI/360);FD=Math.max(3.1/t,3.6/(t*cam.aspect));if(mode==='level'&&lvl&&J())camGoal=fitJump(J())}
 addEventListener('resize',resize);resize();
-let last=performance.now(),acc=0,clock=0;
+let last=performance.now(),acc=0,clock=0,slo=1;
+/* game time per real second: the air is a touch slowed, a crash starts in slow motion, and the slow mo setting eases the air down to SLOMO */
+const SLOMO=.55,tScale=()=>(st==='air'?AIR_TS:st==='crash'?(stT<.7?.45:1):1)*slo;
 function loop(now){requestAnimationFrame(loop);if(stageEl.clientWidth!==rsW||stageEl.clientHeight!==rsH)resize();let dt=Math.min(.05,(now-last)/1000);last=now;if(paused)dt=0;clock+=dt;
  if(replay){const f=replay.f,end=f[f.length-1][0];replay.t=Math.min(end,replay.t+dt);replayPose();if(replay.t>=end)endReplay()}
- else if(world){const ts=st==='air'?AIR_TS:st==='crash'?(stT<.7?.45:1):1;acc+=dt*ts;let n=0;while(acc>=STEP&&n<20){for(let i=0;i<15;i++)Wr[i].copy(W[i]);step(STEP);acc-=STEP;n++}
+ else if(world){slo+=((S.slo&&st==='air'?SLOMO:1)-slo)*Math.min(1,dt*9);acc+=dt*tScale();let n=0;while(acc>=STEP&&n<20){for(let i=0;i<15;i++)Wr[i].copy(W[i]);step(STEP);acc-=STEP;n++}
   if(st==='air'&&mode==='level'){const fl=Math.floor((Math.abs(ch.th-ch.base)+.5)/TAU)+ch.preH/2,hf=Math.floor((ch.ph-ch.ph0+.3)/PI);$('#trick').textContent=(fl?fl+(fl>1?' flips':' flip'):'')+(hf?(fl?' · ':'')+(hf/2)+' twist':'')}}
- {const ia=replay||Wr[2].distanceToSquared(W[2])>2.25?1:Math.min(1,acc/STEP);for(let i=0;i<15;i++)Wd[i].lerpVectors(Wr[i],W[i],ia)}{const DJ=DBG.hold||(replay?VJ:anim(Wd,dt*(st==='air'?AIR_TS:st==='crash'?(stT<.7?.45:1):1)));drawBody(DJ);if(recOn&&!replay&&DJ===VJ&&dt>0)recFrame(dt)}ui();{const on=st==='air'&&ch.hold;if(on!==slotOn[0]||ch.slot!==slotOn[1]){slotOn=[on,ch.slot];$('#bF1').classList.toggle('on',on&&ch.slot===1);$('#bF2').classList.toggle('on',on&&ch.slot===2)}}
+ {const ia=replay||Wr[2].distanceToSquared(W[2])>2.25?1:Math.min(1,acc/STEP);for(let i=0;i<15;i++)Wd[i].lerpVectors(Wr[i],W[i],ia)}{const DJ=DBG.hold||(replay?VJ:anim(Wd,dt*tScale()));drawBody(DJ);if(recOn&&!replay&&DJ===VJ&&dt>0)recFrame(dt*slo)}ui();{const on=st==='air'&&ch.hold;if(on!==slotOn[0]||ch.slot!==slotOn[1]){slotOn=[on,ch.slot];$('#bF1').classList.toggle('on',on&&ch.slot===1);$('#bF2').classList.toggle('on',on&&ch.slot===2)}}
  if(confT<3){confT+=dt;for(let i=0;i<CN;i++){cvel[i*3+1]-=9*dt;for(let k=0;k<3;k++){cvel[i*3+k]*=.985;cpos[i*3+k]+=cvel[i*3+k]*dt}}cg.attributes.position.needsUpdate=true;conf.material.opacity=Math.max(0,1-confT/3)}
  if(world)world.traverse(o=>{if(o.userData.flag)o.rotation.y=Math.sin(clock*3+o.position.x)*.35;if(o.userData.blink!==undefined)o.visible=((clock+o.userData.blink)%1.6)<.35});
  if(mode==='level'&&zoneMs[jIdx]&&(st==='ready'||st==='charge'||st==='swing'||st==='air'))zoneMs[jIdx].material.opacity=.35+Math.sin(clock*5)*.12;
