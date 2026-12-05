@@ -1194,7 +1194,7 @@ let last=performance.now(),acc=0,clock=0,slo=1;
 const SLOMO=.55,tScale=()=>(st==='air'||st==='bounce'?AIR_TS:1)*slo;
 function loop(now){requestAnimationFrame(loop);if(stageEl.clientWidth!==rsW||stageEl.clientHeight!==rsH)resize();let dt=Math.min(.05,(now-last)/1000);last=now;if(paused)dt=0;clock+=dt;
  if(replay){const f=replay.f,end=f[f.length-1][0];replay.t=Math.min(end,replay.t+dt);replayPose();if(replay.t>=end)endReplay()}
- else if(world){slo+=((S.slo&&(st==='air'||st==='bounce')?SLOMO:1)-slo)*Math.min(1,dt*9);acc+=dt*tScale();let n=0;while(acc>=STEP&&n<20){for(let i=0;i<15;i++)Wr[i].copy(W[i]);step(STEP);acc-=STEP;n++}
+ else if(world){slo=st==='crash'?1:slo+((S.slo&&(st==='air'||st==='bounce')?SLOMO:1)-slo)*Math.min(1,dt*9);acc+=dt*tScale();let n=0;while(acc>=STEP&&n<20){for(let i=0;i<15;i++)Wr[i].copy(W[i]);step(STEP);acc-=STEP;n++}
   if(st==='air'&&mode==='level'){const fl=Math.floor((Math.abs(ch.th-ch.base)+.5)/TAU)+ch.preH/2,hf=Math.floor((ch.ph-ch.ph0+.3)/PI);$('#trick').textContent=(fl?fl+(fl>1?' flips':' flip'):'')+(hf?(fl?' · ':'')+(hf/2)+' twist':'')}}
  {const ia=replay||Wr[2].distanceToSquared(W[2])>2.25?1:Math.min(1,acc/STEP);for(let i=0;i<15;i++)Wd[i].lerpVectors(Wr[i],W[i],ia);
   if(!replay&&st==='air'&&(ch.vo.x||ch.vo.y)){const u=Math.min(1,(simT+acc-ch.tOff)/VOT),k=(1-u)*(1-u);if(k>0)for(let i=0;i<15;i++)Wd[i].addScaledVector(ch.vo,k);else ch.vo.set(0,0,0)}}{const DJ=DBG.hold||(replay?VJ:anim(Wd,dt*tScale()));drawBody(DJ);if(recOn&&!replay&&DJ===VJ&&dt>0)recFrame(dt*slo)}ui();{const on=st==='air'&&ch.hold;if(on!==slotOn[0]||ch.slot!==slotOn[1]){slotOn=[on,ch.slot];$('#bF1').classList.toggle('on',on&&ch.slot===1);$('#bF2').classList.toggle('on',on&&ch.slot===2)}}
