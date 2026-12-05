@@ -27,6 +27,10 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Springboard: about 1.5× the height of a standing jump
   - Vaults, uneven bars (let go of the low bar to catch the high one), a balance beam, and a balcony 6 m up with a padded wall across the gap to kick off
 
+## Air time
+
+Jumps are floaty: you travel each arc at 0.8 pace (`AIR_F`) while flips and twists spin in real time. Every jump follows the same path and lands in the same place as before, but you hang about 25% longer, which is room for about one more flip. Trampoline bounces, wall kicks and bar releases all float the same way.
+
 ## Classic camera
 
 Settings has a Classic camera switch for free play. It sits close, high and a little behind you, looking down over your shoulder into the drop, and follows you all the way down on long falls. It uses a longer lens from a bit further back so you stay big on screen without the camera ending up inside the buildings in front of you. Swings are framed on the bar so a giant swing stays in shot. Replays keep their own camera.
