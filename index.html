@@ -987,7 +987,7 @@ function ragSettle(){
 /* bails bleed. a bone hitting something hard leaves a splat cut to the face it hit, a pool spreads under the head or hips once the body
    settles, droplets spray and spot the ground, and the body takes blood where it hit. body blood belongs to the attempt and is gone on
    respawn; world blood stays BLF0 real seconds then fades out by BLF1. each attempt keeps its blood in its recording (rec.bl) so a replay shows it arrive on time */
-const BLF0=5,BLF1=10,BLMAX=60,BLHIT=3.2,BLWALL=2.4,PLANE1=new THREE.PlaneGeometry(1,1),ZAX=new V3(0,0,1),BTX={},decals=[],bloodG=new THREE.Group();scene.add(bloodG);R.localClippingEnabled=true;
+const BLF0=3,BLF1=6.5,BLMAX=60,BLHIT=3.2,BLWALL=2.4,PLANE1=new THREE.PlaneGeometry(1,1),ZAX=new V3(0,0,1),BTX={},decals=[],bloodG=new THREE.Group();scene.add(bloodG);R.localClippingEnabled=true;
 let bc=0,bcr=0;const RPV=Array.from({length:15},()=>new V3()),blCD=new Float32Array(15).fill(-9),_bc=new V3(),_bn=new V3(),_bt=new V3(),_bs=new V3(),_bp=new V3();
 const recT=()=>recOn?rec.T||0:-1,bl=()=>rec.bl||(rec.bl={body:[],fx:[]}),bPl=(a,b,c,d)=>new THREE.Plane(new V3(a,b,c),d);
 function blTex(kind,seed){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),r=rng(seed*31+7),C=128;
