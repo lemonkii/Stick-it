@@ -27,6 +27,10 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Springboard: about 1.5× the height of a standing jump
   - Vaults, uneven bars (let go of the low bar to catch the high one), a balance beam, and a balcony 6 m up with a padded wall across the gap to kick off
 
+## Classic camera
+
+Settings has a Classic camera switch for free play. It sits close, high and a little behind you, looking down over your shoulder into the drop, and follows you all the way down on long falls. It uses a longer lens from a bit further back so you stay big on screen without the camera ending up inside the buildings in front of you. Swings are framed on the bar so a giant swing stays in shot. Replays keep their own camera.
+
 ## Bails
 
 Hit something hard and you bleed: splats where you hit (walls get drips), a pool under you once you stop moving, droplets that spot the ground, and blood on the body where it hit. How much depends on how bad the hit was: falling flat from your own jump height leaves a few small spots, a head-first bail off a ledge sprays more and leaves a pool, and a big drop leaves a big one. Heads bleed more than hips, hips more than limbs. Blood on the body goes when you respawn; blood in the world stays 3 s and fades out by about 6.5 s. Replays show it arriving when it happened. Foam pit landings stay clean. Settings has a Blood switch to turn it all off.
