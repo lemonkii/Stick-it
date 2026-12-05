@@ -26,3 +26,7 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Foam pit: land any way you like, half points
   - Springboard: about 1.5× the height of a standing jump
   - Vaults, uneven bars (let go of the low bar to catch the high one), a balance beam, and a balcony 6 m up with a padded wall across the gap to kick off
+
+## Bails
+
+Hit something hard and you bleed: splats where you hit (walls get drips), a pool under you once you stop moving, droplets that spot the ground, and blood on the body where it hit. Blood on the body goes when you respawn; blood in the world fades out after about 30 s. Replays show it arriving when it happened. Foam pit landings stay clean. Settings has a Blood switch to turn it all off.

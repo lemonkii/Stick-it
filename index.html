@@ -135,6 +135,7 @@ h3{font:900 italic 28px Rubik,system-ui,sans-serif;margin:0}
  <div class="srow"><span>Replay</span><div class="seg" role="radiogroup" aria-label="Replay camera"><button data-rc="cine" role="radio">Cinematic</button><button data-rc="still" role="radio">Still</button></div></div>
  <div class="srow"><span>Slow mo</span><button class="tog" id="sloT" aria-label="Slow motion in the air"><i></i></button></div>
  <div class="srow"><span>Sound</span><button class="tog" id="sndT" aria-label="Sound"><i></i></button></div>
+ <div class="srow"><span>Blood</span><button class="tog" id="bldT" aria-label="Blood on bails"><i></i></button></div>
  <p class="snote">Slow mo plays the air time at about half speed. Slow mo, faster flips or faster spins score fewer points in career.</p></div></div>
 <div id="toast"></div>
 
@@ -173,7 +174,7 @@ const HEART=f=>`<svg viewBox="0 0 20 20"><path d="M10 17.5S2 12.6 2 7.2A4.2 4.2 
 const STAR=f=>`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="${f?'#ffc94d':'rgba(255,255,255,.15)'}"/></svg>`;
 
 /* ---------- save ---------- */
-const DEF={coins:0,unlocked:1,stars:{},best:{},jp:0,fs:0,outfit:0,owned:[0],snd:1,plays:0,f1:0,f2:3,fl:'back',face:1,map:0,spot:0,freeBest:0,seenFree:0,spd:1,tws:1,rcam:'cine',slo:0,mv:{}};
+const DEF={coins:0,unlocked:1,stars:{},best:{},jp:0,fs:0,outfit:0,owned:[0],snd:1,plays:0,f1:0,f2:3,fl:'back',face:1,map:0,spot:0,freeBest:0,seenFree:0,spd:1,tws:1,rcam:'cine',slo:0,mv:{},blood:1};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('stickit-v1')||'{}'))}catch(e){S=Object.assign({},DEF)}S.mv=Object.assign({},S.mv);
 const save=()=>{try{localStorage.setItem('stickit-v1',JSON.stringify(S))}catch(e){}};
 /* the old paid Spin speed upgrade is now the free flip speed control: refund it */
@@ -265,7 +266,7 @@ function burst(x,y){for(let i=0;i<CN;i++){cpos.set([x,y,-1],i*3);const a=Math.ra
 
 /* ---------- character ---------- */
 const mats={};['shirt','pants','skin','cap','shoe'].forEach(k=>mats[k]=new THREE.MeshStandardMaterial({roughness:.65}));mats.skin.color.set(0xd29a72);
-function dress(){const o=OUTFITS[S.outfit]||OUTFITS[0];mats.shirt.color.set(o.shirt);mats.pants.color.set(o.pants);mats.cap.color.set(o.cap);mats.shoe.color.set(o.shoe)}dress();
+function dress(){const o=OUTFITS[S.outfit]||OUTFITS[0];mats.shirt.color.set(o.shirt);mats.pants.color.set(o.pants);mats.cap.color.set(o.cap);mats.shoe.color.set(o.shoe);if(BPARTS)for(const P of BPARTS)P.o.material.color.copy(P.o.material.userData.base.color)}dress();
 /* body. limbs are tapered capsules whose rounded ends sit on the joints with matching radii, so shoulder, arm, elbow and forearm
    flow into each other with no lumps. the head is one sculpted surface with the face, brows and hair painted on */
 mats.sole=new THREE.MeshStandardMaterial({color:0xeeeae2,roughness:.85});
@@ -517,7 +518,7 @@ const TYPE_N={edge:'ledge',flat:'standing',bar:'bar',hand:'handstand',rail:'rail
 
 /* ---------- world building ---------- */
 let world=null,lvl=null,zoneMs=[],ghost=null,CB=[],CR=[],curMap=null;
-function newWorld(){if(world){world.traverse(o=>{if(o.geometry&&o.geometry!==cylG&&o.geometry!==sphG)o.geometry.dispose()});scene.remove(world)}world=new THREE.Group();scene.add(world);zoneMs=[];CR=[]}
+function newWorld(){if(world){world.traverse(o=>{if(o.geometry&&o.geometry!==cylG&&o.geometry!==sphG)o.geometry.dispose()});scene.remove(world)}world=new THREE.Group();scene.add(world);zoneMs=[];CR=[];if(blReady)bloodClear()}
 function addTower(b,i,r,avoid){const zc=(ZD[0]+ZD[1])/2,zd=ZD[1]-ZD[0],w=b.x1-b.x0,m=new THREE.Mesh(bgeo(w,b.top,zd),[wallM[i%4],wallM[i%4],roofM,roofM,wallM[i%4],wallM[i%4]]);
  m.position.set((b.x0+b.x1)/2,b.top/2,zc);m.receiveShadow=true;m.castShadow=true;world.add(m);
  box(w,.35,.25,lipM,(b.x0+b.x1)/2,b.top+.17,ZD[0]+.12,world);box(w,.14,.12,lipM,(b.x0+b.x1)/2,b.top+.07,ZD[1]-.06,world);
@@ -683,7 +684,7 @@ const STK=[[1,2],[1,3],[1,4],[3,4],[3,5],[5,7],[4,6],[6,8],[2,9],[2,10],[9,10],[
 const J=()=>lvl.jumps[jIdx];
 let rec=[],recOn=false,replay=null,lastRec=null;
 
-function resetCh(){ch.ph0=ch.ph=S.face>0?0:PI;ch.tw=false;ch.h=0;ch.hold=false;holds.clear();ch.slot=1;ch.lastFlip=0;ch.al=0;ch.av=0;ch.charge=0;ch.cT=0;ch.lam=0;ch.lv=0;ch.th=spot.t==='hand'?PI:0;ch.bar={x:spot.bx,y:spot.by};ch.catches=0;ch.preH=0;ch.kicks=0;ch.ut=[0,0,0,0,0];ch.holdT=0;ch.cb=1;ch.ign=[];ch.go=false;ch.kp=0;ch.wd=0;ch.rel=0;ch.ex=0;ch.bnc=0;ch.maxF=0;ch.tb=null;ch.pDn=-9;ch.soft=0;ch.sw=0;bedsUp();
+function resetCh(){ch.ph0=ch.ph=S.face>0?0:PI;ch.tw=false;ch.h=0;ch.hold=false;holds.clear();ch.slot=1;ch.lastFlip=0;ch.al=0;ch.av=0;ch.charge=0;ch.cT=0;ch.lam=0;ch.lv=0;ch.th=spot.t==='hand'?PI:0;ch.bar={x:spot.bx,y:spot.by};ch.catches=0;ch.preH=0;ch.kicks=0;ch.ut=[0,0,0,0,0];ch.holdT=0;ch.cb=1;ch.ign=[];ch.go=false;ch.kp=0;ch.wd=0;ch.rel=0;ch.ex=0;ch.bnc=0;ch.maxF=0;ch.tb=null;ch.pDn=-9;ch.soft=0;ch.sw=0;ch.pool=0;ch.sev=0;bedsUp();
  ch.foot.set(spot.t==='edge'?spot.x-.3:spot.t==='rail'?spot.x-.25:spot.x,spot.t==='rail'?spot.y+1.095:spot.y,0);st='ready';stT=0;rec=[];recOn=false;$('#trick').textContent=''}
 function setupJump(){const j=J(),b=lvl.b[j.from];spot={t:j.type,x:b.x1,y:b.top,bx:j.bx,by:j.by};resetCh();
  zoneMs.forEach((z,i)=>z.material.opacity=i===jIdx?.45:i<jIdx?.12:.18);
@@ -739,13 +740,13 @@ function ftip(n){const f=FLIPS[n===1?S.f1:S.f2];tip(`Button ${n}: ${f.n}`+(f.x?`
  b.onclick=()=>{if(wasReady&&st==='ready'){sfx.click();CYC[n+1]()}wasReady=false}});
 /* settings panel: one row per setting, add new rows here */
 function stepSet(k,d){let i=SPDS.indexOf(S[k]);if(i<0)i=2;const n=clamp(i+d,0,SPDS.length-1);if(n===i)return false;S[k]=SPDS[n];save();sfx.click();syncSet();return true}
-function syncSet(){for(const k of ['spd','tws']){const i=SPDS.indexOf(S[k]);$('#sv-'+k).textContent=S[k]+'×';$(`[data-k="${k}"][data-d="-1"]`).disabled=i===0;$(`[data-k="${k}"][data-d="1"]`).disabled=i===SPDS.length-1}document.querySelectorAll('[data-rc]').forEach(b=>{const on=b.dataset.rc===S.rcam;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});$('#sndT').classList.toggle('on',!!S.snd);$('#sndT').setAttribute('aria-pressed',S.snd?'true':'false');$('#sloT').classList.toggle('on',!!S.slo);$('#sloT').setAttribute('aria-pressed',S.slo?'true':'false')}
+function syncSet(){for(const k of ['spd','tws']){const i=SPDS.indexOf(S[k]);$('#sv-'+k).textContent=S[k]+'×';$(`[data-k="${k}"][data-d="-1"]`).disabled=i===0;$(`[data-k="${k}"][data-d="1"]`).disabled=i===SPDS.length-1}document.querySelectorAll('[data-rc]').forEach(b=>{const on=b.dataset.rc===S.rcam;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});$('#sndT').classList.toggle('on',!!S.snd);$('#sndT').setAttribute('aria-pressed',S.snd?'true':'false');$('#sloT').classList.toggle('on',!!S.slo);$('#sloT').setAttribute('aria-pressed',S.slo?'true':'false');$('#bldT').classList.toggle('on',!!S.blood);$('#bldT').setAttribute('aria-pressed',S.blood?'true':'false')}
 function openSettings(){syncSet();$('#setWrap').hidden=false;sfx.click()}
 function closeSettings(){$('#setWrap').hidden=true;save()}
 $('#setWrap').addEventListener('pointerdown',e=>{if(e.target.id==='setWrap'){e.preventDefault();closeSettings()}});
 document.querySelectorAll('#setP [data-k]').forEach(b=>b.onclick=()=>stepSet(b.dataset.k,+b.dataset.d));
 document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{if(S.rcam===b.dataset.rc)return;S.rcam=b.dataset.rc;save();syncSet();sfx.click()});
-$('#sndT').onclick=()=>{S.snd=S.snd?0:1;save();syncSet();sfx.click()};$('#sloT').onclick=()=>{S.slo=S.slo?0:1;save();syncSet();sfx.click()};$('#setX').onclick=closeSettings;$('#setB').onclick=openSettings;
+$('#sndT').onclick=()=>{S.snd=S.snd?0:1;save();syncSet();sfx.click()};$('#sloT').onclick=()=>{S.slo=S.slo?0:1;save();syncSet();sfx.click()};$('#bldT').onclick=()=>{S.blood=S.blood?0:1;if(!S.blood)bloodClear();save();syncSet();sfx.click()};$('#setX').onclick=closeSettings;$('#setB').onclick=openSettings;
 $('#replayB').onclick=()=>{sfx.click();startReplay(lastRec)};
 $('#spPrev').onclick=()=>{sfx.click();goSpot(S.spot-1)};$('#spNext').onclick=()=>{sfx.click();goSpot(S.spot+1)};
 /* every free play map, built from MAPS so new maps show up here and in the main menu's Maps card on their own. pic is a picture of the map (tools/mapshots.js renders them); a map without one shows its description */
@@ -868,7 +869,7 @@ function step(dt){stT+=dt;simT+=dt;if(st!=='crash')for(let i=0;i<15;i++)Wp[i].co
   ground(cur,ch.landTh*(1-ease(Math.min(1,u/.25))),ch.ph,ch.foot.x,ch.foot.y);
   if(mode==='free'){if(u>1.6)goSpot(S.spot,true)}
   else{if(st==='landed'&&u>1.1&&$('#cardWrap').hidden&&!replay){recOn=false;showResult()}if(st==='missed'&&u>1.4)loseHeart();if(st==='short'&&u>1.1)setupJump()}}
- else if(st==='crash'){ragStep(dt);for(let i=0;i<15;i++)W[i].copy(rp[i]);if(stT>(ch.soft?1.7:2.1)){recOn=false;mode==='level'?loseHeart():goSpot(S.spot,true)}}
+ else if(st==='crash'){ragStep(dt);for(let i=0;i<15;i++)W[i].copy(rp[i]);bloodPool();if(stT>(ch.soft?1.7:2.1)){recOn=false;mode==='level'?loseHeart():goSpot(S.spot,true)}}
  else if(st==='walk'){const j=J(),b=lvl.b[j.from],tx=j.type==='bar'?j.bx-.1:b.x1-.3;ch.foot.x=Math.min(tx,ch.foot.x+dt*4.2);ch.foot.y=b.top;
   const p=stT*11;cur.splice(0,8,.75*Math.sin(p),-.75*Math.sin(p),.35+.9*Math.max(0,Math.sin(p+1.3)),.35+.9*Math.max(0,-Math.sin(p+1.3)),-.8*Math.sin(p),.8*Math.sin(p),1.4,1.4);
   ground(cur,-.18,0,ch.foot.x,ch.foot.y);if(ch.foot.x>=tx)setupJump()}}
@@ -968,10 +969,10 @@ function ragE(){let e=0;for(let i=0;i<15;i++){const p=rp[i],q=rq[i],vx=p.x-q.x,v
 function ragStep(dt){const g=G*dt*dt,e0=ragE();
  /* muscle tone: limbs lose a little of their speed relative to the joint they hang off, so the body isn't a wet noodle */
  for(const [a,c] of RTONE){const k=.035;rq[c].x+=k*((rp[c].x-rq[c].x)-(rp[a].x-rq[a].x));rq[c].y+=k*((rp[c].y-rq[c].y)-(rp[a].y-rq[a].y));rq[c].z+=k*((rp[c].z-rq[c].z)-(rp[a].z-rq[a].z))}
- for(let i=0;i<15;i++){const p=rp[i],q=rq[i],fd=FOAMB.length&&inFoam(p)?.94:.9995,vx=(p.x-q.x)*fd,vy=(p.y-q.y)*fd,vz=(p.z-q.z)*fd;q.copy(p);rgT[i]=0;p.x+=vx;p.y+=vy-g;p.z+=vz;RN[i].set(0,0,0)}
+ for(let i=0;i<15;i++){const p=rp[i],q=rq[i],fd=FOAMB.length&&inFoam(p)?.94:.9995,vx=(p.x-q.x)*fd,vy=(p.y-q.y)*fd,vz=(p.z-q.z)*fd;RPV[i].set(vx,vy,vz);q.copy(p);rgT[i]=0;p.x+=vx;p.y+=vy-g;p.z+=vz;RN[i].set(0,0,0)}
  for(let it=0;it<10;it++)ragIter();
  /* contact: kill most of the speed into the surface and apply friction proportional to how hard it was pushed */
- for(let i=0;i<15;i++){const n=RN[i],P=n.length();rg[i]=P>1e-7;if(!rg[i])continue;n.multiplyScalar(1/P);_rv.subVectors(rp[i],rq[i]);let vn=_rv.dot(n);_rv.addScaledVector(n,-vn);
+ for(let i=0;i<15;i++){const n=RN[i],P=n.length();rg[i]=P>1e-7;if(!rg[i])continue;n.multiplyScalar(1/P);{const sp=-RPV[i].dot(n)/dt;if(sp>(Math.abs(n.x)>.7?BLWALL:BLHIT))bloodHit(i,n,sp)}_rv.subVectors(rp[i],rq[i]);let vn=_rv.dot(n);_rv.addScaledVector(n,-vn);
   const tl=_rv.length();_rv.multiplyScalar(tl>1e-9?Math.max(0,tl-RMU*P)/tl:0);if(vn<0)vn*=rgT[i]?-.55:-.12;_rv.addScaledVector(n,vn);rq[i].subVectors(rp[i],_rv)}
  /* nothing in a limp body can add energy. if fighting constraints did, take it back out of the motion */
  const e1=ragE();if(e1>e0+1e-9){let ke=0;for(let i=0;i<15;i++)ke+=.5*RM[i]*rq[i].distanceToSquared(rp[i]);const s=Math.sqrt(Math.max(0,ke-(e1-e0))/(ke||1e-12));for(let i=0;i<15;i++)rq[i].lerpVectors(rp[i],rq[i],s)}}
@@ -981,6 +982,98 @@ function ragSettle(){
  for(let k=0;k<4;k++){let up=0,dn=0,lf=0,rt=0;for(let i=0;i<15;i++)if(ptPush(rp[i],rq[i],RR[i],_rd)){up=Math.max(up,_rd.y);dn=Math.min(dn,_rd.y);rt=Math.max(rt,_rd.x);lf=Math.min(lf,_rd.x)}
   const sy=up||dn,sx=rt&&lf?0:rt||lf;if(!sx&&!sy)break;for(let i=0;i<15;i++){rp[i].x+=sx;rp[i].y+=sy;rq[i].x+=sx;rq[i].y+=sy}}
  for(let i=0;i<15;i++)rb[i].copy(rp[i]);for(let k=0;k<8;k++)ragIter();for(let i=0;i<15;i++){rq[i].add(_rv.subVectors(rp[i],rb[i]));RN[i].set(0,0,0)}}
+
+/* ---------- blood ---------- */
+/* bails bleed. a bone hitting something hard leaves a splat cut to the face it hit, a pool spreads under the head or hips once the body
+   settles, droplets spray and spot the ground, and the body takes blood where it hit. body blood belongs to the attempt and is gone on
+   respawn; world blood stays BLF0 s then fades by BLF1. each attempt keeps its blood in its recording (rec.bl) so a replay shows it arrive on time */
+const BLF0=20,BLF1=30,BLMAX=60,BLHIT=3.2,BLWALL=2.4,PLANE1=new THREE.PlaneGeometry(1,1),ZAX=new V3(0,0,1),BTX={},decals=[],bloodG=new THREE.Group();scene.add(bloodG);R.localClippingEnabled=true;
+let bc=0;const RPV=Array.from({length:15},()=>new V3()),blCD=new Float32Array(15).fill(-9),_bc=new V3(),_bn=new V3(),_bt=new V3(),_bs=new V3(),_bp=new V3();
+const recT=()=>recOn?rec.T||0:-1,bl=()=>rec.bl||(rec.bl={body:[],fx:[]}),bPl=(a,b,c,d)=>new THREE.Plane(new V3(a,b,c),d);
+function blTex(kind,seed){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),r=rng(seed*31+7),C=128;
+ const blob=(cx,cy,R0,wob)=>{const p0=r()*6,p1=r()*6,p2=r()*6;x.beginPath();for(let k=0;k<=56;k++){const a=k/56*TAU,rr=R0*(1+wob*(.5*Math.sin(3*a+p0)+.35*Math.sin(5*a+p1)+.22*Math.sin(11*a+p2)));x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.fill()};
+ x.fillStyle=`rgb(${118+r()*30|0},${r()*6|0},${10+r()*8|0})`;
+ if(kind==='pool'){blob(C,C,86,.14);for(let k=0;k<8;k++){const a=r()*TAU,d=70+r()*24;blob(C+Math.cos(a)*d,C+Math.sin(a)*d,9+r()*12,.3)}}
+ else{const R0=36+r()*12;blob(C,C,R0,.32);
+  for(let k=0;k<11;k++){const a=r()*TAU,l=R0*.8+r()*(112-R0*.8),w=3+r()*5;x.save();x.translate(C,C);x.rotate(a);x.beginPath();x.moveTo(R0*.5,-w);x.quadraticCurveTo(l*.7,-w*.3,l,0);x.quadraticCurveTo(l*.7,w*.3,R0*.5,w);x.fill();x.beginPath();x.arc(l,0,w*.6,0,TAU);x.fill();x.restore()}
+  for(let k=0;k<50;k++){const a=r()*TAU,d=R0*(.9+r()*1.8);if(d>118)continue;x.beginPath();x.arc(C+Math.cos(a)*d,C+Math.sin(a)*d,1+r()*5*(1.15-d/118),0,TAU);x.fill()}
+  /* on a wall it runs: drips straight down the canvas, which is straight down the wall */
+  if(kind==='wall')for(let k=0;k<5;k++){const X=C+(r()-.5)*R0*1.4,t=C+R0*.2,len=24+r()*(118-R0*.2-24),w=2.5+r()*3.5;x.fillRect(X-w/2,t,w,len);x.beginPath();x.arc(X,t+len,w*.85,0,TAU);x.fill()}}
+ x.globalCompositeOperation='source-atop';const g=x.createRadialGradient(C,C,0,C,C,kind==='pool'?96:56);g.addColorStop(0,'rgba(25,0,0,.45)');g.addColorStop(1,'rgba(25,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);
+ return new THREE.CanvasTexture(c)}
+const btx=(kind,i)=>BTX[kind+i]||(BTX[kind+i]=blTex(kind,i+(kind==='wall'?10:kind==='pool'?20:0)));
+/* the face of the world a point on it belongs to: a box top, underside or side, or the open ground. cp = clipping planes to that face's edges */
+function bFace(c,n){const E=.15;let best=null;
+ for(const b of CB){if(b.tramp||b.foam||b.bed)continue;const z=b.z||ZD;if(c.z<z[0]-.05||c.z>z[1]+.05)continue;const zc=[bPl(0,0,1,-z[0]),bPl(0,0,-1,z[1])];
+  if(Math.abs(n.y)>=Math.abs(n.x)){const fy=n.y>0?b.top:b.bot;if(fy===undefined||Math.abs(c.y-fy)>E||c.x<b.x0-.05||c.x>b.x1+.05)continue;
+   if(!best||Math.abs(c.y-fy)<Math.abs(c.y-best.v))best={ax:'y',v:fy,cp:[bPl(1,0,0,-b.x0),bPl(-1,0,0,b.x1),...zc]}}
+  else{const fx=n.x<0?b.x0:b.x1,bt=b.bot===undefined?-1e3:b.bot;if(Math.abs(c.x-fx)>E||c.y>b.top+.05||c.y<bt-.05)continue;
+   if(!best||Math.abs(c.x-fx)<Math.abs(c.x-best.v))best={ax:'x',v:fx,cp:[bPl(0,1,0,-bt),bPl(0,-1,0,b.top),...zc]}}}
+ if(!best&&n.y>.5&&Math.abs(c.y)<E)best={ax:'y',v:0,cp:[]};return best}
+/* the highest top under a point, for pools */
+function bBelow(c){let best={v:0,cp:[]},bv=0;for(const b of CB){if(b.tramp||b.foam||b.bed)continue;const z=b.z||ZD;if(c.z<z[0]||c.z>z[1]||c.x<b.x0||c.x>b.x1||b.top>c.y+.05||b.top<bv)continue;
+  bv=b.top;best={v:b.top,cp:[bPl(1,0,0,-b.x0),bPl(-1,0,0,b.x1),bPl(0,0,1,-z[0]),bPl(0,0,-1,z[1])]}}return best}
+/* the drawn surface can sit a touch off the physics one (a carpet, a mat's skin): find it along the normal so blood isn't buried */
+const _ray=new THREE.Raycaster();
+function onSurf(c,n){_ray.set(_bt.copy(c).addScaledVector(n,.25),_bs.copy(n).negate());_ray.far=.4;const h=world?_ray.intersectObject(world,true):[];for(const x of h){if(x.object.isInstancedMesh||x.object.material&&x.object.material.transparent)continue;c.copy(x.point);break}return c}
+function decal(kind,c,n,size,cp){onSurf(c,n);if(decals.length>=BLMAX){const o=decals.shift();bloodG.remove(o.m);o.m.material.dispose()}
+ const tx=kind==='pool'?btx('pool',0):kind==='wall'?btx('wall',decals.length%2):btx('floor',decals.length%3);
+ const m=new THREE.Mesh(PLANE1,new THREE.MeshStandardMaterial({map:tx,transparent:true,depthWrite:false,roughness:kind==='pool'?.5:.62,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-4-decals.length%4,clippingPlanes:cp}));
+ m.quaternion.setFromUnitVectors(ZAX,n);m.rotateZ(kind==='wall'?(Math.random()-.5)*.3:Math.random()*TAU);m.position.copy(c).addScaledVector(n,.004);m.scale.setScalar(.001);m.receiveShadow=true;m.renderOrder=1;bloodG.add(m);
+ const d={m,kind,size,born:bc,rec,rt:recT(),grow:kind==='pool'?1.8:.1};decals.push(d);return d}
+/* droplets in flight, and the spots they leave */
+const DN=320,dg=new THREE.BufferGeometry(),dpos=new Float32Array(DN*3).fill(-1e4),dvel=new Float32Array(DN*3),dli=new Uint8Array(DN);let dI=0;dg.setAttribute('position',new THREE.BufferAttribute(dpos,3));
+const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.arc(16,16,14,0,TAU);x.fill();return new THREE.CanvasTexture(c)})();
+const drops=new THREE.Points(dg,new THREE.PointsMaterial({size:.05,color:0x8a0610,map:dotTex,transparent:true,alphaTest:.4,depthWrite:false}));drops.frustumCulled=false;scene.add(drops);
+const SN=300,stainG=new THREE.CircleGeometry(.5,12).rotateX(-PI/2),stains=new THREE.InstancedMesh(stainG,new THREE.MeshStandardMaterial({color:0x5c0308,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6}),SN);
+stains.count=0;stains.frustumCulled=false;stains.receiveShadow=true;scene.add(stains);const sData=[];let sI=0;const _sm=new THREE.Matrix4(),_sq=new THREE.Quaternion();
+function spray(c,n,s,live){const k=Math.round(clamp((s-2.5)*3,4,28));for(let j=0;j<k;j++){const i=dI;dI=(dI+1)%DN;const sp=.6+Math.random()*(.8+s*.22),q=i*3;
+  dpos[q]=c.x+n.x*.03;dpos[q+1]=c.y+n.y*.03+.01;dpos[q+2]=c.z;dvel[q]=n.x*sp*.8+(Math.random()-.5)*sp*1.3;dvel[q+1]=n.y*sp*.7+Math.random()*sp*.8+.6;dvel[q+2]=(Math.random()-.5)*sp*1.3;dli[i]=live?1:2}}
+function stain(x,y,z){const i=sI;sI=(sI+1)%SN;sData[i]={x,y,z,s:.025+Math.random()*.05,born:bc,rec,rt:recT()};stains.count=Math.max(stains.count,i+1)}
+/* body parts that take blood each get their own copy of their material, with up to 6 spots painted on in the part's own space */
+var BPARTS;const BNOISE=`float bh(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+float bn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(bh(i),bh(i+vec3(1,0,0)),f.x),mix(bh(i+vec3(0,1,0)),bh(i+vec3(1,1,0)),f.x),f.y),mix(mix(bh(i+vec3(0,0,1)),bh(i+vec3(1,0,1)),f.x),mix(bh(i+vec3(0,1,1)),bh(i+vec3(1,1,1)),f.x),f.y),f.z);}
+`,BMIX=`#include <map_fragment>
+float bm=0.;for(int k=0;k<6;k++){vec4 s=uBS[k];if(s.w>0.){float d=length(vBP-s.xyz)/s.w;bm=max(bm,smoothstep(1.,.72,d+.5*(bn(vBP*(3./s.w)+float(k)*7.13)-.5)));}}
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.012,.018),bm*.93);`;
+function bloodMat(m){const c=m.clone(),bs=Array.from({length:6},()=>new THREE.Vector4());c.userData.bs=bs;c.userData.base=m;
+ c.onBeforeCompile=sh=>{sh.uniforms.uBS={value:bs};sh.vertexShader='varying vec3 vBP;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvBP=position;');
+  sh.fragmentShader='varying vec3 vBP;\nuniform vec4 uBS[6];\n'+BNOISE+sh.fragmentShader.replace('#include <map_fragment>',BMIX).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.5,bm);')};return c}
+BPARTS=[];const bpart=o=>{let i=BPARTS.findIndex(p=>p.o===o);if(i<0){o.material=bloodMat(o.material);i=BPARTS.push({o,n:0})-1}return i};
+const headM=head.children.find(o=>o.isMesh&&o.material.map),JM=[[headM,neck],[neck,torso],[hips,torso],[torso,sleeve[0],uarm[0]],[torso,sleeve[1],uarm[1]],[uarm[0],farm[0]],[uarm[1],farm[1]],[farm[0],hand[0]],[farm[1],hand[1]],
+ [hips,thigh[0]],[hips,thigh[1]],[thigh[0],shin[0]],[thigh[1],shin[1]],[shin[0]],[shin[1]]].map(a=>a.map(bpart));dress();
+/* blood where it hit, plus a few spots anywhere on the parts that hit so it shows whichever way the body ends up lying */
+function bodyHit(i,c,r,grow,extra){const sc=o=>(o.getWorldScale(_bs),(_bs.x+_bs.y+_bs.z)/3);
+ for(const k of JM[i]){const o=BPARTS[k].o,s=sc(o),p=o.worldToLocal(_bt.copy(c));if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
+  if(p.distanceTo(o.geometry.boundingSphere.center)>o.geometry.boundingSphere.radius+r/s*.5)continue;bl().body.push({o:k,p:p.clone(),r:r/s,born:bc,rt:recT(),grow})}
+ for(let e=0;e<(extra||0);e++){const k=JM[i][Math.random()*JM[i].length|0],o=BPARTS[k].o,P=o.geometry.attributes.position,v=Math.random()*P.count|0;
+  bl().body.push({o:k,p:new V3(P.getX(v),P.getY(v),P.getZ(v)),r:r*(.6+.5*Math.random())/sc(o),born:bc,rt:recT(),grow:grow*2})}}
+/* a joint hit something at speed s (m/s) along normal n */
+function bloodHit(i,n,s){if(ch.soft||!S.blood||replay||simT-blCD[i]<.22)return;blCD[i]=simT;const sev=clamp((s-BLWALL)/9,0,1);ch.sev=Math.max(ch.sev||0,sev);
+ _bc.copy(rp[i]).addScaledVector(n,-RR[i]);spray(_bc,n,s,1);if(s>4)bodyHit(i,_bc,(.05+.07*sev)*(i===0?1.3:1),.12,1+(sev>.4)+(i===0));
+ const f=bFace(_bc,n);if(!f)return;if(f.ax==='y'){_bc.y=f.v;_bn.set(0,Math.sign(n.y),0)}else{_bc.x=f.v;_bn.set(Math.sign(n.x),0,0)}
+ for(const d of decals)if(d.kind!=='pool'&&d.born>bc-.3&&d.m.position.distanceToSquared(_bc)<.12)return;
+ decal(f.ax==='x'?'wall':'floor',_bc,_bn,(.45+.9*sev)*(i===0?1.25:1),f.cp);bl().fx.push({t:recT(),x:_bc.x,y:_bc.y,z:_bc.z,nx:_bn.x,ny:_bn.y,s})}
+/* once the body has about settled, a pool spreads under the head, or the hips if the head isn't down */
+function bloodPool(){if(ch.soft||!S.blood||ch.pool||stT<.35)return;let v=0;for(let i=0;i<15;i++)v=Math.max(v,rp[i].distanceTo(rq[i])/STEP);if(v>1.6&&stT<1.3)return;
+ for(const j of [0,2]){const p=rp[j],f=bBelow(_bc.set(p.x,p.y-RR[j],p.z));if(_bc.y-f.v>.25)continue;
+  ch.pool=1;_bc.y=f.v;decal('pool',_bc,_bn.set(0,1,0),1+.8*(ch.sev||0)+(j===0?.2:0),f.cp);bodyHit(j,_bp.copy(p).setY(f.v+.02),.14,1.5,2);return}
+ if(stT>1.6)ch.pool=1}
+function bloodClear(){for(const d of decals){bloodG.remove(d.m);d.m.material.dispose()}decals.length=0;stains.count=0;sData.length=0;sI=0;dli.fill(0);dpos.fill(-1e4);dg.attributes.position.needsUpdate=true}
+var blReady=true;
+/* per frame: blood clock, replayed sprays, droplets, growing and fading splats, spots, and the body's blood */
+function bloodFrame(dt,g2){const gdt=g2!==undefined?g2:replay?dt:dt*tScale();if(!replay)bc+=gdt;const RF=replay?replay.f:null,vis=(o,g)=>{const a=RF&&o.rec===RF?replay.t-o.rt:bc-o.born;return a<0?-1:a};
+ if(RF&&RF.bl){for(const e of RF.bl.fx)if(e.t>replay.bt&&e.t<=replay.t)spray(_bc.set(e.x,e.y,e.z),_bn.set(e.nx,e.ny,0),e.s,0);replay.bt=replay.t}
+ let live=false;for(let i=0;i<DN;i++){if(!dli[i])continue;live=true;const q=i*3;dvel[q+1]-=G*gdt;const x=dpos[q]+dvel[q]*gdt,y=dpos[q+1]+dvel[q+1]*gdt,z=dpos[q+2]+dvel[q+2]*gdt;let top=y<0?0:null;
+  if(top===null)for(const b of CB){const zz=b.z||ZD;if(x>b.x0&&x<b.x1&&z>zz[0]&&z<zz[1]&&y<b.top&&y>(b.bot===undefined?-1e9:b.bot)){top=b.tramp||b.foam?-1e9:b.top;break}}
+  if(top!==null){if(dli[i]===1&&dvel[q+1]<0&&dpos[q+1]>=top-.03)stain(x,top,z);dli[i]=0;dpos[q+1]=-1e4;continue}dpos[q]=x;dpos[q+1]=y;dpos[q+2]=z}
+ if(live||dg.userData.live)dg.attributes.position.needsUpdate=true;dg.userData.live=live;
+ for(let k=decals.length-1;k>=0;k--){const d=decals[k],a=vis(d),f=bc-d.born;if(f>BLF1){bloodG.remove(d.m);d.m.material.dispose();decals.splice(k,1);continue}
+  d.m.visible=a>=0;if(a<0)continue;const u=Math.min(1,a/d.grow);d.m.scale.setScalar(d.size*(d.kind==='pool'?.12+.88*(1-(1-u)**2.5):.6+.4*u));d.m.material.opacity=f<BLF0?1:1-(f-BLF0)/(BLF1-BLF0)}
+ for(let i=0;i<stains.count;i++){const e=sData[i];let s=0;if(e){const a=vis(e),f=bc-e.born;if(a>=0&&f<BLF1)s=e.s*Math.min(1,a/.06+.2)*(f<BLF0?1:1-(f-BLF0)/(BLF1-BLF0))}
+  _sm.compose(_bt.set(e?e.x:0,e?e.y+.003:-1e4,e?e.z:0),_sq,_bs.setScalar(Math.max(s,1e-4)));stains.setMatrixAt(i,_sm)}if(stains.count)stains.instanceMatrix.needsUpdate=true;
+ for(const P of BPARTS){P.n=0;for(const v of P.o.material.userData.bs)v.w=0}const L=RF?RF.bl:rec.bl;if(!L||!S.blood)return;
+ for(let k=L.body.length-1;k>=0;k--){const e=L.body[k],a=RF?replay.t-e.rt:bc-e.born,P=BPARTS[e.o];if(a<0||P.n>=6)continue;P.o.material.userData.bs[P.n++].set(e.p.x,e.p.y,e.p.z,e.r*Math.min(1,.3+.7*a/e.grow))}}
 
 /* ---------- career flow ---------- */
 function loseHeart(){hearts--;hud();if(hearts<=0){st='over';showCard(`<h2>Out of hearts</h2><p class="tag">Level ${curLevel} got you. Shake it off.</p><button class="big" id="cA">Retry level</button><div class="row"><button class="sm" id="cB">Menu</button></div>`,{cA:()=>startLevel(curLevel),cB:toMenu})}else setupJump()}
@@ -1019,7 +1112,7 @@ function replayPose(){const f=replay.f;while(replay.i<f.length-2&&f[replay.i+1][
  for(const c of CB)if(c.bed)c.bed.position.y=c.t0;const bi=a[53];if(bi>=0&&CB[bi]&&CB[bi].bed){const c=CB[bi];c.bed.position.y=lerp(a[54],b[53]===bi?b[54]:c.t0,u)}}
 /* starts a beat before takeoff so a long lean or swing doesn't drag */
 function startReplay(frames){if(!frames||frames.length<4||frames[0].length!==RPF)return;hideCard();const t0=frames.air!==undefined?Math.max(0,frames.air-1.5):0;
- replay={t:t0,t0,i:0,f:frames,still:S.rcam==='still'};replayPose();if(replay.still)stillFrame();camSnap=true}
+ replay={t:t0,t0,bt:t0,i:0,f:frames,still:S.rcam==='still'};replayPose();if(replay.still)stillFrame();camSnap=true}
 /* replay cameras. the whole recording is known, so they can look a little ahead instead of lagging behind */
 function recPel(t,o){const f=replay.f;let lo=0,hi=f.length-1;if(t<=f[0][0])return o.set(f[0][14],f[0][15],f[0][16]);if(t>=f[hi][0])return o.set(f[hi][14],f[hi][15],f[hi][16]);
  while(hi-lo>1){const m=(lo+hi)>>1;if(f[m][0]<=t)lo=m;else hi=m}const a=f[lo],b=f[hi],u=(t-a[0])/Math.max(1e-6,b[0]-a[0]);return o.set(lerp(a[14],b[14],u),lerp(a[15],b[15],u),lerp(a[16],b[16],u))}
@@ -1094,12 +1187,12 @@ function loop(now){requestAnimationFrame(loop);if(stageEl.clientWidth!==rsW||sta
   if(st==='air'&&mode==='level'){const fl=Math.floor((Math.abs(ch.th-ch.base)+.5)/TAU)+ch.preH/2,hf=Math.floor((ch.ph-ch.ph0+.3)/PI);$('#trick').textContent=(fl?fl+(fl>1?' flips':' flip'):'')+(hf?(fl?' · ':'')+(hf/2)+' twist':'')}}
  {const ia=replay||Wr[2].distanceToSquared(W[2])>2.25?1:Math.min(1,acc/STEP);for(let i=0;i<15;i++)Wd[i].lerpVectors(Wr[i],W[i],ia);
   if(!replay&&st==='air'&&(ch.vo.x||ch.vo.y)){const u=Math.min(1,(simT+acc-ch.tOff)/VOT),k=(1-u)*(1-u);if(k>0)for(let i=0;i<15;i++)Wd[i].addScaledVector(ch.vo,k);else ch.vo.set(0,0,0)}}{const DJ=DBG.hold||(replay?VJ:anim(Wd,dt*tScale()));drawBody(DJ);if(recOn&&!replay&&DJ===VJ&&dt>0)recFrame(dt*slo)}ui();{const on=st==='air'&&ch.hold;if(on!==slotOn[0]||ch.slot!==slotOn[1]){slotOn=[on,ch.slot];$('#bF1').classList.toggle('on',on&&ch.slot===1);$('#bF2').classList.toggle('on',on&&ch.slot===2)}}
- if(confT<3){confT+=dt;for(let i=0;i<CN;i++){cvel[i*3+1]-=9*dt;for(let k=0;k<3;k++){cvel[i*3+k]*=.985;cpos[i*3+k]+=cvel[i*3+k]*dt}}cg.attributes.position.needsUpdate=true;conf.material.opacity=Math.max(0,1-confT/3)}
+ bloodFrame(dt);if(confT<3){confT+=dt;for(let i=0;i<CN;i++){cvel[i*3+1]-=9*dt;for(let k=0;k<3;k++){cvel[i*3+k]*=.985;cpos[i*3+k]+=cvel[i*3+k]*dt}}cg.attributes.position.needsUpdate=true;conf.material.opacity=Math.max(0,1-confT/3)}
  if(world)world.traverse(o=>{if(o.userData.flag)o.rotation.y=Math.sin(clock*3+o.position.x)*.35;if(o.userData.blink!==undefined)o.visible=((clock+o.userData.blink)%1.6)<.35});
  if(mode==='level'&&zoneMs[jIdx]&&(st==='ready'||st==='charge'||st==='swing'||st==='air'))zoneMs[jIdx].material.opacity=.35+Math.sin(clock*5)*.12;
  if(camGoal||mode==='free')updCam(dt);R.render(scene,cam)}
 ctrlSync();menuRefresh();requestAnimationFrame(loop);
-window.__g={DBG,anim,rp,rq,RN,STK,ragIter,ragStep,bodyFrame,RU,RF,RL,cam,drawBody,Wd,render(){R.render(scene,cam)},set hearts(v){hearts=v},set jIdx(v){jIdx=v},setupJump,set st(v){st=v},step,launch,launchBar,goSpot,startFree,ch,get st(){return st},get spot(){return spot},get lvl(){return lvl},get jIdx(){return jIdx},startLevel,press,holds,W,get hearts(){return hearts},get score(){return lvlScore},genLevel,S,MAPS,get mode(){return mode},get CR(){return CR},catchBar,rodHit,set paused(v){paused=v},snap(){camSnap=true},CRASHLOG,get rec(){return rec},get lastRec(){return lastRec},get replay(){return replay},startReplay,VJ,shoe,get CB(){return CB},get curMap(){return curMap},get world(){return world}};
+window.__g={bloodFrame,bloodClear,btx,decal,bFace,get decals(){return decals},DBG,anim,rp,rq,RN,STK,ragIter,ragStep,bodyFrame,RU,RF,RL,cam,drawBody,Wd,render(){R.render(scene,cam)},set hearts(v){hearts=v},set jIdx(v){jIdx=v},setupJump,set st(v){st=v},step,launch,launchBar,goSpot,startFree,ch,get st(){return st},get spot(){return spot},get lvl(){return lvl},get jIdx(){return jIdx},startLevel,press,holds,W,get hearts(){return hearts},get score(){return lvlScore},genLevel,S,MAPS,get mode(){return mode},get CR(){return CR},catchBar,rodHit,set paused(v){paused=v},snap(){camSnap=true},CRASHLOG,get rec(){return rec},get lastRec(){return lastRec},get replay(){return replay},startReplay,VJ,shoe,get CB(){return CB},get curMap(){return curMap},get world(){return world}};
 }
 </script>
 </body></html>
