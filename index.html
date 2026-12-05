@@ -164,8 +164,9 @@ const wrap=a=>{a=(a+PI)%TAU;if(a<0)a+=TAU;return a-PI};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const SHIN=.68,VOT=.15,G=14,AIR_TS=.85,EDGE_ANG=.96,VMAX=8,VFLAT=7.8,VHAND=6.8,SPIN0=2.65,OMEGA0=2.6,ZD=[-6,2.5],STEP=1/120,LV0=.32,LW=1.4,LFALL=1,CROUCH_T=.25;
 /* gym: a springboard launches ~1.5x a flat jump's height. trampolines: the first jump is a little springier than the floor, each pumped bounce adds TPUMP m
-   of height up to TMAX above the bed, an unpumped one keeps TDECAY of it, and below TSTICK you stick it. BT = time on the bed per bounce */
-const SPRING_K=1.22,TRAMP_K=1.1,TMAX=15,TPUMP=2.1,TDECAY=.45,TSTICK=.6,BT=.2,FOAM_SINK=.55,isFlatT=t=>t==='flat'||t==='spring'||t==='tramp';
+   of height up to TMAX above the bed, an unpumped one keeps TDECAY of it, and below TSTICK you stick it. BT = time on the bed per bounce.
+   TAP = how long before touchdown a press counts as the tap for the next bounce, TRTOL = how far off upright the bed still takes you */
+const SPRING_K=1.22,TRAMP_K=1.1,TMAX=15,TPUMP=2.1,TDECAY=.45,TSTICK=.6,BT=.2,TAP=.3,TRTOL=.95,FOAM_SINK=.55,isFlatT=t=>t==='flat'||t==='spring'||t==='tramp';
 /* lean: early release = steep and high, late = long and flat */
 /* jump angle: straight up if you jump instantly, then tips forward with the lean and blends into the old lean curve, so longer leans feel the same */
 const jumpAng=(t,lam)=>{const a0=t==='hand'?1.25:isFlatT(t)?1.42:1.36,k=t==='hand'?.75:.88,o=a0-k*lam,x=Math.min(1,Math.max(0,(lam-.03)/.42)),s=x*x*(3-2*x);return Math.PI/2-(Math.PI/2-o)*s};
@@ -696,7 +697,7 @@ function startFree(mi,si){mode='free';curMap=MAPS[mi];S.map=mi;$('#menu').hidden
 function goSpot(si,fromJump){const n=curMap.spots.length;S.spot=((si%n)+n)%n;save();const s=curMap.spots[S.spot];
  if(fromJump&&rec.length>4)lastRec=rec;spot={t:s.t,x:s.x,y:s.y,bx:s.bx!==undefined?s.bx:s.x-.4,by:s.by!==undefined?s.by:s.y+2.3};resetCh();
  if(!fromJump){const l=$('#spotLbl');l.innerHTML=`${s.n}<small>${curMap.n} · ${s.lbl||(s.w?'wall flip':TYPE_N[s.t])} · ${S.spot+1}/${n}</small>`;l.classList.add('on');clearTimeout(lblTO);lblTO=setTimeout(()=>l.classList.remove('on'),2200)}
- $('#fpHint').textContent=spot.t==='tramp'&&!S.seenTr?'Hold in the air to flip. Tap as you land to bounce higher, hold through a landing to push off. Do nothing and the bounces die down':S.seenFree?'':spot.t==='bar'?'Hold to swing, let go to fly. In the air hold anywhere for flip 1, or hold button 2 for flip 2':'Hold to lean out, let go to jump. In the air hold anywhere for flip 1, or hold button 2 for flip 2'}
+ $('#fpHint').textContent=spot.t==='tramp'&&!S.seenTr?'Hold in the air to flip. Tap as you land to bounce higher, keep holding to flip straight off it. Hold on the way down to push off. Do nothing and the bounces die down':S.seenFree?'':spot.t==='bar'?'Hold to swing, let go to fly. In the air hold anywhere for flip 1, or hold button 2 for flip 2':'Hold to lean out, let go to jump. In the air hold anywhere for flip 1, or hold button 2 for flip 2'}
 
 /* ---------- input ---------- */
 const holds=new Map();
@@ -766,7 +767,7 @@ $('#fpMenu').onclick=()=>{sfx.click();showCard(`<h3>Free play</h3>${mapList(MAPS
 
 /* ---------- launching ---------- */
 /* launch speeds are tuned so that with Spring legs maxed and default flip speed, a tuck tops out at a double on flat ground, ledges and drops up to about 7 m. only the giant drops leave time for a triple */
-function toAir(){st='air';stT=0;ch.tOff=simT;ch.vo.set(0,0,0);ch.rel=0;ch.why='';ch.blend=0;ch.h=0;ch.kickCD=0;ch.ign=CR.filter(c=>rodGap(c)<.25);holdPose.splice(0,8,...FLIPS[ch.slot===2?S.f2:S.f1].pose);$('#meter').hidden=true;$('#fpHint').textContent='';
+function toAir(){st='air';stT=0;ch.tOff=simT;ch.ap=0;ch.pk=0;ch.vo.set(0,0,0);ch.rel=0;ch.why='';ch.blend=0;ch.h=0;ch.kickCD=0;ch.ign=CR.filter(c=>rodGap(c)<.25);holdPose.splice(0,8,...FLIPS[ch.slot===2?S.f2:S.f1].pose);$('#meter').hidden=true;$('#fpHint').textContent='';
  if(mode==='level')hint('Hold anywhere for flip 1, or hold button 2 for flip 2. Let go to open up and land');sfx.jump()}
 function launch(){const c=ch.charge,jp=1+.045*S.jp,pw=(.72+.28*c)*jp,dir=(S.fl==='back'?1:-1)*(Math.cos(ch.ph0)>0?1:-1),a=jumpAng(spot.t,ch.lam),spinL=-.35*ch.lv;ch.from=cur.slice();
  if(spot.t==='hand'){const v=VHAND*pw;worldPt(PC,_P.set(spot.x-.22,spot.y+.07,0),HP,ch.th,ch.ph,ch.P);ch.v.set(v*Math.cos(a),v*Math.sin(a),0);ch.Lm=dir*SPIN0*(.9+.3*c)+spinL;ch.base=PI}
@@ -784,7 +785,7 @@ const CRASHLOG=[],DBG={};function surfGap(){let m=9;for(const p of W){for(const 
 function crash(why){CRASHLOG.push({from:st,why:why||ch.why||'',x:+ch.P.x.toFixed(2),y:+ch.P.y.toFixed(2),gap:+surfGap().toFixed(2),t:+stT.toFixed(2),th:+wrap(ch.th).toFixed(2)});if(CRASHLOG.length>60)CRASHLOG.shift();ch.vc=ch.ps=st==='charge'?0:ch.v.length();{const u=Math.min(1,(simT-ch.tOff)/VOT),k=st==='air'?(1-u)*(1-u):0;for(let i=0;i<15;i++){rp[i].copy(W[i]).addScaledVector(ch.vo,k);rq[i].copy(Wp[i]).addScaledVector(ch.vo,k)}}ch.vo.set(0,0,0);ragCapV(Math.max(ch.vc,3)*1.15);st='crash';stT=0;STK.forEach(s=>s[2]=rp[s[0]].distanceTo(rp[s[1]]));ragSettle();
  $('#trick').textContent='';sfx.crash();$('#meter').hidden=true;$('#fpHint').textContent='';if(mode==='level'){hint('');toast(why?'TOO FAR':'BAILED',why?'You leaned off':'');markGhost()}}
 function markGhost(){const j=J(),b=lvl.b[j.to],fx=(W[13].x+W[14].x)/2;if(fx>b.x0&&fx<b.x1){ghost.position.set(fx,b.top+.03,-.2);ghost.visible=true}}
-function land(b){if(b.tramp&&st==='air'){bounceIn(b);return}const a=wrap(ch.th),d=ch.ph-ch.ph0,twOk=Math.abs(d-Math.round(d/PI)*PI)<.55;
+function land(b,nf){if(b.tramp&&st==='air'){bounceIn(b,nf);return}const a=wrap(ch.th),d=ch.ph-ch.ph0,twOk=Math.abs(d-Math.round(d/PI)*PI)<.55;
  if(Math.abs(a)>(b.rod?.6:.78)||!twOk){ch.why=!twOk?'twist':'angle';crash();return}
  const fx=b.rod?b.rod.x:(W[13].x+W[14].x)/2;ch.foot.set(fx,b.top,0);ch.landTh=a;ch.landPose=cur.slice();ch.ph=ch.ph0+Math.round(d/PI)*PI;ch.tw=false;stT=0;
  $('#trick').textContent='';sfx.land();
@@ -794,23 +795,25 @@ function land(b){if(b.tramp&&st==='air'){bounceIn(b);return}const a=wrap(ch.th),
  if(b===lvl.b[j.from]){st='short';toast('TOO SHORT','Free retry');return}
  if(fx<j.z0||fx>j.z1){st='missed';sfx.bad();toast('OFF THE MARK','−1 heart');return}
  st='landed';burst(j.fx,b.top+2.4);sfx.win();const r=score(a,j);lvlScore+=r.pts;lastRes=r;hud();toast(r.prec[0].toUpperCase()+'!','+'+r.pts)}
+/* seconds until the lower foot reaches the trampoline bed below it, 9 if there isn't one */
+function bedETA(){const fy=Math.min(W[13].y,W[14].y),fx=(W[13].x+W[14].x)/2;for(const b of CB)if(b.tramp&&fx>b.x0-.3&&fx<b.x1+.3&&fy>=b.t0-.05){const v=ch.v.y;return (v+Math.sqrt(v*v+2*G*(fy-b.t0)))/G}return 9}
 function bedsUp(){for(const b of CB)if(b.tramp){b.top=b.t0;if(b.bed)b.bed.position.y=b.t0}}
 /* trampoline: a feet-first touchdown starts a bounce. tap as you touch down to pump higher, hold through it to push off toward the foam pit or mat
    ahead, press nothing and the bounces die down until you stick it. flips from every bounce add up into one combo */
-function bounceIn(b){const a=wrap(ch.th),d=ch.ph-ch.ph0,twOk=Math.abs(d-Math.round(d/PI)*PI)<.55;
- if(Math.abs(a)>.78||!twOk){ch.why=!twOk?'twist':'angle';crash();return}
+function bounceIn(b,nf){const a=wrap(ch.th),d=ch.ph-ch.ph0,twOk=Math.abs(d-Math.round(d/PI)*PI)<.55;
+ if(Math.abs(a)>TRTOL||!twOk){ch.why=!twOk?'twist':'angle';crash();return}
  const n=Math.round((ch.th-ch.base)/TAU);ch.preH+=Math.abs(n)*2;ch.base+=n*TAU;ch.maxF=Math.max(ch.maxF,Math.abs(n));ch.lastFlip=0;ch.bnc++;
- ch.ph=ch.ph0+Math.round(d/PI)*PI;ch.tw=false;ch.tb=b;ch.tH=ch.v.y*ch.v.y/(2*G);ch.tIn=simT;ch.landTh=ch.th-ch.base;ch.landPose=cur.slice();
+ ch.ph=ch.ph0+Math.round(d/PI)*PI;ch.tw=false;ch.tb=b;ch.tH=ch.v.y*ch.v.y/(2*G);ch.tIn=simT;ch.landTh=ch.th-ch.base;ch.landPose=cur.slice();if(nf)mix(ch.landPose,BNC,.7,ch.landPose);
  ch.tD=clamp(.1+.032*Math.abs(ch.v.y),.12,.5);ch.foot.set(clamp((W[13].x+W[14].x)/2,b.x0+.35,b.x1-.35),b.t0,0);st='bounce';stT=0;$('#trick').textContent='';sfx.boing(ch.tD)}
-/* still holding when the bed throws you = push off. a press up to .3 s before touchdown, let go by then, is a tap: pump.
-   a press that only just started gets a beat (see the bounce step) to turn out to be one or the other */
-function bounceOut(){const b=ch.tb,push=ch.hold&&b.push!==undefined,pump=!push&&ch.pDn>=ch.tIn-.3;
+/* a press from TAP s before touchdown on is the tap: pump, and if you're still holding .1 s after the bed throws you, you're flipping.
+   a hold from before that, still held when the bed throws you = push off */
+function bounceOut(){const b=ch.tb,pump=ch.pDn>=(ch.ap||ch.tIn-TAP),push=!pump&&ch.hold&&b.push!==undefined;
  const H=pump?Math.min(TMAX,ch.tH+TPUMP):push?Math.max(ch.tH*.85,2.4):ch.tH*TDECAY;b.top=b.t0;if(b.bed)b.bed.position.y=b.t0;
  if(!pump&&!push&&H<TSTICK){stickIt(b);return}
  const vy=Math.sqrt(2*G*H),cx=(b.x0+b.x1)/2;let vx;
  if(push)vx=(b.push-ch.foot.x)/((vy+Math.sqrt(vy*vy+2*G*(b.t0-b.pushY)))/G);else vx=clamp((cx-ch.foot.x)*G/(2*vy)*.6,-1.5,1.5);
  const dir=(S.fl==='back'?1:-1)*(Math.cos(ch.ph)>0?1:-1);ground(cur,ch.th,ch.ph,ch.foot.x,b.t0);worldPt(PC,gP,ZERO,ch.th,ch.ph,ch.P);
- ch.v.set(vx,vy,0);ch.Lm=dir*SPIN0*1.15;ch.from=cur.slice();ch.sw=push?0:1;toAir();if(pump)sfx.pump();if((pump||push)&&!S.seenTr){S.seenTr=1;save()}}
+ ch.v.set(vx,vy,0);ch.Lm=dir*SPIN0*1.15;ch.from=cur.slice();ch.sw=push?0:1;toAir();ch.pk=pump&&ch.hold?1:0;if(pump)sfx.pump();if((pump||push)&&!S.seenTr){S.seenTr=1;save()}}
 function stickIt(b){ch.foot.y=b.t0;ch.landTh=wrap(ch.th);ch.landPose=cur.slice();ch.ph=ch.ph0+Math.round((ch.ph-ch.ph0)/PI)*PI;stT=0;st='landed';sfx.land();
  if(mode==='free'){sfx.win();const r=score(ch.landTh,null);S.coins+=Math.floor(r.pts/30);if(r.pts>S.freeBest)S.freeBest=r.pts;S.seenFree=1;save()}}
 /* foam pit: whatever you land on, you sink in. half points and no clean-landing bonus */
@@ -858,10 +861,12 @@ function step(dt){stT+=dt;simT+=dt;if(st!=='crash')for(let i=0;i<15;i++)Wp[i].co
   const wi=swingHit();if(wi<0)ch.wd=0;else if(!ch.wd||Math.sign(ch.av)===ch.wd){ch.wd=Math.sign(ch.av);ch.al=al0;hangDraw(cur,ch.al,ch.ph);const v0=Math.abs(ch.av),sg=Math.sign(ch.av);ch.av=wi>=11?-ch.av*.85-sg*1.2:-ch.av*.3;if(wi>=11&&v0>1.5)sfx.kick()}
   if(ch.cb<1){ch.cb=Math.min(1,ch.cb+dt/.14);const e=ease(ch.cb);for(let i=0;i<15;i++)W[i].lerpVectors(cj[i],W[i],e)}}
  else if(st==='air'){ch.v.y-=G*dt;ch.P.addScaledVector(ch.v,dt);const fi=ch.slot===2?S.f2:S.f1,ft=FLIPS[fi];ch.kickCD-=dt;
-  ch.h+=((ch.hold?1:0)-ch.h)*Math.min(1,dt*16);if(ch.hold){ch.holdT+=dt;ch.ut[fi]+=dt}
-  /* off a trampoline bed you go straight up until you hold to flip. a press on the way down is a tap for the next bounce, not a flip */
-  if(ch.sw&&ch.hold&&ch.pDn>ch.tOff&&ch.v.y>-2.5)ch.sw=0;if(!ch.sw)ch.th+=ch.Lm*S.spd*(1+(ft.spin-1)*ch.h)*dt;
-  if(ft.tw&&ch.hold){ch.tw=true;ch.twS=ft.tw*S.tws;ch.ph+=ch.twS*dt;const u=ft.full?TAU:PI;ch.twT=ch.ph0+Math.ceil((ch.ph-ch.ph0)/u-.001)*u}
+  /* coming down onto a trampoline, a press inside the last TAP s is the tap for the next bounce: it doesn't spin or tuck you */
+  if(!ch.ap&&ch.v.y<0&&bedETA()<TAP)ch.ap=simT;const hd=ch.hold&&!(ch.ap&&ch.pDn>=ch.ap);
+  ch.h+=((hd?1:0)-ch.h)*Math.min(1,dt*16);if(hd){ch.holdT+=dt;ch.ut[fi]+=dt}
+  /* off a trampoline bed you go straight up until you hold to flip (or keep holding the landing tap). a press on the way down is a tap for the next bounce, not a flip */
+  if(ch.sw&&hd&&(ch.pDn>ch.tOff||(ch.pk&&stT>=.1))&&ch.v.y>-2.5)ch.sw=0;if(!ch.sw)ch.th+=ch.Lm*S.spd*(1+(ft.spin-1)*ch.h)*dt;
+  if(ft.tw&&hd){ch.tw=true;ch.twS=ft.tw*S.tws;ch.ph+=ch.twS*dt;const u=ft.full?TAU:PI;ch.twT=ch.ph0+Math.ceil((ch.ph-ch.ph0)/u-.001)*u}
   else if(ch.tw){ch.ph+=ch.twS*dt;if(ch.ph>=ch.twT){ch.ph=ch.twT;ch.tw=false}}
   {const hk=Math.min(1,dt*12);for(let i=0;i<8;i++)holdPose[i]+=(ft.pose[i]-holdPose[i])*hk}
   ch.blend=Math.min(1,ch.blend+dt/.18);mix(OPEN,holdPose,ch.h,tmp);mix(ch.from,tmp,ease(ch.blend),cur);localJoints(cur);toWorld(ch.P,PC,ch.th,ch.ph);
@@ -869,7 +874,7 @@ function step(dt){stT+=dt;simT+=dt;if(st!=='crash')for(let i=0;i<15;i++)Wp[i].co
   collide()}
  else if(st==='bounce'){const b=ch.tb,u=stT/BT,dp=ch.tD*Math.sin(PI*Math.min(1,u));b.top=b.t0-dp;if(b.bed)b.bed.position.y=b.top;
   ch.th=ch.base+ch.landTh*(1-ease(Math.min(1,u*1.6)));if(u<.5)mix(ch.landPose,BNC,ease(u*2),cur);else mix(BNC,STAND,ease((u-.5)*2),cur);
-  ground(cur,ch.th,ch.ph,ch.foot.x,b.top);if(u>=1&&!(ch.hold&&simT-ch.pDn<.2&&stT<BT+.12))bounceOut()}
+  ground(cur,ch.th,ch.ph,ch.foot.x,b.top);if(u>=1)bounceOut()}
  else if(st==='landed'||st==='missed'||st==='short'){const u=stT;if(u<.12)mix(ch.landPose,LAND,1-(1-u/.12)**2,cur);else mix(LAND,STAND,ease(clamp((u-.28)/.62,0,1)),cur);
   ground(cur,ch.landTh*(1-ease(Math.min(1,u/.25))),ch.ph,ch.foot.x,ch.foot.y);
   if(mode==='free'){if(u>1.6)goSpot(S.spot,true)}
@@ -906,16 +911,16 @@ function catchBar(c){const P=ch.P,al=Math.atan2(P.x-c.x,-(P.y-c.y)),ft=FLIPS[ch.
  if(bad){ch.bar=bar0;crash();return}
  ch.preH+=Math.round(Math.abs(ch.th-ch.base)/TAU)*2;ch.catches++;ch.lastFlip=0;ch.ph=ph;ch.tw=false;ch.al=al;ch.av=clamp(vt/.88*.9+.15*w,-10,10);ch.ex=Math.max(0,.5*ch.av*ch.av+G*(1-Math.cos(al))-G*(1-Math.cos(mode==='level'?2.4:2.3)));
  ch.cb=0;ch.kp=0;ch.wd=0;holds.clear();ch.hold=false;ch.h=0;st='swing';stT=0;sfx.grab();if(mode==='level')hint('Caught it. Hold to swing, let go to fly')}
-function collide(){let foot=null,hit=false,kick=null;
+function collide(){let foot=null,hit=false,kick=null,nf=0;
  for(const b of FOAMB)for(let i=0;i<15;i++)if(inside(W[i],b,.15)){foamIn(b);return}
  for(let k=ch.ign.length-1;k>=0;k--)if(rodGap(ch.ign[k])>.35)ch.ign.splice(k,1);
  for(const c of CR){if(ch.ign.includes(c))continue;const h=rodHit(c);if(!h)continue;
   if(h==='a'&&c.grab){catchBar(c);return}
   if(h==='f'&&ch.v.y<1.5){land({top:c.y+c.r,rod:c});return}
   ch.why='rod';ch.whyC=c;ch.whyH=h;crash();return}
- for(let i=0;i<15;i++){const p=W[i],rad=i===0?.13:0;for(const b of CB){if(inside(p,b,0)||(rad&&inside(_a.set(p.x,p.y-rad,p.z),b,0))){if((i===13||i===14)&&Wp[i].y>=b.top-.06)foot=b;else if(i>=11&&canKick(b,i)){if(!kick)kick=[b,i]}else if(!hit)hit='joint '+i}}}
+ for(let i=0;i<15;i++){const p=W[i],rad=i===0?.13:0;for(const b of CB){if(inside(p,b,0)||(rad&&inside(_a.set(p.x,p.y-rad,p.z),b,0))){if((i===13||i===14||(b.tramp&&i>0))&&Wp[i].y>=b.top-.06){foot=b;if(i<13)nf=1}else if(i>=11&&canKick(b,i)){if(!kick)kick=[b,i]}else if(!hit)hit='joint '+i}}}
  const lowest=Math.min(...CB.map(b=>b.top));if(hit&&stT<.12&&(ch.v.y>0||ch.rel))hit=false;
- if(hit){ch.why=hit;crash()}else if(foot)land(foot);else if(kick)wallKick(kick[0],kick[1]);else if(ch.P.y<lowest-4)crash()}
+ if(hit){ch.why=hit;crash()}else if(foot)land(foot,nf);else if(kick)wallKick(kick[0],kick[1]);else if(ch.P.y<lowest-4)crash()}
 /* ragdoll: verlet point masses weighted like a real body, collision sizes that match the drawn body, limbs and torso collide as capsules,
    knees and elbows only bend one way, hips and neck have a range of motion, a bit of muscle tone, and Coulomb friction on contact */
 const RM=[5,8,14,4,4,2,2,.8,.8,7,7,4,4,1.5,1.5],RW=RM.map(m=>1/m),RR=[.13,.1,.13,.085,.085,.055,.055,.05,.05,.1,.1,.075,.075,.07,.07];

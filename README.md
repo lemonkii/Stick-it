@@ -22,7 +22,7 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
 
 - **Rooftops, Crane yard, Skyline, Back alley**: the city
 - **Gym**: a gymnastics arena, day (training) or night (competition, full crowd). Pick on the map card.
-  - Trampolines: tap as you land to bounce higher, hold through a landing to push off to the mat or foam pit, do nothing and the bounces die down until you stick it. Every flip across the bounces counts toward one combo
+  - Trampolines: tap as you land to bounce higher (anything in the last 0.3 s before you touch down counts, and it never adds spin), keep holding to flip straight off that bounce, hold on the way down and through the landing to push off to the mat or foam pit, do nothing and the bounces die down until you stick it. Every flip across the bounces counts toward one combo. The bed takes you up to about 54° off upright, and a seat-drop style touchdown still bounces
   - Foam pit: land any way you like, half points
   - Springboard: about 1.5× the height of a standing jump
   - Vaults, uneven bars (let go of the low bar to catch the high one), a balance beam, and a balcony 6 m up with a padded wall across the gap to kick off
