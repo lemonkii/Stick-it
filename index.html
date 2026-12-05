@@ -256,11 +256,11 @@ const bodySfx={
  crack(k){if(!bus())return;const t=AC.currentTime+.004;sNoise({t,dur:.014,vol:.3+.3*k,type:'highpass',f:1800,q:.7,at:.0005});sNoise({t:t+.005,dur:.025,vol:.2+.25*k,f:2800*R1(.9,1.1),q:3,at:.0005});
   for(let i=0,n=3+Math.round(3*k);i<n;i++)sNoise({t:t+.01+i*R1(.008,.02),dur:.008,vol:R1(.04,.1)*(.5+k),type:'highpass',f:R1(1500,4000),q:.8,at:.0005});
   sNoise({t,dur:.09,vol:.2+.3*k,f:520,q:1.4,at:.002})},
- /* the wind knocked out of you: breath pushed through an open "uh" mouth, a little voice in it on harder hits */
- oof(k){if(!bus())return;const t=AC.currentTime+.035,p=R1(.92,1.08),d=.18+.12*k;
-  for(const [f,q,v] of [[640,5,1],[1180,7,.55],[2600,9,.2]])sNoise({t,dur:d,vol:(.22+.3*k)*v,f:f*p,f2:f*p*.85,q,at:.012});
-  if(k>.35){const a=AC,os=a.createOscillator(),f1=a.createBiquadFilter(),f2=a.createBiquadFilter(),g=a.createGain(),m=a.createGain();os.type='sawtooth';os.frequency.setValueAtTime(150*p,t);os.frequency.exponentialRampToValueAtTime(98*p,t+d);
-   f1.type=f2.type='bandpass';f1.frequency.value=620*p;f1.Q.value=6;f2.frequency.value=1150*p;f2.Q.value=8;m.gain.value=1;envG(g.gain,t,.02,.18*k,d);os.connect(f1).connect(g);os.connect(f2).connect(m).connect(g);g.connect(BUS);os.start(t);os.stop(t+d*1.6+.08)}},
+ /* the wind knocked out of you: a short forced breath out, no voice. broad air with a low chest push under it, falling a little as the lungs empty */
+ oof(k){if(!bus())return;const t=AC.currentTime+.045,p=R1(.92,1.08),d=.2+.12*k,v=.5+.5*k;
+  sNoise({t,dur:d,vol:.2*v,f:900*p,f2:600*p,q:1,at:.014});
+  sNoise({t,dur:d*.8,vol:.16*v,f:380*p,f2:290*p,q:1.1,at:.02});
+  sNoise({t,dur:d*.5,vol:.03*v,f:2300*p,f2:1900*p,q:1,at:.008})},
  /* sliding along a surface: a loop of noise whose level follows how fast the body is skidding */
  scrape(v,m){if(v<.002&&!SCR)return;if(!SCR){if(!bus())return;const a=AC,src=a.createBufferSource(),f=a.createBiquadFilter(),h=a.createBiquadFilter(),g=a.createGain();src.buffer=NB;src.loop=true;
    f.type='bandpass';f.Q.value=.7;h.type='lowpass';h.frequency.value=3200;g.gain.value=0;src.connect(f).connect(h).connect(g).connect(BUS);src.start();SCR={src,f,g}}
