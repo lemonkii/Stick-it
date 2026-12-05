@@ -92,7 +92,7 @@ button.item.cur{outline:2px solid var(--mint)}
  #menu .mbtns{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(340px,42vw)}
  .card .grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin-top:10px}.card .grid button{border-radius:12px;font-size:16px}
  .card{width:min(780px,100%);padding:16px 18px;border-radius:20px}.card h2,.card h3{font-size:26px;margin:0 0 4px}
- .list.maps{grid-template-columns:repeat(4,1fr);margin-top:6px}.list.maps .item{grid-template-columns:1fr;align-content:start}.list.maps .item p{font-size:12.5px;line-height:1.3}}
+ .list.maps{grid-template-columns:repeat(4,1fr);margin-top:6px}.list.maps .item{grid-template-columns:1fr;grid-template-rows:1fr auto;align-content:stretch}.maps .item>div{align-self:start}.list.maps .item p{font-size:12.5px;line-height:1.3}}
 .buy svg{width:18px;height:18px}.buy.ghost{background:rgba(255,255,255,.14);color:#fff}
 .sw{width:34px;height:34px;border-radius:10px;display:inline-block;vertical-align:middle;margin-right:10px;border:2px solid rgba(255,255,255,.4)}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
@@ -141,7 +141,7 @@ h3{font:900 italic 28px Rubik,system-ui,sans-serif;margin:0}
  <p class="tag">Rooftop flips. Land on your feet or eat concrete.</p></div>
  <div class="mbtns"><button class="big" id="freeB">Loading...</button>
  <button class="big alt" id="playB">Career</button>
- <div class="row"><button class="sm" id="levelsB">Levels</button><button class="sm" id="shopB">Shop</button><button class="sm" id="sndB">Settings</button></div></div>
+ <div class="row"><button class="sm" id="mapsB">Maps</button><button class="sm" id="shopB">Shop</button><button class="sm" id="sndB">Settings</button></div></div>
 </div>
 <div id="cardWrap" class="scr" hidden><div class="card" id="card"></div></div>
 
@@ -617,8 +617,10 @@ document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{if(S.rcam===b.d
 $('#sndT').onclick=()=>{S.snd=S.snd?0:1;save();syncSet();sfx.click()};$('#sloT').onclick=()=>{S.slo=S.slo?0:1;save();syncSet();sfx.click()};$('#setX').onclick=closeSettings;$('#setB').onclick=openSettings;
 $('#replayB').onclick=()=>{sfx.click();startReplay(lastRec)};
 $('#spPrev').onclick=()=>{sfx.click();goSpot(S.spot-1)};$('#spNext').onclick=()=>{sfx.click();goSpot(S.spot+1)};
-$('#fpMenu').onclick=()=>{sfx.click();showCard(`<h3>Free play</h3><div class="list maps">${MAPS.map((m,i)=>`<button class="item${m===curMap?' cur':''}" data-m="${i}"><div><b>${m.n}</b><p>${m.d}</p></div><span class="tag">${m.spots.length} spots</span></button>`).join('')}</div><div class="row"><button class="sm" id="cA">Resume</button><button class="sm" id="cB">Shop</button><button class="sm" id="cC">Main menu</button></div>`,{cA:hideCard,cB:()=>openShop(hideCard),cC:toMenu});
- document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sfx.click();startFree(+b.dataset.m,0)})};
+/* every free play map, built from MAPS so new maps show up here and in the main menu's Maps card on their own */
+const mapList=cur=>`<div class="list maps">${MAPS.map((m,i)=>`<button class="item${i===cur?' cur':''}" data-m="${i}"><div><b>${m.n}</b><p>${m.d}</p></div><span class="tag">${m.spots.length} spots</span></button>`).join('')}</div>`;
+const bindMaps=()=>document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ac();sfx.click();startFree(+b.dataset.m,0)});
+$('#fpMenu').onclick=()=>{sfx.click();showCard(`<h3>Free play</h3>${mapList(MAPS.indexOf(curMap))}<div class="row"><button class="sm" id="cA">Resume</button><button class="sm" id="cB">Shop</button><button class="sm" id="cC">Main menu</button></div>`,{cA:hideCard,cB:()=>openShop(hideCard),cC:toMenu});bindMaps()};
 
 /* ---------- launching ---------- */
 /* launch speeds are tuned so that with Spring legs maxed and default flip speed, a tuck tops out at a double on flat ground, ledges and drops up to about 7 m. only the giant drops leave time for a triple */
@@ -862,11 +864,12 @@ function endReplay(){replay=null;aOn=false;for(let i=0;i<15;i++)Wr[i].copy(W[i])
 function menuRefresh(){$('#menuCoins').innerHTML=COIN+S.coins;$('#freeB').textContent='Free play';$('#playB').textContent=`Career · level ${S.unlocked}`;$('#sndB').textContent='Settings';
  mode='level';setTheme('dusk');lvl=genLevel(S.unlocked);curLevel=S.unlocked;buildWorld(lvl);jIdx=0;setupJump();st='menu';camGoal=fitJump(J());camSnap=true;menuT=0}
 $('#freeB').onclick=()=>{ac();sfx.click();startFree(S.map||0,S.spot||0)};
-$('#playB').onclick=()=>{ac();sfx.click();startLevel(S.unlocked)};
+$('#playB').onclick=()=>{ac();sfx.click();openCareer()};
 $('#sndB').onclick=openSettings;
-$('#levelsB').onclick=()=>{sfx.click();const max=Math.max(30,Math.ceil((S.unlocked+5)/5)*5);
- showCard(`<h3>Levels</h3><div class="grid">${Array.from({length:max},(_,i)=>{const n=i+1,s=S.stars[n]||0;return`<button data-n="${n}" ${n>S.unlocked?'disabled':''} class="${n===S.unlocked?'cur':''}">${n}<small>${'★'.repeat(s)}</small></button>`}).join('')}</div><div class="row"><button class="sm" id="cB">Back</button></div>`,{cB:hideCard});
- document.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>{sfx.click();startLevel(+b.dataset.n)})};
+$('#mapsB').onclick=()=>{ac();sfx.click();showCard(`<h3>Maps</h3>${mapList(S.map||0)}<div class="row"><button class="sm" id="cB">Back</button></div>`,{cB:hideCard});bindMaps()};
+function openCareer(){const max=Math.max(30,Math.ceil((S.unlocked+5)/5)*5);
+ showCard(`<h3>Career</h3><div class="grid">${Array.from({length:max},(_,i)=>{const n=i+1,s=S.stars[n]||0;return`<button data-n="${n}" ${n>S.unlocked?'disabled':''} class="${n===S.unlocked?'cur':''}">${n}<small>${'★'.repeat(s)}</small></button>`}).join('')}</div><div class="row"><button class="sm" id="cB">Back</button></div>`,{cB:hideCard});
+ document.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>{ac();sfx.click();startLevel(+b.dataset.n)});$('.grid .cur')?.scrollIntoView({block:'nearest'})}
 function openShop(back){const ups=[['jp','Spring legs','Jump further and higher off every spot and bar.']];
  showCard(`<h3>Shop</h3><p class="coins" style="justify-content:center;width:100%">${COIN}${S.coins}</p><div class="list">${ups.map(([k,n,d])=>`<div class="item"><div><b>${n}</b><p>${d}</p><div class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<S[k]?'on':''}"></i>`).join('')}</div></div>${S[k]>=5?'<button class="buy ghost" disabled>Maxed</button>':`<button class="buy" data-u="${k}" ${S.coins<upCost(S[k])?'disabled':''}>${COIN}${upCost(S[k])}</button>`}</div>`).join('')}
  ${OUTFITS.map((o,i)=>`<div class="item"><div><span class="sw" style="background:linear-gradient(135deg,#${o.shirt.toString(16).padStart(6,'0')} 50%,#${o.pants.toString(16).padStart(6,'0')} 50%)"></span><b>${o.n}</b></div>${S.outfit===i?'<button class="buy ghost" disabled>Wearing</button>':S.owned.includes(i)?`<button class="buy ghost" data-o="${i}">Wear</button>`:`<button class="buy" data-o="${i}" ${S.coins<o.p?'disabled':''}>${COIN}${o.p}</button>`}</div>`).join('')}</div>
