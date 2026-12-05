@@ -55,3 +55,15 @@ Settings has a Classic camera switch for free play. It sits close, high and a li
 ## Bails
 
 Hit something hard and you bleed: splats where you hit (walls get drips), a pool under you once you stop moving, droplets that spot the ground, and blood on the body where it hit. How much depends on how bad the hit was: falling flat from your own jump height leaves a few small spots, a head-first bail off a ledge sprays more and leaves a pool, and a big drop leaves a big one. Heads bleed more than hips, hips more than limbs. Blood on the body goes when you respawn; blood in the world stays 3 s and fades out by about 6.5 s. Replays show it arriving when it happened. Foam pit landings stay clean. Settings has a Blood switch to turn it all off.
+
+## Sound
+
+Everything is synthesised in the page with WebAudio, no sound files. Landing, wall kicks, bar grabs, trampoline boings, the foam pit and the UI sounds are unchanged. The rest go through one compressor so a pile-up of hits can't clip.
+
+- **Jump:** a soft push-off thump and a breath of air. Letting go of a bar plays a hand slip instead of the push-off, and a trampoline bounce only plays the air.
+- **Flip:** a short low swish per rotation.
+- **Bails** come from the ragdoll itself. Every limb that hits something at speed adds to the impact, and how loud and heavy it sounds depends on how much energy went in, so a flop from standing height is a dull slap and a rooftop drop is a proper thud. Hits within 70 ms merge into one.
+- **Surfaces** sound different. Concrete and asphalt have grit, gym floors and planks knock like wood, containers, dumpsters, signs and city bars ring like metal, mats and the vault horse are muffled, and the trampoline bed twangs. Gym bars count as wood.
+- **Sliding** along the ground plays a scrape that follows how fast you're sliding.
+- **A hard hit** knocks the wind out of you, once per bail.
+- **Injuries:** a bone crack plays on hits bad enough to really hurt (at most two per bail). Cracks are tied to the Blood switch, so turning Blood off also takes them out. Foam pit landings never crack.
