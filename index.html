@@ -344,6 +344,8 @@ const SPINB=[...LAYOUT.slice(0,4),...ARMSIN.slice(4)];
 /* one list of flip types. 360 = tucked flip with a full twist, Spinning = straight flip that keeps twisting */
 const FLIPS=[{n:'Tuck',pose:TUCK,spin:3.2,tw:0,x:''},{n:'Pike',pose:PIKE,spin:2.5,tw:0,x:'×1.25'},{n:'Straight',pose:LAYOUT,spin:1.9,tw:0,x:'×1.5'},
  {n:'360 flip',pose:TUCK,spin:2.7,tw:13,full:1,x:'tucked + full twist'},{n:'Spinning',pose:SPINB,spin:1.35,tw:18,x:'straight + spins'}];
+/* held flips spin 1.3x: flat ground still tops out at a double, but drops off anything now give the extra flips their air time earns */
+FLIPS.forEach(f=>f.spin*=1.3);
 const holdPose=TUCK.slice();
 const cur=STAND.slice(),tmp=STAND.slice();
 const mix=(a,b,t,o)=>{for(let i=0;i<8;i++)o[i]=a[i]+(b[i]-a[i])*t;return o};
