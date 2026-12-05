@@ -708,6 +708,9 @@ function tapAny(){if(replay){endReplay();return true}
  if(mode==='free'&&((st==='landed'&&stT>.3)||(st==='crash'&&stT>.4))){goSpot(S.spot,true);return true}return false}
 T.addEventListener('pointerdown',e=>{e.preventDefault();ac();if(tapAny())return;holds.set(e.pointerId,'p');press('p',true)});
 const pu=e=>{if(holds.has(e.pointerId)){const k=holds.get(e.pointerId);holds.delete(e.pointerId);press(k,false)}};
+/* iOS still pops its text magnifier on a long press or a double-tap-and-hold over the play area even with selection off; only cancelling
+   the touch itself stops it. pointer events still arrive, and touchend still counts as a gesture so sound keeps working */
+const noLoupe=e=>{if(e.cancelable)e.preventDefault()};T.addEventListener('touchstart',noLoupe,{passive:false});T.addEventListener('touchend',e=>{noLoupe(e);ac()},{passive:false});
 T.addEventListener('lostpointercapture',pu);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
 const KP=['Space','ArrowUp','KeyW','KeyJ'],KP2=['KeyK','ArrowDown','KeyS'];
 addEventListener('keydown',e=>{if(e.repeat)return;const inGame=$('#menu').hidden;
@@ -737,7 +740,9 @@ function ftip(n){const f=FLIPS[n===1?S.f1:S.f2];tip(`Button ${n}: ${f.n}`+(f.x?`
 /* flip buttons: tap on the ground to change type, hold in the air to flip with that type */
 [1,2].forEach(n=>{const b=$('#bF'+n);let wasReady=false;
  b.addEventListener('pointerdown',e=>{wasReady=st==='ready';if(wasReady||paused||replay)return;e.preventDefault();ac();holds.set(e.pointerId,'s'+n);press('s'+n,true)});
- b.onclick=()=>{if(wasReady&&st==='ready'){sfx.click();CYC[n+1]()}wasReady=false}});
+ b.onclick=()=>{if(wasReady&&st==='ready'){sfx.click();CYC[n+1]()}wasReady=false};
+ /* held as a flip button, no magnifier; tapped on the ground it must stay a click */
+ for(const ev of ['touchstart','touchend'])b.addEventListener(ev,e=>{if(!wasReady)noLoupe(e)},{passive:false})});
 /* settings panel: one row per setting, add new rows here */
 function stepSet(k,d){let i=SPDS.indexOf(S[k]);if(i<0)i=2;const n=clamp(i+d,0,SPDS.length-1);if(n===i)return false;S[k]=SPDS[n];save();sfx.click();syncSet();return true}
 function syncSet(){for(const k of ['spd','tws']){const i=SPDS.indexOf(S[k]);$('#sv-'+k).textContent=S[k]+'×';$(`[data-k="${k}"][data-d="-1"]`).disabled=i===0;$(`[data-k="${k}"][data-d="1"]`).disabled=i===SPDS.length-1}document.querySelectorAll('[data-rc]').forEach(b=>{const on=b.dataset.rc===S.rcam;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});$('#sndT').classList.toggle('on',!!S.snd);$('#sndT').setAttribute('aria-pressed',S.snd?'true':'false');$('#sloT').classList.toggle('on',!!S.slo);$('#sloT').setAttribute('aria-pressed',S.slo?'true':'false');$('#bldT').classList.toggle('on',!!S.blood);$('#bldT').setAttribute('aria-pressed',S.blood?'true':'false')}
