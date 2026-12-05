@@ -157,7 +157,7 @@ const $=s=>document.querySelector(s);
 const PI=Math.PI,TAU=PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 const wrap=a=>{a=(a+PI)%TAU;if(a<0)a+=TAU;return a-PI};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const G=14,AIR_TS=.85,EDGE_ANG=.96,VMAX=11,OMEGA0=2.6,ZD=[-6,2.5],STEP=1/120,LV0=.32,LW=1.4,LFALL=1,CROUCH_T=.25;
+const G=14,AIR_TS=.85,EDGE_ANG=.96,VMAX=8,VFLAT=7.8,VHAND=6.8,SPIN0=2.65,OMEGA0=2.6,ZD=[-6,2.5],STEP=1/120,LV0=.32,LW=1.4,LFALL=1,CROUCH_T=.25;
 /* lean: early release = steep and high, late = long and flat */
 /* jump angle: straight up if you jump instantly, then tips forward with the lean and blends into the old lean curve, so longer leans feel the same */
 const jumpAng=(t,lam)=>{const a0=t==='hand'?1.25:t==='flat'?1.42:1.36,k=t==='hand'?.75:.88,o=a0-k*lam,x=Math.min(1,Math.max(0,(lam-.03)/.42)),s=x*x*(3-2*x);return Math.PI/2-(Math.PI/2-o)*s};
@@ -620,11 +620,12 @@ $('#fpMenu').onclick=()=>{sfx.click();showCard(`<h3>Free play</h3><div class="li
  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sfx.click();startFree(+b.dataset.m,0)})};
 
 /* ---------- launching ---------- */
+/* launch speeds are tuned so that with Spring legs maxed and default flip speed, a tuck tops out at a double on flat ground, ledges and drops up to about 7 m. only the giant drops leave time for a triple */
 function toAir(){st='air';stT=0;ch.rel=0;ch.why='';ch.blend=0;ch.h=0;ch.kickCD=0;ch.ign=CR.filter(c=>rodGap(c)<.25);holdPose.splice(0,8,...FLIPS[ch.slot===2?S.f2:S.f1].pose);$('#meter').hidden=true;$('#fpHint').textContent='';
  if(mode==='level')hint('Hold anywhere for flip 1, or hold button 2 for flip 2. Let go to open up and land');sfx.jump()}
 function launch(){const c=ch.charge,jp=1+.045*S.jp,pw=(.72+.28*c)*jp,dir=(S.fl==='back'?1:-1)*(Math.cos(ch.ph0)>0?1:-1),a=jumpAng(spot.t,ch.lam),spinL=-.35*ch.lv;ch.from=cur.slice();
- if(spot.t==='hand'){const v=9*pw;worldPt(PC,_P.set(spot.x-.22,spot.y+.07,0),HP,ch.th,ch.ph,ch.P);ch.v.set(v*Math.cos(a),v*Math.sin(a),0);ch.Lm=dir*OMEGA0*(.9+.3*c)+spinL;ch.base=PI}
- else{const v=(spot.t==='flat'?8.6:VMAX)*pw;worldPt(PC,gP,ZERO,ch.th,ch.ph,ch.P);ch.v.set(v*Math.cos(a),v*Math.sin(a),0);ch.Lm=dir*OMEGA0*(.85+.3*c)+spinL;ch.base=0}
+ if(spot.t==='hand'){const v=VHAND*pw;worldPt(PC,_P.set(spot.x-.22,spot.y+.07,0),HP,ch.th,ch.ph,ch.P);ch.v.set(v*Math.cos(a),v*Math.sin(a),0);ch.Lm=dir*SPIN0*(.9+.3*c)+spinL;ch.base=PI}
+ else{const v=(spot.t==='flat'?VFLAT:VMAX)*pw;worldPt(PC,gP,ZERO,ch.th,ch.ph,ch.P);ch.v.set(v*Math.cos(a),v*Math.sin(a),0);ch.Lm=dir*SPIN0*(.85+.3*c)+spinL;ch.base=0}
  toAir()}
 function launchBar(){const a=ch.al,av=ch.av,rc=.88,k=1.12*(1+.045*S.jp);ch.from=cur.slice();ch.th=wrap(a);ch.base=Math.round(ch.th/PI)*PI;
  ch.P.set(ch.bar.x+rc*Math.sin(a),ch.bar.y-rc*Math.cos(a),0);ch.v.set(av*rc*Math.cos(a)*k,av*rc*Math.sin(a)*k,0);ch.Lm=av*.42;toAir();ch.rel=1}
