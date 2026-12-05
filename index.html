@@ -684,7 +684,7 @@ const STK=[[1,2],[1,3],[1,4],[3,4],[3,5],[5,7],[4,6],[6,8],[2,9],[2,10],[9,10],[
 const J=()=>lvl.jumps[jIdx];
 let rec=[],recOn=false,replay=null,lastRec=null;
 
-function resetCh(){ch.ph0=ch.ph=S.face>0?0:PI;ch.tw=false;ch.h=0;ch.hold=false;holds.clear();ch.slot=1;ch.lastFlip=0;ch.al=0;ch.av=0;ch.charge=0;ch.cT=0;ch.lam=0;ch.lv=0;ch.th=spot.t==='hand'?PI:0;ch.bar={x:spot.bx,y:spot.by};ch.catches=0;ch.preH=0;ch.kicks=0;ch.ut=[0,0,0,0,0];ch.holdT=0;ch.cb=1;ch.ign=[];ch.go=false;ch.kp=0;ch.wd=0;ch.rel=0;ch.ex=0;ch.bnc=0;ch.maxF=0;ch.tb=null;ch.pDn=-9;ch.soft=0;ch.sw=0;ch.pool=0;ch.sev=0;bedsUp();
+function resetCh(){ch.ph0=ch.ph=S.face>0?0:PI;ch.tw=false;ch.h=0;ch.hold=false;holds.clear();ch.slot=1;ch.lastFlip=0;ch.al=0;ch.av=0;ch.charge=0;ch.cT=0;ch.lam=0;ch.lv=0;ch.th=spot.t==='hand'?PI:0;ch.bar={x:spot.bx,y:spot.by};ch.catches=0;ch.preH=0;ch.kicks=0;ch.ut=[0,0,0,0,0];ch.holdT=0;ch.cb=1;ch.ign=[];ch.go=false;ch.kp=0;ch.wd=0;ch.rel=0;ch.ex=0;ch.bnc=0;ch.maxF=0;ch.tb=null;ch.pDn=-9;ch.soft=0;ch.sw=0;ch.pool=0;ch.sev=0;ch.hsum=0;ch.hmax=0;ch.vc=0;ch.ps=0;bedsUp();
  ch.foot.set(spot.t==='edge'?spot.x-.3:spot.t==='rail'?spot.x-.25:spot.x,spot.t==='rail'?spot.y+1.095:spot.y,0);st='ready';stT=0;rec=[];recOn=false;$('#trick').textContent=''}
 function setupJump(){const j=J(),b=lvl.b[j.from];spot={t:j.type,x:b.x1,y:b.top,bx:j.bx,by:j.by};resetCh();
  zoneMs.forEach((z,i)=>z.material.opacity=i===jIdx?.45:i<jIdx?.12:.18);
@@ -776,7 +776,7 @@ function launchBar(){const a=ch.al,av=ch.av,rc=.88,k=1.12*(1+.045*S.jp);ch.from=
 /* ---------- landing / crash ---------- */
 /* debug: last crashes with how far the body was from any surface */
 const CRASHLOG=[],DBG={};function surfGap(){let m=9;for(const p of W){for(const b of CB){const dx=Math.max(b.x0-p.x,0,p.x-b.x1),dy=Math.max(p.y-b.top,b.bot!==undefined?b.bot-p.y:0,0);m=Math.min(m,Math.hypot(dx,dy))}for(const c of CR)m=Math.min(m,Math.hypot(p.x-c.x,p.y-c.y)-c.r)}return m}
-function crash(why){CRASHLOG.push({from:st,why:why||ch.why||'',x:+ch.P.x.toFixed(2),y:+ch.P.y.toFixed(2),gap:+surfGap().toFixed(2),t:+stT.toFixed(2),th:+wrap(ch.th).toFixed(2)});if(CRASHLOG.length>60)CRASHLOG.shift();st='crash';stT=0;for(let i=0;i<15;i++){rp[i].copy(W[i]);rq[i].copy(Wp[i])}STK.forEach(s=>s[2]=rp[s[0]].distanceTo(rp[s[1]]));ragSettle();
+function crash(why){CRASHLOG.push({from:st,why:why||ch.why||'',x:+ch.P.x.toFixed(2),y:+ch.P.y.toFixed(2),gap:+surfGap().toFixed(2),t:+stT.toFixed(2),th:+wrap(ch.th).toFixed(2)});if(CRASHLOG.length>60)CRASHLOG.shift();ch.vc=ch.ps=st==='charge'?0:ch.v.length();{const u=Math.min(1,(simT-ch.tOff)/VOT),k=st==='air'?(1-u)*(1-u):0;for(let i=0;i<15;i++){rp[i].copy(W[i]).addScaledVector(ch.vo,k);rq[i].copy(Wp[i]).addScaledVector(ch.vo,k)}}ch.vo.set(0,0,0);ragCapV(Math.max(ch.vc,3)*1.15);st='crash';stT=0;STK.forEach(s=>s[2]=rp[s[0]].distanceTo(rp[s[1]]));ragSettle();
  $('#trick').textContent='';sfx.crash();$('#meter').hidden=true;$('#fpHint').textContent='';if(mode==='level'){hint('');toast(why?'TOO FAR':'BAILED',why?'You leaned off':'');markGhost()}}
 function markGhost(){const j=J(),b=lvl.b[j.to],fx=(W[13].x+W[14].x)/2;if(fx>b.x0&&fx<b.x1){ghost.position.set(fx,b.top+.03,-.2);ghost.visible=true}}
 function land(b){if(b.tramp&&st==='air'){bounceIn(b);return}const a=wrap(ch.th),d=ch.ph-ch.ph0,twOk=Math.abs(d-Math.round(d/PI)*PI)<.55;
@@ -869,7 +869,7 @@ function step(dt){stT+=dt;simT+=dt;if(st!=='crash')for(let i=0;i<15;i++)Wp[i].co
   ground(cur,ch.landTh*(1-ease(Math.min(1,u/.25))),ch.ph,ch.foot.x,ch.foot.y);
   if(mode==='free'){if(u>1.6)goSpot(S.spot,true)}
   else{if(st==='landed'&&u>1.1&&$('#cardWrap').hidden&&!replay){recOn=false;showResult()}if(st==='missed'&&u>1.4)loseHeart();if(st==='short'&&u>1.1)setupJump()}}
- else if(st==='crash'){ragStep(dt);for(let i=0;i<15;i++)W[i].copy(rp[i]);bloodPool();if(stT>(ch.soft?1.7:2.1)){recOn=false;mode==='level'?loseHeart():goSpot(S.spot,true)}}
+ else if(st==='crash'){ragStep(dt);ch.ps=Math.min(RPV[2].length()/dt,ch.ps+2*G*dt);ch.vc=Math.max(ch.vc,ch.ps);for(let i=0;i<15;i++)W[i].copy(rp[i]);bloodPool();if(stT>(ch.soft?1.7:2.1)){recOn=false;mode==='level'?loseHeart():goSpot(S.spot,true)}}
  else if(st==='walk'){const j=J(),b=lvl.b[j.from],tx=j.type==='bar'?j.bx-.1:b.x1-.3;ch.foot.x=Math.min(tx,ch.foot.x+dt*4.2);ch.foot.y=b.top;
   const p=stT*11;cur.splice(0,8,.75*Math.sin(p),-.75*Math.sin(p),.35+.9*Math.max(0,Math.sin(p+1.3)),.35+.9*Math.max(0,-Math.sin(p+1.3)),-.8*Math.sin(p),.8*Math.sin(p),1.4,1.4);
   ground(cur,-.18,0,ch.foot.x,ch.foot.y);if(ch.foot.x>=tx)setupJump()}}
@@ -977,6 +977,11 @@ function ragStep(dt){const g=G*dt*dt,e0=ragE();
  /* nothing in a limp body can add energy. if fighting constraints did, take it back out of the motion */
  const e1=ragE();if(e1>e0+1e-9){let ke=0;for(let i=0;i<15;i++)ke+=.5*RM[i]*rq[i].distanceToSquared(rp[i]);const s=Math.sqrt(Math.max(0,ke-(e1-e0))/(ke||1e-12));for(let i=0;i<15;i++)rq[i].lerpVectors(rp[i],rq[i],s)}}
 /* at the moment of a crash parts of the body can already overlap what it hit. push them out without adding speed */
+/* the ragdoll starts from the last two frames of the animated body; a pose that changed sharply between them (a bail on the takeoff frame)
+   would read as a huge velocity and fling it, so cap the body's speed to how fast it was really moving and each part's speed around that */
+const _cv=new V3(),_cw=new V3(),_cm=new V3();
+function ragCapV(vmax){_cv.set(0,0,0);for(let i=0;i<15;i++)_cv.add(_cw.subVectors(rp[i],rq[i]));_cv.multiplyScalar(1/15);_cm.copy(_cv);if(_cm.length()>vmax*STEP)_cm.setLength(vmax*STEP);
+ for(let i=0;i<15;i++){_cw.subVectors(rp[i],rq[i]).sub(_cv);if(_cw.length()>16*STEP)_cw.setLength(16*STEP);rq[i].copy(rp[i]).sub(_cm).sub(_cw)}}
 function ragSettle(){
  /* first slide the whole body rigidly out of what it's stuck in, so one part isn't wrenched away from the rest */
  for(let k=0;k<4;k++){let up=0,dn=0,lf=0,rt=0;for(let i=0;i<15;i++)if(ptPush(rp[i],rq[i],RR[i],_rd)){up=Math.max(up,_rd.y);dn=Math.min(dn,_rd.y);rt=Math.max(rt,_rd.x);lf=Math.min(lf,_rd.x)}
@@ -987,7 +992,7 @@ function ragSettle(){
 /* bails bleed. a bone hitting something hard leaves a splat cut to the face it hit, a pool spreads under the head or hips once the body
    settles, droplets spray and spot the ground, and the body takes blood where it hit. body blood belongs to the attempt and is gone on
    respawn; world blood stays BLF0 real seconds then fades out by BLF1. each attempt keeps its blood in its recording (rec.bl) so a replay shows it arrive on time */
-const BLF0=3,BLF1=6.5,BLMAX=60,BLHIT=3.2,BLWALL=2.4,PLANE1=new THREE.PlaneGeometry(1,1),ZAX=new V3(0,0,1),BTX={},decals=[],bloodG=new THREE.Group();scene.add(bloodG);R.localClippingEnabled=true;
+const BLF0=3,BLF1=6.5,BLMAX=60,BLHIT=3.2,BLWALL=2.4,BLFLOOR=9,BLPOOL=.28,PLANE1=new THREE.PlaneGeometry(1,1),ZAX=new V3(0,0,1),BTX={},decals=[],bloodG=new THREE.Group();scene.add(bloodG);R.localClippingEnabled=true;
 let bc=0,bcr=0;const RPV=Array.from({length:15},()=>new V3()),blCD=new Float32Array(15).fill(-9),_bc=new V3(),_bn=new V3(),_bt=new V3(),_bs=new V3(),_bp=new V3();
 const recT=()=>recOn?rec.T||0:-1,bl=()=>rec.bl||(rec.bl={body:[],fx:[]}),bPl=(a,b,c,d)=>new THREE.Plane(new V3(a,b,c),d);
 function blTex(kind,seed){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),r=rng(seed*31+7),C=128;
@@ -1027,7 +1032,7 @@ const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;
 const drops=new THREE.Points(dg,new THREE.PointsMaterial({size:.05,color:0x8a0610,map:dotTex,transparent:true,alphaTest:.4,depthWrite:false}));drops.frustumCulled=false;scene.add(drops);
 const SN=300,stainG=new THREE.CircleGeometry(.5,12).rotateX(-PI/2),stains=new THREE.InstancedMesh(stainG,new THREE.MeshStandardMaterial({color:0x5c0308,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6}),SN);
 stains.count=0;stains.frustumCulled=false;stains.receiveShadow=true;scene.add(stains);const sData=[];let sI=0;const _sm=new THREE.Matrix4(),_sq=new THREE.Quaternion();
-function spray(c,n,s,live){const k=Math.round(clamp((s-2.5)*3,4,28));for(let j=0;j<k;j++){const i=dI;dI=(dI+1)%DN;const sp=.6+Math.random()*(.8+s*.22),q=i*3;
+function spray(c,n,h,live){const k=Math.round(3+26*h);for(let j=0;j<k;j++){const i=dI;dI=(dI+1)%DN;const sp=.5+Math.random()*(.6+4*h),q=i*3;
   dpos[q]=c.x+n.x*.03;dpos[q+1]=c.y+n.y*.03+.01;dpos[q+2]=c.z;dvel[q]=n.x*sp*.8+(Math.random()-.5)*sp*1.3;dvel[q+1]=n.y*sp*.7+Math.random()*sp*.8+.6;dvel[q+2]=(Math.random()-.5)*sp*1.3;dli[i]=live?1:2}}
 function stain(x,y,z){const i=sI;sI=(sI+1)%SN;sData[i]={x,y,z,s:.025+Math.random()*.05,born:bc,bornR:bcr,rec,rt:recT()};stains.count=Math.max(stains.count,i+1)}
 /* body parts that take blood each get their own copy of their material, with up to 6 spots painted on in the part's own space */
@@ -1049,21 +1054,27 @@ function bodyHit(i,c,r,grow,extra){const sc=o=>(o.getWorldScale(_bs),(_bs.x+_bs.
  for(let e=0;e<(extra||0);e++){const k=JM[i][Math.random()*JM[i].length|0],o=BPARTS[k].o,P=o.geometry.attributes.position,v=Math.random()*P.count|0;
   bl().body.push({o:k,p:new V3(P.getX(v),P.getY(v),P.getZ(v)),r:r*(.6+.5*Math.random())/sc(o),born:bc,rt:recT(),grow:grow*2})}}
 /* a joint hit something at speed s (m/s) along normal n */
-function bloodHit(i,n,s){if(ch.soft||!S.blood||replay||simT-blCD[i]<.22)return;blCD[i]=simT;const sev=clamp((s-BLWALL)/9,0,1);ch.sev=Math.max(ch.sev||0,sev);
- _bc.copy(rp[i]).addScaledVector(n,-RR[i]);spray(_bc,n,s,1);if(s>4)bodyHit(i,_bc,(.05+.07*sev)*(i===0?1.3:1),.12,1+(sev>.4)+(i===0));
+/* how bad a hit is, 0..1, weighted by what hit (head 1, trunk .6, arms and legs .35). on the ground it's mostly how fast the whole body
+   was falling (vc, the hips' speed): about 9.5 m/s after a jump on flat ground, 16 off the 6 m balcony, 25 off a skyscraper. a spinning
+   body's head or feet hit much faster than it falls, so the part's own speed only adds a little. walls are hit side-on, so slower */
+const BINJ=(i,s,wall,vc)=>(i===0?1:(i<=4||i===9||i===10)?.6:.35)*(wall?clamp((s-BLWALL)/8,0,1)**1.2:.7*clamp((vc-BLFLOOR)/12,0,1)+.3*clamp((s-BLFLOOR)/12,0,1));
+function bloodHit(i,n,s){if(ch.soft||!S.blood||replay||simT-blCD[i]<.22)return;const wall=Math.abs(n.x)>.7,h=BINJ(i,s,wall,ch.vc);if(h<.015)return;blCD[i]=simT;
+ /* the whole bail's injury: the worst hit plus a share of the rest */
+ ch.hsum+=h;ch.hmax=Math.max(ch.hmax,h);ch.sev=Math.min(1,ch.hmax+.3*(ch.hsum-ch.hmax));
+ _bc.copy(rp[i]).addScaledVector(n,-RR[i]);spray(_bc,n,h,1);if(h>.04)bodyHit(i,_bc,.03+.08*h,.12,(h>.25)+(h>.55)+(i===0&&h>.2));
  const f=bFace(_bc,n);if(!f)return;if(f.ax==='y'){_bc.y=f.v;_bn.set(0,Math.sign(n.y),0)}else{_bc.x=f.v;_bn.set(Math.sign(n.x),0,0)}
  for(const d of decals)if(d.kind!=='pool'&&d.born>bc-.3&&d.m.position.distanceToSquared(_bc)<.12)return;
- decal(f.ax==='x'?'wall':'floor',_bc,_bn,(.45+.9*sev)*(i===0?1.25:1),f.cp);bl().fx.push({t:recT(),x:_bc.x,y:_bc.y,z:_bc.z,nx:_bn.x,ny:_bn.y,s})}
+ decal(wall?'wall':'floor',_bc,_bn,.2+1.2*h,f.cp);bl().fx.push({t:recT(),x:_bc.x,y:_bc.y,z:_bc.z,nx:_bn.x,ny:_bn.y,h})}
 /* once the body has about settled, a pool spreads under the head, or the hips if the head isn't down */
-function bloodPool(){if(ch.soft||!S.blood||ch.pool||stT<.35)return;let v=0;for(let i=0;i<15;i++)v=Math.max(v,rp[i].distanceTo(rq[i])/STEP);if(v>1.6&&stT<1.3)return;
+function bloodPool(){if(ch.soft||!S.blood||ch.pool||stT<.35)return;if(ch.sev<BLPOOL){if(stT>1.6)ch.pool=1;return}let v=0;for(let i=0;i<15;i++)v=Math.max(v,rp[i].distanceTo(rq[i])/STEP);if(v>1.6&&stT<1.3)return;
  for(const j of [0,2]){const p=rp[j],f=bBelow(_bc.set(p.x,p.y-RR[j],p.z));if(_bc.y-f.v>.25)continue;
-  ch.pool=1;_bc.y=f.v;decal('pool',_bc,_bn.set(0,1,0),1+.8*(ch.sev||0)+(j===0?.2:0),f.cp);bodyHit(j,_bp.copy(p).setY(f.v+.02),.14,1.5,2);return}
+  ch.pool=1;_bc.y=f.v;const d=decal('pool',_bc,_bn.set(0,1,0),.3+1.5*ch.sev+(j===0?.15:0),f.cp);d.grow=.8+1.2*ch.sev;bodyHit(j,_bp.copy(p).setY(f.v+.02),.06+.1*ch.sev,d.grow,1+(ch.sev>.5));return}
  if(stT>1.6)ch.pool=1}
 function bloodClear(){for(const d of decals){bloodG.remove(d.m);d.m.material.dispose()}decals.length=0;stains.count=0;sData.length=0;sI=0;dli.fill(0);dpos.fill(-1e4);dg.attributes.position.needsUpdate=true}
 var blReady=true;
 /* per frame: blood clock, replayed sprays, droplets, growing and fading splats, spots, and the body's blood */
 function bloodFrame(dt,g2){const gdt=g2!==undefined?g2:replay?dt:dt*tScale();if(!replay){bc+=gdt;bcr+=dt}const RF=replay?replay.f:null,vis=(o,g)=>{const a=RF&&o.rec===RF?replay.t-o.rt:bc-o.born;return a<0?-1:a};
- if(RF&&RF.bl){for(const e of RF.bl.fx)if(e.t>replay.bt&&e.t<=replay.t)spray(_bc.set(e.x,e.y,e.z),_bn.set(e.nx,e.ny,0),e.s,0);replay.bt=replay.t}
+ if(RF&&RF.bl){for(const e of RF.bl.fx)if(e.t>replay.bt&&e.t<=replay.t)spray(_bc.set(e.x,e.y,e.z),_bn.set(e.nx,e.ny,0),e.h,0);replay.bt=replay.t}
  let live=false;for(let i=0;i<DN;i++){if(!dli[i])continue;live=true;const q=i*3;dvel[q+1]-=G*gdt;const x=dpos[q]+dvel[q]*gdt,y=dpos[q+1]+dvel[q+1]*gdt,z=dpos[q+2]+dvel[q+2]*gdt;let top=y<0?0:null;
   if(top===null)for(const b of CB){const zz=b.z||ZD;if(x>b.x0&&x<b.x1&&z>zz[0]&&z<zz[1]&&y<b.top&&y>(b.bot===undefined?-1e9:b.bot)){top=b.tramp||b.foam?-1e9:b.top;break}}
   if(top!==null){if(dli[i]===1&&dvel[q+1]<0&&dpos[q+1]>=top-.03)stain(x,top,z);dli[i]=0;dpos[q+1]=-1e4;continue}dpos[q]=x;dpos[q+1]=y;dpos[q+2]=z}

@@ -29,4 +29,4 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
 
 ## Bails
 
-Hit something hard and you bleed: splats where you hit (walls get drips), a pool under you once you stop moving, droplets that spot the ground, and blood on the body where it hit. Blood on the body goes when you respawn; blood in the world stays 3 s and fades out by about 6.5 s. Replays show it arriving when it happened. Foam pit landings stay clean. Settings has a Blood switch to turn it all off.
+Hit something hard and you bleed: splats where you hit (walls get drips), a pool under you once you stop moving, droplets that spot the ground, and blood on the body where it hit. How much depends on how bad the hit was: falling flat from your own jump height leaves a few small spots, a head-first bail off a ledge sprays more and leaves a pool, and a big drop leaves a big one. Heads bleed more than hips, hips more than limbs. Blood on the body goes when you respawn; blood in the world stays 3 s and fades out by about 6.5 s. Replays show it arriving when it happened. Foam pit landings stay clean. Settings has a Blood switch to turn it all off.
