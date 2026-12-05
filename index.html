@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 .seg{display:flex;background:rgba(255,255,255,.08);border-radius:14px;padding:3px;gap:2px}.seg button{height:34px;padding:0 11px;border-radius:11px;background:none;font:800 13px Rubik,system-ui,sans-serif;color:rgba(255,255,255,.6)}.seg button.on{background:var(--mint);color:#140f30}
 #setP{max-height:calc(100vh - env(safe-area-inset-top) - 76px);overflow:auto}
 #setBody .gh{margin:12px 0 0}#setBody .scol:first-child .sgrp:first-child .gh{margin-top:4px}@media (max-height:520px) and (min-width:600px){#setBody .sgrp:first-child .gh{margin-top:4px}}.sgrp .srow{margin-top:4px}
-@media (max-height:520px) and (min-width:600px){#setP{width:min(600px,calc(100vw - var(--sl) - 24px))}#setBody{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}.scol{min-width:0}}@media (max-height:520px){#setP{top:calc(env(safe-area-inset-top) + 62px);padding:8px 14px 6px}.srow{padding:4px 0;margin-top:3px}.stp button{height:34px}.seg button{height:28px}.snote{margin-top:2px}}
+@media (max-height:520px) and (min-width:600px){#setP{width:min(600px,calc(100vw - var(--sl) - 24px))}#setBody{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}.scol{min-width:0}}@media (max-height:520px){#setP{top:calc(env(safe-area-inset-top) + 10px);max-height:calc(100vh - env(safe-area-inset-top) - 20px);padding:8px 14px 6px}.srow{padding:4px 0;margin-top:3px}.stp button{height:34px}.seg button{height:28px}.snote{margin-top:2px}}
 #ctrlTip{position:fixed;left:calc(var(--sl) + 12px);bottom:calc(var(--sb) + 68px);background:rgba(14,10,34,.8);border-radius:12px;padding:6px 12px;font-weight:700;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #ctrlTip.on{opacity:1}#ctrlTip small{color:var(--gold);margin-left:6px}
 .corner{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);min-height:44px;padding:0 14px;border-radius:14px;background:rgba(20,14,50,.55);backdrop-filter:blur(6px);font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
@@ -182,7 +182,7 @@ const HEART=f=>`<svg viewBox="0 0 20 20"><path d="M10 17.5S2 12.6 2 7.2A4.2 4.2 
 const STAR=f=>`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="${f?'#ffc94d':'rgba(255,255,255,.15)'}"/></svg>`;
 
 /* ---------- save ---------- */
-const DEF={coins:0,unlocked:1,stars:{},best:{},jp:0,fs:0,outfit:0,owned:[0],snd:1,plays:0,f1:0,f2:3,fl:'back',face:1,map:0,spot:0,freeBest:0,seenFree:0,spd:1,tws:1,rcam:'cine',slo:0,mv:{},blood:1,ccam:0,grav:'float'};
+const DEF={coins:0,unlocked:1,stars:{},best:{},jp:0,fs:0,outfit:0,owned:[0],snd:1,plays:0,f1:0,f2:3,fl:'back',face:1,map:0,spot:0,freeBest:0,seenFree:0,spd:1,tws:1,rcam:'cine',slo:0,mv:{},blood:1,ccam:0,grav:'float',sharp:0};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('stickit-v1')||'{}'))}catch(e){S=Object.assign({},DEF)}S.mv=Object.assign({},S.mv);
 const save=()=>{try{localStorage.setItem('stickit-v1',JSON.stringify(S))}catch(e){}};
 /* the old paid Spin speed upgrade is now the free flip speed control: refund it */
@@ -269,13 +269,18 @@ const bodySfx={
 
 /* ---------- three ---------- */
 const R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const pxR=()=>Math.min(devicePixelRatio||1,S.sharp?3:2);R.setPixelRatio(pxR());R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 $('#stage').appendChild(R.domElement);
 const V3=THREE.Vector3,scene=new THREE.Scene();scene.fog=new THREE.Fog(0x4f3166,32,150);
 const cam=new THREE.PerspectiveCamera(50,1,.1,900);
 const hemi=new THREE.HemisphereLight(0xa496ff,0x40243a,.75);scene.add(hemi);
-const key=new THREE.DirectionalLight(0xffd6b8,1.05);key.castShadow=true;key.shadow.mapSize.set(1024,1024);
+const key=new THREE.DirectionalLight(0xffd6b8,1.05);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
 Object.assign(key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:80});key.shadow.bias=-.0008;scene.add(key,key.target);
+/* the shadow follows you, so slide it only in whole shadow-map texels: its grid stays fixed to the world and edges don't crawl as you move.
+   SHX/SHY are the shadow camera's right and up, the light sits straight back along its view */
+const KEYO=new V3(-9,16,11),SHX=new V3(),SHY=new V3();{const z=KEYO.clone().normalize();SHX.crossVectors(new V3(0,1,0),z).normalize();SHY.crossVectors(z,SHX)}
+function keyFollow(p){const tx=(key.shadow.camera.right-key.shadow.camera.left)/key.shadow.mapSize.x,a=p.dot(SHX),b=p.dot(SHY);
+ key.target.position.copy(p).addScaledVector(SHX,Math.round(a/tx)*tx-a).addScaledVector(SHY,Math.round(b/tx)*tx-b);key.position.copy(key.target.position).add(KEYO)}
 const rim=new THREE.DirectionalLight(0xff8a7a,.55);rim.position.set(10,8,-20);scene.add(rim);
 const SU={uTop:{value:new THREE.Color()},uMid:{value:new THREE.Color()},uHor:{value:new THREE.Color()},uGnd:{value:new THREE.Color()},uSun:{value:new V3(.35,.07,-1)}};
 const sky=new THREE.Mesh(new THREE.SphereGeometry(600,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:SU,
@@ -856,6 +861,9 @@ const SETS=[
  {g:'Camera',items:[
   {k:'ccam',n:'Classic camera',t:'tog',al:'Classic camera, close and high over your shoulder',on:()=>{camSnap=true}},
   {k:'rcam',n:'Replay',t:'seg',o:[['cine','Cinematic'],['still','Still']],al:'Replay camera'}]},
+ /* only on screens denser than 2x: below that the game already draws every pixel */
+ ...(devicePixelRatio>2?[{g:'Graphics',note:'Full screen resolution. Uses more battery.',items:[
+  {k:'sharp',n:'Sharp graphics',t:'tog',al:'Sharp graphics, full screen resolution',on:()=>{R.setPixelRatio(pxR());resize()}}]}]:[]),
  {g:'Sound and effects',items:[
   {k:'snd',n:'Sound',t:'tog'},
   {k:'blood',n:'Blood',t:'tog',al:'Blood on bails',on:v=>{if(!v)bloodClear()}}]}];
@@ -1358,7 +1366,7 @@ function updCam(dt){let sp=3.2;
  if(mode==='free'&&curMap&&curMap.room){const r=curMap.room;gp.x=clamp(gp.x,r[0]+1,r[1]-1);gp.y=clamp(gp.y,.6,r[2]-4);gp.z=Math.min(gp.z,r[3]-1)}
  {const fv=mode==='free'&&S.ccam&&!replay&&st!=="menu"?ccFov():baseFov;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}}
  const k=camSnap?1:1-Math.exp(-dt*sp);camP.lerp(gp,k);camL.lerp(gl,k);camSnap=false;ckV+=(-180*ckY-16*ckV)*dt;ckY+=ckV*dt;if(!DBG.cam){cam.position.copy(camP);cam.position.y+=ckY;cam.lookAt(_ck.copy(camL).setY(camL.y+ckY*.8))}sky.position.copy(camP);
- key.target.position.copy(Wd[2]);key.position.copy(key.target.position).add(_b.set(-9,16,11))}
+ keyFollow(Wd[2])}
 
 /* ---------- ui visibility ---------- */
 let uiKey='',slotOn=[false,1];function ui(){const inGame=$('#menu').hidden,cardOpen=!$('#cardWrap').hidden||!$('#setWrap').hidden,k=[mode,st,!!replay,!!lastRec,cardOpen,inGame].join();if(k===uiKey)return;uiKey=k;

@@ -39,7 +39,8 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Spots: every spot on the map, grouped by district, with its type and height. Your current spot is highlighted and scrolled into view. Tap one to go straight there
   - Maps: the map cards and their time of day
   - To add a page: add a tab to `FPT` and its page to `FPP` in `index.html`
-- **Settings** (the gear): grouped into Play, Camera, and Sound and effects, built from the `SETS` list. Adding a setting is one line there plus a default in `DEF`. On short landscape screens the groups split into two columns
+- **Settings** (the gear): grouped into Play, Camera, Graphics, and Sound and effects, built from the `SETS` list. Adding a setting is one line there plus a default in `DEF`. On short landscape screens the groups split into two columns and the panel uses the full screen height
+  - Graphics only shows on screens denser than 2x (most phones). The game normally draws at 2x and lets the phone scale it up; Sharp graphics draws every pixel instead, which is crisper and costs battery
 - **Shop**: Upgrades and Outfits sections, with Back pinned to the bottom
 
 ## Air time and weight
@@ -67,3 +68,8 @@ Everything is synthesised in the page with WebAudio, no sound files. Landing, wa
 - **Sliding** along the ground plays a scrape that follows how fast you're sliding.
 - **A hard hit** knocks the wind out of you, once per bail.
 - **Injuries:** a bone crack plays on hits bad enough to really hurt (at most two per bail). Cracks are tied to the Blood switch, so turning Blood off also takes them out. Foam pit landings never crack.
+
+## Graphics notes
+
+- Shadows come from one light that follows you, with a 2048 shadow map over 28 m (about 1.4 cm a pixel), fine enough for the uneven bars' cables. It moves only in whole shadow-map pixels so shadow edges stay still as you move instead of crawling.
+- Canvas-drawn textures reach WebGL as pixel data the game keeps (`pxTex`), not as live canvases. On iPhones a live canvas could arrive garbled, which showed up as crowd-coloured specks on the gym floor.
