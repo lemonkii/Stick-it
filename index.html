@@ -284,17 +284,21 @@ const sky=new THREE.Mesh(new THREE.SphereGeometry(600,32,16),new THREE.ShaderMat
 scene.add(sky);
 
 const pat=[];{const r=rng(7);for(let i=0;i<16;i++)pat.push(r()<.38?r():-1)}
-function winTex(emit){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=emit?'#000':'#2e3158';g.fillRect(0,0,256,256);
+/* textures are drawn on CPU-side canvases and reach WebGL as plain pixels the game keeps. on iPhones a canvas can reach WebGL garbled,
+   and once the app has been in the background iOS can re-upload a texture from memory already reused for other images (crowd-coloured specks on the gym floor) */
+const CX={willReadFrequently:true};
+function pxTex(c){const t=new THREE.Texture(c.getContext('2d',CX).getImageData(0,0,c.width,c.height));t.needsUpdate=true;return t}
+function winTex(emit){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',CX);g.fillStyle=emit?'#000':'#2e3158';g.fillRect(0,0,256,256);
  if(!emit){g.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<4;i++)g.fillRect(0,i*64+56,256,8);g.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<4;i++)g.fillRect(i*64,0,4,256)}
  pat.forEach((l,i)=>{const px=(i%4)*64+14,py=(i>>2)*64+10;if(emit){if(l>=0){g.fillStyle=`rgba(255,${185+l*50|0},${110+l*60|0},${.7+l*.3})`;g.fillRect(px,py,36,40)}}
   else{g.fillStyle=l>=0?'#ffd27a':'#1a1c3a';g.fillRect(px,py,36,40);g.fillStyle='rgba(255,255,255,.07)';g.fillRect(px,py,36,5)}});
- const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
-function slabTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#86848f';g.fillRect(0,0,128,128);g.fillStyle='#5e5c69';g.fillRect(0,58,128,8);g.fillRect(0,122,128,6);
- g.fillStyle='rgba(0,0,0,.08)';for(let i=0;i<60;i++)g.fillRect(Math.random()*128,Math.random()*128,2+Math.random()*6,2);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+ const t=pxTex(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
+function slabTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d',CX);g.fillStyle='#86848f';g.fillRect(0,0,128,128);g.fillStyle='#5e5c69';g.fillRect(0,58,128,8);g.fillRect(0,122,128,6);
+ g.fillStyle='rgba(0,0,0,.08)';for(let i=0;i<60;i++)g.fillRect(Math.random()*128,Math.random()*128,2+Math.random()*6,2);const t=pxTex(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 const wt=winTex(0),et=winTex(1);
-const dt=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#7d8bb3';g.fillRect(0,0,256,256);g.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<4;i++)g.fillRect(0,i*64+56,256,8);
+const dt=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',CX);g.fillStyle='#7d8bb3';g.fillRect(0,0,256,256);g.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<4;i++)g.fillRect(0,i*64+56,256,8);
  pat.forEach((l,i)=>{const px=(i%4)*64+14,py=(i>>2)*64+10,gr=g.createLinearGradient(px,py,px+36,py+40);gr.addColorStop(0,l>=0?'#e6f0ff':'#b4cdf0');gr.addColorStop(1,'#8fa9d6');g.fillStyle=gr;g.fillRect(px,py,36,40)});
- const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t})();
+ const t=pxTex(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t})();
 const wallM=[0xffffff,0xd9ccff,0xc9dcff,0xffd9d0].map(c=>new THREE.MeshStandardMaterial({color:c,map:wt,emissiveMap:et,emissive:0xffffff,emissiveIntensity:.85,roughness:.92}));
 const bgM=[0x8f86b8,0x7f8fb8,0xa08aa8].map(c=>new THREE.MeshStandardMaterial({color:c,map:wt,emissiveMap:et,emissive:0xffffff,emissiveIntensity:.42,roughness:.95}));
 const roofM=new THREE.MeshStandardMaterial({color:0x5b5e82,roughness:1}),lipM=new THREE.MeshStandardMaterial({color:0x777ba3,roughness:.9});
@@ -307,10 +311,10 @@ const ringM=new THREE.MeshBasicMaterial({color:0xf4f2ff,polygonOffset:true,polyg
 const housingM=new THREE.MeshStandardMaterial({color:0xb4aadc,roughness:.92}),doorM=new THREE.MeshStandardMaterial({color:0x3a3352,roughness:.8}),redBoxM=new THREE.MeshStandardMaterial({color:0xc4462f,roughness:.7,metalness:.2}),binM=new THREE.MeshStandardMaterial({color:0x2f7d4f,roughness:.8,metalness:.15});
 const glowM=new THREE.MeshBasicMaterial({color:0xfff2c4}),redM=new THREE.MeshBasicMaterial({color:0xff3344}),whiteM=new THREE.MeshBasicMaterial({color:0xf4f2ff});
 let SIGNM=null;
-function signMat(){if(SIGNM)return SIGNM;const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,512,256);gr.addColorStop(0,'#8b5cff');gr.addColorStop(1,'#3a1d8a');g.fillStyle=gr;g.fillRect(0,0,512,256);
+function signMat(){if(SIGNM)return SIGNM;const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d',CX),gr=g.createLinearGradient(0,0,512,256);gr.addColorStop(0,'#8b5cff');gr.addColorStop(1,'#3a1d8a');g.fillStyle=gr;g.fillRect(0,0,512,256);
  g.fillStyle='rgba(255,255,255,.1)';for(let i=0;i<9;i++){g.beginPath();g.arc(380+((i*53)%120),40+((i*71)%180),8+(i*7)%22,0,7);g.fill()}
  g.fillStyle='#3dffc0';g.font='italic 900 92px Rubik,system-ui,sans-serif';g.fillText('GRAPE',28,118);g.fillStyle='#fff';g.fillText('SODA',28,206);g.fillStyle='#ffc94d';g.font='700 26px Rubik,system-ui,sans-serif';g.fillText('stay bubbly',300,232);
- g.strokeStyle='#14102a';g.lineWidth=14;g.strokeRect(0,0,512,256);const t=new THREE.CanvasTexture(c);t.anisotropy=4;
+ g.strokeStyle='#14102a';g.lineWidth=14;g.strokeRect(0,0,512,256);const t=pxTex(c);t.anisotropy=4;
  return SIGNM=new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.55,roughness:.7})}
 function bgeo(w,h,d){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv,T=6;for(let f=0;f<6;f++){const fw=f<2?d:w;for(let v=0;v<4;v++){const i=f*4+v;uv.setXY(i,uv.getX(i)*fw/T,uv.getY(i)*h/T)}}return g}
 const box=(w,h,d,m,x,y,z,grp)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;grp.add(o);return o};
@@ -366,7 +370,7 @@ function headGeo(){const g=new THREE.SphereGeometry(1,56,40),p=g.attributes.posi
   p.setXYZ(i,v.x*sx+v.x*d,v.y*sy+v.y*d,v.z*sz+v.z*d)}
  g.computeVertexNormals();return g}
 /* painted face. canvas x runs around the head (centre = front), y from crown to chin */
-function faceTex(){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d'),P=(az,el)=>[512-az/TAU*1024,(.5-el/PI)*512];
+function faceTex(){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d',CX),P=(az,el)=>[512-az/TAU*1024,(.5-el/PI)*512];
  x.fillStyle='#d29a72';x.fillRect(0,0,1024,512);
  for(const sg of [-1,1]){const [cx,cy]=P(sg*.55,-.16),gr=x.createRadialGradient(cx,cy,0,cx,cy,34);gr.addColorStop(0,'rgba(222,120,100,.22)');gr.addColorStop(1,'rgba(222,120,100,0)');x.fillStyle=gr;x.fillRect(cx-40,cy-40,80,80)}
  /* hair below the cap: low at the nape, above the ears at the sides, none on the face */
@@ -383,7 +387,7 @@ function faceTex(){const c=document.createElement('canvas');c.width=1024;c.heigh
  for(const sg of [-1,1]){const [nx,ny]=P(sg*.055,-.21);x.fillStyle='rgba(120,70,50,.55)';x.beginPath();x.ellipse(nx,ny,3,2,0,0,TAU);x.fill()}
  {const [mx,my]=P(0,-.4);x.strokeStyle='#7c4334';x.lineWidth=3.5;x.lineCap='round';x.beginPath();x.moveTo(mx-24,my-1);x.quadraticCurveTo(mx,my+5,mx+24,my-1);x.stroke();
   x.strokeStyle='rgba(190,115,92,.6)';x.lineWidth=3;x.beginPath();x.moveTo(mx-12,my+7);x.quadraticCurveTo(mx,my+10,mx+12,my+7);x.stroke()}
- const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t}
+ const t=pxTex(c);t.anisotropy=8;return t}
 G_SHIRT.scale(.7,1,1);G_HIPS.scale(.7,1,1);
 /* the spine bends: the shirt mesh is curved along its height (rounding forward in tucks, arching back in a layout) */
 const TP0=G_SHIRT.attributes.position.array.slice(),TN0=G_SHIRT.attributes.normal.array.slice(),SPN=64,SPY0=-.06,SPY1=.62,SPC=new Float32Array(SPN*2);let tBendC=0;
@@ -674,7 +678,7 @@ function buildMap(m){if(m.kind==='gym'){buildGym(m);CR.forEach(c=>c.mat='wood');
 
 /* ---------- gym ---------- */
 let GM=null;
-function cTex(w,h,draw,clampIt){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(!clampIt)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
+function cTex(w,h,draw,clampIt){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d',CX),w,h);const t=pxTex(c);if(!clampIt)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t}
 const fitText=(g,t,max,px,style)=>{do g.font=`${style} ${px}px Rubik,system-ui,sans-serif`;while(g.measureText(t).width>max&&--px>8)};
 function gymMats(){if(GM)return GM;const M=(c,r,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r},o)),B=(c,o)=>new THREE.MeshBasicMaterial(Object.assign({color:c},o)),r=rng(5);
  const wood=cTex(512,512,(g,w,h)=>{for(let row=0;row<32;row++){let x=-r()*240;while(x<w){const l=140+r()*240,v=r();g.fillStyle=`rgb(${206+v*28|0},${152+v*26|0},${98+v*20|0})`;g.fillRect(x,row*16,l,16);g.fillStyle='rgba(80,40,10,.3)';g.fillRect(x,row*16,2,16);x+=l}g.fillStyle='rgba(80,45,15,.25)';g.fillRect(0,row*16+15,w,1)}
@@ -1159,7 +1163,7 @@ function ragSettle(){
 const BLF0=3,BLF1=6.5,BLMAX=60,BLHIT=3.2,BLWALL=2.4,BLFLOOR=9,BLPOOL=.28,PLANE1=new THREE.PlaneGeometry(1,1),ZAX=new V3(0,0,1),BTX={},decals=[],bloodG=new THREE.Group();scene.add(bloodG);R.localClippingEnabled=true;
 let bc=0,bcr=0;const RPV=Array.from({length:15},()=>new V3()),blCD=new Float32Array(15).fill(-9),_bc=new V3(),_bn=new V3(),_bt=new V3(),_bs=new V3(),_bp=new V3();
 const recT=()=>recOn?rec.T||0:-1,bl=()=>rec.bl||(rec.bl={body:[],fx:[]}),bPl=(a,b,c,d)=>new THREE.Plane(new V3(a,b,c),d);
-function blTex(kind,seed){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),r=rng(seed*31+7),C=128;
+function blTex(kind,seed){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d',CX),r=rng(seed*31+7),C=128;
  const blob=(cx,cy,R0,wob)=>{const p0=r()*6,p1=r()*6,p2=r()*6;x.beginPath();for(let k=0;k<=56;k++){const a=k/56*TAU,rr=R0*(1+wob*(.5*Math.sin(3*a+p0)+.35*Math.sin(5*a+p1)+.22*Math.sin(11*a+p2)));x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.fill()};
  x.fillStyle=`rgb(${118+r()*30|0},${r()*6|0},${10+r()*8|0})`;
  if(kind==='pool'){blob(C,C,86,.14);for(let k=0;k<8;k++){const a=r()*TAU,d=70+r()*24;blob(C+Math.cos(a)*d,C+Math.sin(a)*d,9+r()*12,.3)}}
@@ -1169,7 +1173,7 @@ function blTex(kind,seed){const c=document.createElement('canvas');c.width=c.hei
   /* on a wall it runs: drips straight down the canvas, which is straight down the wall */
   if(kind==='wall')for(let k=0;k<5;k++){const X=C+(r()-.5)*R0*1.4,t=C+R0*.2,len=24+r()*(118-R0*.2-24),w=2.5+r()*3.5;x.fillRect(X-w/2,t,w,len);x.beginPath();x.arc(X,t+len,w*.85,0,TAU);x.fill()}}
  x.globalCompositeOperation='source-atop';const g=x.createRadialGradient(C,C,0,C,C,kind==='pool'?96:56);g.addColorStop(0,'rgba(25,0,0,.45)');g.addColorStop(1,'rgba(25,0,0,0)');x.fillStyle=g;x.fillRect(0,0,256,256);
- return new THREE.CanvasTexture(c)}
+ return pxTex(c)}
 const btx=(kind,i)=>BTX[kind+i]||(BTX[kind+i]=blTex(kind,i+(kind==='wall'?10:kind==='pool'?20:0)));
 /* the face of the world a point on it belongs to: a box top, underside or side, or the open ground. cp = clipping planes to that face's edges */
 function bFace(c,n){const E=.15;let best=null;
@@ -1192,7 +1196,7 @@ function decal(kind,c,n,size,cp){onSurf(c,n);if(decals.length>=BLMAX){const o=de
  const d={m,kind,size,born:bc,bornR:bcr,rec,rt:recT(),grow:kind==='pool'?1.8:.1};decals.push(d);return d}
 /* droplets in flight, and the spots they leave */
 const DN=320,dg=new THREE.BufferGeometry(),dpos=new Float32Array(DN*3).fill(-1e4),dvel=new Float32Array(DN*3),dli=new Uint8Array(DN);let dI=0;dg.setAttribute('position',new THREE.BufferAttribute(dpos,3));
-const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.arc(16,16,14,0,TAU);x.fill();return new THREE.CanvasTexture(c)})();
+const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d',CX);x.fillStyle='#fff';x.beginPath();x.arc(16,16,14,0,TAU);x.fill();return pxTex(c)})();
 const drops=new THREE.Points(dg,new THREE.PointsMaterial({size:.05,color:0x8a0610,map:dotTex,transparent:true,alphaTest:.4,depthWrite:false}));drops.frustumCulled=false;scene.add(drops);
 const SN=300,stainG=new THREE.CircleGeometry(.5,12).rotateX(-PI/2),stains=new THREE.InstancedMesh(stainG,new THREE.MeshStandardMaterial({color:0x5c0308,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-6}),SN);
 stains.count=0;stains.frustumCulled=false;stains.receiveShadow=true;scene.add(stains);const sData=[];let sI=0;const _sm=new THREE.Matrix4(),_sq=new THREE.Quaternion();
