@@ -50,7 +50,8 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 .snote{margin:4px 0 2px;font-size:12px;color:var(--dim)}
 .seg{display:flex;background:rgba(255,255,255,.08);border-radius:14px;padding:3px;gap:2px}.seg button{height:34px;padding:0 11px;border-radius:11px;background:none;font:800 13px Rubik,system-ui,sans-serif;color:rgba(255,255,255,.6)}.seg button.on{background:var(--mint);color:#140f30}
 #setP{max-height:calc(100vh - env(safe-area-inset-top) - 76px);overflow:auto}
-@media (max-height:520px) and (min-width:600px){#setP{width:min(560px,calc(100vw - var(--sl) - 24px));display:grid;grid-template-columns:1fr 1fr;column-gap:22px}#setP .sh,#setP .snote{grid-column:1/-1}}@media (max-height:520px){#setP{top:calc(env(safe-area-inset-top) + 62px);padding:8px 14px 6px}.srow{padding:4px 0;margin-top:3px}.stp button{height:34px}.seg button{height:28px}.snote{margin-top:2px}}
+#setBody .gh{margin:12px 0 0}#setBody .scol:first-child .sgrp:first-child .gh{margin-top:4px}@media (max-height:520px) and (min-width:600px){#setBody .sgrp:first-child .gh{margin-top:4px}}.sgrp .srow{margin-top:4px}
+@media (max-height:520px) and (min-width:600px){#setP{width:min(600px,calc(100vw - var(--sl) - 24px))}#setBody{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}.scol{min-width:0}}@media (max-height:520px){#setP{top:calc(env(safe-area-inset-top) + 62px);padding:8px 14px 6px}.srow{padding:4px 0;margin-top:3px}.stp button{height:34px}.seg button{height:28px}.snote{margin-top:2px}}
 #ctrlTip{position:fixed;left:calc(var(--sl) + 12px);bottom:calc(var(--sb) + 68px);background:rgba(14,10,34,.8);border-radius:12px;padding:6px 12px;font-weight:700;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #ctrlTip.on{opacity:1}#ctrlTip small{color:var(--gold);margin-left:6px}
 .corner{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 14px);min-height:44px;padding:0 14px;border-radius:14px;background:rgba(20,14,50,.55);backdrop-filter:blur(6px);font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
@@ -72,6 +73,9 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #b8402c}
 .big.alt{background:rgba(255,255,255,.14);box-shadow:0 6px 0 rgba(0,0,0,.25);font-size:20px;min-height:54px}
 .row{display:flex;gap:10px;width:min(340px,100%)}
+/* main menu tiles: icon over label, four to a row before they wrap, so new ones can be added without crowding */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:10px;width:min(340px,100%)}
+.tile{min-height:60px;border-radius:16px;background:rgba(255,255,255,.12);backdrop-filter:blur(6px);font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px}.tile svg{width:22px;height:22px;display:block}.tile:active{background:rgba(255,255,255,.2)}
 .sm{flex:1;min-height:50px;border-radius:16px;background:rgba(255,255,255,.12);font-weight:700;backdrop-filter:blur(6px)}
 .coins{display:inline-flex;align-items:center;gap:6px;font-weight:900}.coins svg{width:20px;height:20px}
 #menuCoins{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 14px)}
@@ -88,6 +92,15 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 .list.maps{grid-template-columns:repeat(2,minmax(0,1fr))}.maps .item{grid-template-columns:1fr;gap:7px;padding:6px 6px 8px;align-content:start}.mgo{display:grid;gap:7px;width:100%;padding:0;background:none;text-align:left;align-content:start}.mgo>b{padding:0 4px;font-size:15px}.mgo p{margin:0;color:var(--dim);font-size:14px}.vseg{margin:0 1px}.vseg button{flex:1;height:30px;padding:0 3px;min-width:0}
 .mpic{position:relative;display:block}.mpic img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:11px;background:rgba(0,0,0,.3)}
 .mpic i{position:absolute;right:6px;top:6px;font:800 11px/1 Rubik,system-ui,sans-serif;background:rgba(14,10,34,.78);padding:4px 7px;border-radius:9px}
+/* sheets: a card with a header, one scrolling page and actions pinned to the bottom (free play, shop) */
+.card.sheet{display:flex;flex-direction:column;text-align:left}.shd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}.shd .coins{font-size:17px}
+.sheet .scroll{flex:1 1 auto;min-height:0;overflow:auto;margin:8px -8px 0;padding:2px 8px 8px;overscroll-behavior:contain}.sheet>.row{flex:none;margin-top:8px}.sheet>.row .sm{padding:0 4px;white-space:nowrap}@media (max-width:420px){.card.sheet{padding:18px 14px 14px}}.sheet .list{margin-top:4px}.sheet .note{margin:12px 2px 0}
+.tabs button{padding:0 15px}
+.gh{margin:14px 2px 6px;font:800 11px Rubik,system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}.list .gh{margin:8px 2px -2px}.list .gh:first-child{margin-top:0}
+.shint{margin:2px 2px 0;font-size:13px;color:var(--dim);font-weight:700}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:7px}
+.spt{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:50px;padding:7px 11px;border-radius:13px;background:rgba(255,255,255,.08);text-align:left}.spt:active{background:rgba(255,255,255,.16)}
+.spt b{font-weight:800;font-size:14px;line-height:1.15}.spt small{font:700 11.5px Rubik,system-ui,sans-serif;color:var(--dim)}.spt.cur{box-shadow:inset 0 0 0 2px var(--mint);background:rgba(61,255,192,.13)}
 .pips{display:flex;gap:4px;margin-top:4px}.pips i{width:20px;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}.pips i.on{background:var(--mint)}
 .buy{min-height:44px;padding:0 14px;border-radius:12px;background:var(--mint);color:#11122a;font-weight:900;display:inline-flex;align-items:center;gap:5px}.buy[disabled]{opacity:.4;cursor:default}
 @media (orientation:landscape) and (max-height:520px){#fpHint{top:calc(env(safe-area-inset-top) + 22px);bottom:auto;padding:0 calc(max(var(--sl),var(--sr)) + 124px);font-size:16px}
@@ -119,7 +132,7 @@ h3{font:900 italic 28px Rubik,system-ui,sans-serif;margin:0}
  <div id="meter" hidden><i></i></div>
 </div>
 <div id="fp" hidden>
- <div class="top"><button class="rnd" id="fpMenu" aria-label="Menu and maps"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+ <div class="top"><button class="rnd" id="fpMenu" aria-label="Spots, maps and menu"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <button class="rnd" id="setB" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M12 3.2v2.6M12 18.2v2.6M3.2 12h2.6M18.2 12h2.6M5.8 5.8l1.8 1.8M16.4 16.4l1.8 1.8M5.8 18.2l1.8-1.8M16.4 7.6l1.8-1.8" stroke="#fff" stroke-width="3.4"/><circle cx="12" cy="12" r="5.4" stroke="#fff" stroke-width="2.6" fill="none"/><circle cx="12" cy="12" r="1.7" fill="#fff"/></svg></button>
   <button class="rnd" id="replayB" aria-label="Replay last jump" hidden><svg viewBox="0 0 24 24"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M4 4.5v4.3h4.3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 9.3v5.4l4.3-2.7z" fill="#fff"/></svg></button>
   <div class="nav"><button class="rnd" id="spPrev" aria-label="Previous spot"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -130,16 +143,7 @@ h3{font:900 italic 28px Rubik,system-ui,sans-serif;margin:0}
 <div id="flash"></div>
 <div id="ctrl" hidden><button class="rnd slot" id="bF1" data-n="1" aria-label="Flip button 1"></button><button class="rnd slot" id="bF2" data-n="2" aria-label="Flip button 2"></button><button class="rnd gnd" id="bFace" aria-label="Facing"></button><button class="rnd gnd" id="bDir" aria-label="Flip direction"></button></div>
 <div id="ctrlTip"></div>
-<div id="setWrap" hidden><div id="setP" role="dialog" aria-label="Settings"><div class="sh"><h4>Settings</h4><button id="setX" aria-label="Close settings">✕</button></div>
- <div class="srow"><span>Flip speed</span><div class="stp"><button data-k="spd" data-d="-1" aria-label="Slower flips">−</button><b id="sv-spd"></b><button data-k="spd" data-d="1" aria-label="Faster flips">+</button></div></div>
- <div class="srow"><span>Spin speed</span><div class="stp"><button data-k="tws" data-d="-1" aria-label="Slower spins">−</button><b id="sv-tws"></b><button data-k="tws" data-d="1" aria-label="Faster spins">+</button></div></div>
- <div class="srow"><span>Replay</span><div class="seg" role="radiogroup" aria-label="Replay camera"><button data-rc="cine" role="radio">Cinematic</button><button data-rc="still" role="radio">Still</button></div></div>
- <div class="srow"><span>Gravity</span><div class="seg" role="radiogroup" aria-label="Gravity"><button data-gv="og" role="radio">OG</button><button data-gv="float" role="radio">Floaty</button></div></div>
- <div class="srow"><span>Classic camera</span><button class="tog" id="ccT" aria-label="Classic camera, close and high over your shoulder"><i></i></button></div>
- <div class="srow"><span>Slow mo</span><button class="tog" id="sloT" aria-label="Slow motion in the air"><i></i></button></div>
- <div class="srow"><span>Sound</span><button class="tog" id="sndT" aria-label="Sound"><i></i></button></div>
- <div class="srow"><span>Blood</span><button class="tog" id="bldT" aria-label="Blood on bails"><i></i></button></div>
- <p class="snote">Slow mo plays the air time at about half speed. Slow mo, faster flips or faster spins score fewer points in career.</p></div></div>
+<div id="setWrap" hidden><div id="setP" role="dialog" aria-label="Settings"><div class="sh"><h4>Settings</h4><button id="setX" aria-label="Close settings">✕</button></div><div id="setBody"></div></div></div>
 <div id="toast"></div>
 
 <div id="menu" class="scr">
@@ -148,7 +152,7 @@ h3{font:900 italic 28px Rubik,system-ui,sans-serif;margin:0}
  <p class="tag">Rooftop flips. Land on your feet or eat concrete.</p></div>
  <div class="mbtns"><button class="big" id="freeB">Loading...</button>
  <button class="big alt" id="playB">Career</button>
- <div class="row"><button class="sm" id="mapsB">Maps</button><button class="sm" id="shopB">Shop</button><button class="sm" id="sndB">Settings</button></div></div>
+ <div class="tiles"><button class="tile" id="mapsB"><svg viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z M9 4.5v13 M15 6.5v13" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>Maps</button><button class="tile" id="shopB"><svg viewBox="0 0 24 24"><path d="M5 8.5h14l-1.2 11.5H6.2z M9 8.5V7a3 3 0 016 0v1.5" stroke="#fff" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>Shop</button><button class="tile" id="setMB"><svg viewBox="0 0 24 24"><path d="M12 3.2v2.6M12 18.2v2.6M3.2 12h2.6M18.2 12h2.6M5.8 5.8l1.8 1.8M16.4 16.4l1.8 1.8M5.8 18.2l1.8-1.8M16.4 7.6l1.8-1.8" stroke="#fff" stroke-width="3.4"/><circle cx="12" cy="12" r="5.4" stroke="#fff" stroke-width="2.6" fill="none"/><circle cx="12" cy="12" r="1.7" fill="#fff"/></svg>Settings</button></div></div>
 </div>
 <div id="cardWrap" class="scr" hidden><div class="card" id="card"></div></div>
 
@@ -730,7 +734,7 @@ function startLevel(n){mode='level';curLevel=n;setTheme('dusk');lvl=genLevel(n);
 function startFree(mi,si){mode='free';curMap=MAPS[mi]||MAPS[0];S.map=MAPS.indexOf(curMap);$('#menu').hidden=true;hideCard();paused=false;replay=null;lastRec=null;buildMap(curMap);goSpot(si);camSnap=true}
 function goSpot(si,fromJump){const n=curMap.spots.length;S.spot=((si%n)+n)%n;save();const s=curMap.spots[S.spot];
  if(fromJump&&rec.length>4)lastRec=rec;/* across the city the camera cuts instead of flying through the buildings in between */if(!fromJump&&spot&&Math.hypot(s.x-spot.x,s.y-spot.y)>40)camSnap=true;spot={t:s.t,x:s.x,y:s.y,bx:s.bx!==undefined?s.bx:s.x-.4,by:s.by!==undefined?s.by:s.y+2.3};resetCh();
- if(!fromJump){const l=$('#spotLbl');l.innerHTML=`${s.n}<small>${s.a||curMap.n} · ${s.lbl||(s.w?'wall flip':TYPE_N[s.t])} · ${S.spot+1}/${n}</small>`;l.classList.add('on');clearTimeout(lblTO);lblTO=setTimeout(()=>l.classList.remove('on'),2200)}
+ if(!fromJump){const l=$('#spotLbl');l.innerHTML=`${s.n}<small>${s.a||curMap.n} · ${spotKind(s)} · ${S.spot+1}/${n}</small>`;l.classList.add('on');clearTimeout(lblTO);lblTO=setTimeout(()=>l.classList.remove('on'),2200)}
  $('#fpHint').textContent=spot.t==='tramp'&&!S.seenTr?'Hold in the air to flip. Tap as you land to bounce higher, keep holding to flip straight off it. Hold on the way down to push off. Do nothing and the bounces die down':S.seenFree?'':spot.t==='bar'?'Hold to swing, let go to fly. In the air hold anywhere for flip 1, or hold button 2 for flip 2':'Hold to lean out, let go to jump. In the air hold anywhere for flip 1, or hold button 2 for flip 2'}
 
 /* ---------- input ---------- */
@@ -778,16 +782,41 @@ function ftip(n){const f=FLIPS[n===1?S.f1:S.f2];tip(`Button ${n}: ${f.n}`+(f.x?`
  b.onclick=()=>{if(wasReady&&st==='ready'){sfx.click();CYC[n+1]()}wasReady=false};
  /* held as a flip button, no magnifier; tapped on the ground it must stay a click */
  for(const ev of ['touchstart','touchend'])b.addEventListener(ev,e=>{if(!wasReady)noLoupe(e)},{passive:false})});
-/* settings panel: one row per setting, add new rows here */
-function stepSet(k,d){let i=SPDS.indexOf(S[k]);if(i<0)i=2;const n=clamp(i+d,0,SPDS.length-1);if(n===i)return false;S[k]=SPDS[n];save();sfx.click();syncSet();return true}
-function syncSet(){for(const k of ['spd','tws']){const i=SPDS.indexOf(S[k]);$('#sv-'+k).textContent=S[k]+'×';$(`[data-k="${k}"][data-d="-1"]`).disabled=i===0;$(`[data-k="${k}"][data-d="1"]`).disabled=i===SPDS.length-1}document.querySelectorAll('[data-gv]').forEach(b=>{const on=b.dataset.gv===S.grav;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});document.querySelectorAll('[data-rc]').forEach(b=>{const on=b.dataset.rc===S.rcam;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});$('#sndT').classList.toggle('on',!!S.snd);$('#sndT').setAttribute('aria-pressed',S.snd?'true':'false');$('#sloT').classList.toggle('on',!!S.slo);$('#sloT').setAttribute('aria-pressed',S.slo?'true':'false');$('#bldT').classList.toggle('on',!!S.blood);$('#bldT').setAttribute('aria-pressed',S.blood?'true':'false');$('#ccT').classList.toggle('on',!!S.ccam);$('#ccT').setAttribute('aria-pressed',S.ccam?'true':'false')}
+/* settings: the panel is built from this list, one entry per setting, grouped under a heading.
+   t: step (− value +, through vals), seg (pick one of o), tog (on/off). on(v) runs after a change.
+   to add a setting: give it a default in DEF and a line here. to add a group: add an entry */
+const SETS=[
+ {g:'Play',note:'Slow mo plays the air time at about half speed. Slow mo, faster flips or faster spins score fewer points in career.',items:[
+  {k:'spd',n:'Flip speed',t:'step',vals:SPDS,f:v=>v+'×',al:['Slower flips','Faster flips']},
+  {k:'tws',n:'Spin speed',t:'step',vals:SPDS,f:v=>v+'×',al:['Slower spins','Faster spins']},
+  {k:'grav',n:'Gravity',t:'seg',o:[['og','OG'],['float','Floaty']]},
+  {k:'slo',n:'Slow mo',t:'tog',al:'Slow motion in the air'}]},
+ {g:'Camera',items:[
+  {k:'ccam',n:'Classic camera',t:'tog',al:'Classic camera, close and high over your shoulder',on:()=>{camSnap=true}},
+  {k:'rcam',n:'Replay',t:'seg',o:[['cine','Cinematic'],['still','Still']],al:'Replay camera'}]},
+ {g:'Sound and effects',items:[
+  {k:'snd',n:'Sound',t:'tog'},
+  {k:'blood',n:'Blood',t:'tog',al:'Blood on bails',on:v=>{if(!v)bloodClear()}}]}];
+const SETI={};SETS.forEach(g=>g.items.forEach(it=>SETI[it.k]=it));
+/* two columns on short landscape screens: split the groups, in order, where the two halves come out closest in height */
+const setCols=(()=>{const wt=g=>g.items.length+1+(g.note?1.5:0),tot=SETS.reduce((a,g)=>a+wt(g),0);let k=1,acc=0,best=1e9;
+ SETS.forEach((g,i)=>{acc+=wt(g);const d=Math.abs(tot-2*acc);if(d<best&&i<SETS.length-1){best=d;k=i+1}});return [SETS.slice(0,k),SETS.slice(k)]})();
+$('#setBody').innerHTML=setCols.map(c=>`<div class="scol">${c.map(g=>`<section class="sgrp"><h5 class="gh">${g.g}</h5>${g.items.map(it=>`<div class="srow"><span>${it.n}</span>${
+ it.t==='step'?`<div class="stp"><button data-st="${it.k}" data-d="-1" aria-label="${it.al[0]}">−</button><b data-sv="${it.k}"></b><button data-st="${it.k}" data-d="1" aria-label="${it.al[1]}">+</button></div>`
+ :it.t==='seg'?`<div class="seg" role="radiogroup" aria-label="${it.al||it.n}">${it.o.map(([v,l])=>`<button data-sg="${it.k}" data-v="${v}" role="radio">${l}</button>`).join('')}</div>`
+ :`<button class="tog" data-tg="${it.k}" aria-label="${it.al||it.n}"><i></i></button>`}</div>`).join('')}${g.note?`<p class="snote">${g.note}</p>`:''}</section>`).join('')}</div>`).join('');
+function setVal(k,v){if(S[k]===v)return false;S[k]=v;save();sfx.click();syncSet();SETI[k].on?.(v);return true}
+function stepSet(k,d){const it=SETI[k];let i=it.vals.indexOf(S[k]);if(i<0)i=Math.max(0,it.vals.indexOf(DEF[k]));return setVal(k,it.vals[clamp(i+d,0,it.vals.length-1)])}
+function syncSet(){for(const k in SETI){const it=SETI[k],v=S[k];
+ if(it.t==='step'){const i=it.vals.indexOf(v);$(`[data-sv="${k}"]`).textContent=it.f(v);$(`[data-st="${k}"][data-d="-1"]`).disabled=i===0;$(`[data-st="${k}"][data-d="1"]`).disabled=i===it.vals.length-1}
+ else if(it.t==='seg')document.querySelectorAll(`[data-sg="${k}"]`).forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});
+ else{const b=$(`[data-tg="${k}"]`);b.classList.toggle('on',!!v);b.setAttribute('aria-pressed',v?'true':'false')}}}
+$('#setBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.st)stepSet(d.st,+d.d);else if(d.sg)setVal(d.sg,d.v);else if(d.tg)setVal(d.tg,S[d.tg]?0:1)});
 function openSettings(){syncSet();$('#setWrap').hidden=false;sfx.click()}
 function closeSettings(){$('#setWrap').hidden=true;save()}
 $('#setWrap').addEventListener('pointerdown',e=>{if(e.target.id==='setWrap'){e.preventDefault();closeSettings()}});
-document.querySelectorAll('#setP [data-k]').forEach(b=>b.onclick=()=>stepSet(b.dataset.k,+b.dataset.d));
-document.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>{if(S.grav===b.dataset.gv)return;S.grav=b.dataset.gv;save();syncSet();sfx.click()});
-document.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{if(S.rcam===b.dataset.rc)return;S.rcam=b.dataset.rc;save();syncSet();sfx.click()});
-$('#sndT').onclick=()=>{S.snd=S.snd?0:1;save();syncSet();sfx.click()};$('#sloT').onclick=()=>{S.slo=S.slo?0:1;save();syncSet();sfx.click()};$('#bldT').onclick=()=>{S.blood=S.blood?0:1;if(!S.blood)bloodClear();save();syncSet();sfx.click()};$('#ccT').onclick=()=>{S.ccam=S.ccam?0:1;save();syncSet();camSnap=true;sfx.click()};$('#setX').onclick=closeSettings;$('#setB').onclick=openSettings;
+$('#setX').onclick=closeSettings;$('#setB').onclick=openSettings;
 $('#replayB').onclick=()=>{sfx.click();startReplay(lastRec)};
 $('#spPrev').onclick=()=>{sfx.click();goSpot(S.spot-1)};$('#spNext').onclick=()=>{sfx.click();goSpot(S.spot+1)};
 /* every free play map, built from MAPS so new maps show up here and in the main menu's Maps card on their own. pic is a picture of the map (tools/mapshots.js renders them); a map without one shows its description */
@@ -798,7 +827,25 @@ const bindMaps=()=>{document.querySelectorAll('[data-m]').forEach(b=>b.onclick=(
  document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{sfx.click();const m=MAPS[+b.dataset.mv],t=b.closest('.item');S.mv[m.n]=+b.dataset.v;save();
   t.querySelector('img').src=mapPic(m);t.querySelector('.mgo').setAttribute('aria-label',mapAria(m));t.querySelectorAll('[data-mv]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});
   if(mode==='free'&&curMap===m&&$('#menu').hidden){buildMap(m);goSpot(S.spot);camSnap=true}})};
-$('#fpMenu').onclick=()=>{sfx.click();showCard(`<h3>Free play</h3>${mapList(MAPS.indexOf(curMap))}<div class="row"><button class="sm" id="cA">Resume</button><button class="sm" id="cB">Shop</button><button class="sm" id="cC">Main menu</button></div>`,{cA:hideCard,cB:()=>openShop(hideCard),cC:toMenu});bindMaps()};
+/* the free play sheet: tabs along the top, one scrolling page each, actions pinned to the bottom. the ☰ button opens it on Spots, the main menu's Maps button on Maps.
+   to add a page: add a tab to FPT and its page to FPP */
+const spotKind=s=>s.lbl||(s.w?'wall flip':TYPE_N[s.t]);
+/* every spot on a map, grouped by the part of the map it's in (the city's districts), in the order the arrows step through them */
+function spotList(mi){const m=MAPS[mi],v=mapVar(m),cur=mi===S.map?S.spot:-1,gs=[];
+ m.spots.forEach((s,i)=>{let g=gs[gs.length-1];if(!g||g.a!==(s.a||''))gs.push(g={a:s.a||'',l:[]});g.l.push(i)});
+ return `<p class="shint">${m.n}${v?' · '+v.n:''} · ${m.spots.length} spots</p>${gs.map(g=>`${g.a?`<h5 class="gh">${g.a}</h5>`:'<div style="height:8px"></div>'}<div class="sgrid">${g.l.map(i=>{const s=m.spots[i];
+  return `<button class="spt${i===cur?' cur':''}" data-sp="${i}"${i===cur?' aria-current="true"':''}><b>${s.n}</b><small>${spotKind(s)}${s.y>=3?' · '+Math.round(s.y)+' m':''}</small></button>`}).join('')}</div>`).join('')}`}
+const FPT=[['spots','Spots'],['maps','Maps']],FPP={spots:spotList,maps:mapList};
+function openFP(tab,fromMenu){const mi=fromMenu?(MAPS[S.map]?S.map:0):MAPS.indexOf(curMap);
+ showCard(`<div class="shd"><h3>Free play</h3><div class="seg tabs" role="tablist">${FPT.map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${k===tab}"${k===tab?' class="on"':''}>${n}</button>`).join('')}</div></div>
+  <div class="scroll">${FPP[tab](mi)}</div>
+  <div class="row">${fromMenu?'<button class="sm" id="cB">Back</button>':'<button class="sm" id="cA">Resume</button><button class="sm" id="cB">Shop</button><button class="sm" id="cC">Main menu</button>'}</div>`,
+  fromMenu?{cB:hideCard}:{cA:hideCard,cB:()=>openShop(()=>openFP(tab)),cC:toMenu},'sheet');
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab!==tab){sfx.click();openFP(b.dataset.tab,fromMenu)}});
+ if(tab==='maps')bindMaps();
+ document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ac();sfx.click();const i=+b.dataset.sp;if(!fromMenu&&mode==='free'&&MAPS.indexOf(curMap)===mi){hideCard();goSpot(i)}else startFree(mi,i)});
+ $('#card .cur')?.scrollIntoView({block:'center'})}
+$('#fpMenu').onclick=()=>{sfx.click();openFP('spots')};
 
 /* ---------- launching ---------- */
 /* launch speeds are tuned so that with Spring legs maxed and default flip speed, a tuck tops out at a double on flat ground, ledges and drops up to about 7 m. only the giant drops leave time for a triple */
@@ -1145,7 +1192,7 @@ function levelDone(){st='done';const n=curLevel,par=lvl.jumps.length*150*(1+n*.0
  showCard(`<h2>Level ${n} cleared</h2><div class="stars">${[1,2,3].map(i=>STAR(i<=stars)).join('')}</div><div class="pts">${lvlScore}</div><p class="tag">Best ${S.best[n]} · ★★ at ${Math.round(par)} · ★★★ at ${Math.round(par*1.8)}</p>
  <p class="coins" style="justify-content:center;width:100%;font-size:20px">${COIN}+${coins}</p><button class="big" id="cA">Level ${n+1}</button><div class="row"><button class="sm" id="cB">Retry</button><button class="sm" id="cC">Shop</button><button class="sm" id="cD">Menu</button></div>`,
  {cA:()=>startLevel(n+1),cB:()=>startLevel(n),cC:()=>openShop(levelDone),cD:toMenu})}
-function showCard(h,acts){$('#card').innerHTML=h;$('#cardWrap').hidden=false;for(const k in acts){const b=document.getElementById(k);if(b)b.onclick=()=>{sfx.click();acts[k]()}}}
+function showCard(h,acts,cls){const c=$('#card');c.className='card'+(cls?' '+cls:'');c.innerHTML=h;$('#cardWrap').hidden=false;for(const k in acts){const b=document.getElementById(k);if(b)b.onclick=()=>{sfx.click();acts[k]()}}}
 const hideCard=()=>{$('#cardWrap').hidden=true};
 function toMenu(){hideCard();paused=false;replay=null;$('#menu').hidden=false;menuRefresh()}
 function togglePause(){if(st==='over'||st==='done')return;paused=!paused;if(paused)showCard(`<h2>Paused</h2><button class="big" id="cA">Resume</button><div class="row"><button class="sm" id="cB">Restart level</button><button class="sm" id="cD">Settings</button><button class="sm" id="cC">Menu</button></div>`,{cA:togglePause,cB:()=>startLevel(curLevel),cC:toMenu,cD:openSettings});else hideCard()}
@@ -1187,19 +1234,20 @@ function stillKeep(m){const ty=replay.cd*Math.tan(cam.fov*PI/360)*.62,tx=ty*cam.
 function endReplay(){replay=null;aOn=false;for(let i=0;i<15;i++)Wr[i].copy(W[i]);if(mode==='level')showResult();else goSpot(S.spot)}
 
 /* ---------- menu, levels, shop ---------- */
-function menuRefresh(){$('#menuCoins').innerHTML=COIN+S.coins;$('#freeB').textContent='Free play';$('#playB').textContent=`Career · level ${S.unlocked}`;$('#sndB').textContent='Settings';
+function menuRefresh(){$('#menuCoins').innerHTML=COIN+S.coins;$('#freeB').textContent='Free play';$('#playB').textContent=`Career · level ${S.unlocked}`;
  mode='level';setTheme('dusk');lvl=genLevel(S.unlocked);curLevel=S.unlocked;buildWorld(lvl);jIdx=0;setupJump();st='menu';camGoal=fitJump(J());camSnap=true;menuT=0}
 $('#freeB').onclick=()=>{ac();sfx.click();startFree(S.map||0,S.spot||0)};
 $('#playB').onclick=()=>{ac();sfx.click();openCareer()};
-$('#sndB').onclick=openSettings;
-$('#mapsB').onclick=()=>{ac();sfx.click();showCard(`<h3>Maps</h3>${mapList(S.map||0)}<div class="row"><button class="sm" id="cB">Back</button></div>`,{cB:hideCard});bindMaps()};
+$('#setMB').onclick=openSettings;
+$('#mapsB').onclick=()=>{ac();sfx.click();openFP('maps',true)};
 function openCareer(){const max=Math.max(30,Math.ceil((S.unlocked+5)/5)*5);
  showCard(`<h3>Career</h3><div class="grid">${Array.from({length:max},(_,i)=>{const n=i+1,s=S.stars[n]||0;return`<button data-n="${n}" ${n>S.unlocked?'disabled':''} class="${n===S.unlocked?'cur':''}">${n}<small>${'★'.repeat(s)}</small></button>`}).join('')}</div><div class="row"><button class="sm" id="cB">Back</button></div>`,{cB:hideCard});
  document.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>{ac();sfx.click();startLevel(+b.dataset.n)});$('.grid .cur')?.scrollIntoView({block:'nearest'})}
 function openShop(back){const ups=[['jp','Spring legs','Jump further and higher off every spot and bar.']];
- showCard(`<h3>Shop</h3><p class="coins" style="justify-content:center;width:100%">${COIN}${S.coins}</p><div class="list">${ups.map(([k,n,d])=>`<div class="item"><div><b>${n}</b><p>${d}</p><div class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<S[k]?'on':''}"></i>`).join('')}</div></div>${S[k]>=5?'<button class="buy ghost" disabled>Maxed</button>':`<button class="buy" data-u="${k}" ${S.coins<upCost(S[k])?'disabled':''}>${COIN}${upCost(S[k])}</button>`}</div>`).join('')}
+ const sy=$('#card.shop .scroll')?.scrollTop||0;
+ showCard(`<div class="shd"><h3>Shop</h3><span class="coins">${COIN}${S.coins}</span></div><div class="scroll"><div class="list"><h5 class="gh">Upgrades</h5>${ups.map(([k,n,d])=>`<div class="item"><div><b>${n}</b><p>${d}</p><div class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<S[k]?'on':''}"></i>`).join('')}</div></div>${S[k]>=5?'<button class="buy ghost" disabled>Maxed</button>':`<button class="buy" data-u="${k}" ${S.coins<upCost(S[k])?'disabled':''}>${COIN}${upCost(S[k])}</button>`}</div>`).join('')}<h5 class="gh">Outfits</h5>
  ${OUTFITS.map((o,i)=>`<div class="item"><div><span class="sw" style="background:linear-gradient(135deg,#${o.shirt.toString(16).padStart(6,'0')} 50%,#${o.pants.toString(16).padStart(6,'0')} 50%)"></span><b>${o.n}</b></div>${S.outfit===i?'<button class="buy ghost" disabled>Wearing</button>':S.owned.includes(i)?`<button class="buy ghost" data-o="${i}">Wear</button>`:`<button class="buy" data-o="${i}" ${S.coins<o.p?'disabled':''}>${COIN}${o.p}</button>`}</div>`).join('')}</div>
- <div class="row"><button class="sm" id="cB">Back</button></div><p class="note">Coins come from clearing career levels and landing tricks in free play.</p>`,{cB:()=>{hideCard();back()}});
+ <p class="note">Coins come from clearing career levels and landing tricks in free play.</p></div><div class="row"><button class="sm" id="cB">Back</button></div>`,{cB:()=>{hideCard();back()}},'sheet shop');$('#card .scroll').scrollTop=sy;
  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const k=b.dataset.u,c=upCost(S[k]);if(S.coins>=c&&S[k]<5){S.coins-=c;S[k]++;save();sfx.coin();openShop(back)}});
  document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const i=+b.dataset.o,o=OUTFITS[i];if(!S.owned.includes(i)){if(S.coins<o.p)return;S.coins-=o.p;S.owned.push(i);sfx.coin()}else sfx.click();S.outfit=i;dress();save();openShop(back)})}
 $('#shopB').onclick=()=>{sfx.click();openShop(()=>{$('#menuCoins').innerHTML=COIN+S.coins})};

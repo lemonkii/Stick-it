@@ -32,6 +32,16 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Springboard: about 1.5× the height of a standing jump
   - Vaults, uneven bars (let go of the low bar to catch the high one), a balance beam, and a balcony 6 m up with a padded wall across the gap to kick off
 
+## Menus
+
+- **Main menu**: Free play (picks up where you left off), Career, and a row of tiles (Maps, Shop, Settings) that takes up to four before wrapping, so new sections can be added without crowding it
+- **Free play sheet** (the ☰ button in free play, or Maps on the main menu): tabs along the top, one scrolling page each, actions pinned to the bottom
+  - Spots: every spot on the map, grouped by district, with its type and height. Your current spot is highlighted and scrolled into view. Tap one to go straight there
+  - Maps: the map cards and their time of day
+  - To add a page: add a tab to `FPT` and its page to `FPP` in `index.html`
+- **Settings** (the gear): grouped into Play, Camera, and Sound and effects, built from the `SETS` list. Adding a setting is one line there plus a default in `DEF`. On short landscape screens the groups split into two columns
+- **Shop**: Upgrades and Outfits sections, with Back pinned to the bottom
+
 ## Air time and weight
 
 Settings has a Gravity switch. **Floaty** (the default) travels each arc at 0.9 pace while flips and twists spin in real time, so every jump follows the same path and lands in the same place but hangs about 11% longer. **OG** is the original 1.0 pace. Trampoline bounces, wall kicks and bar releases follow the same setting.
