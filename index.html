@@ -85,7 +85,7 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 .item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;background:rgba(255,255,255,.07);border-radius:16px;padding:12px;width:100%;text-align:left}
 .item b{font-weight:900}.item p{margin:0;color:var(--dim);font-size:14px}
 .item.cur{outline:2px solid var(--mint)}
-.list.maps{grid-template-columns:repeat(2,minmax(0,1fr))}.maps .item{grid-template-columns:1fr;gap:7px;padding:6px 6px 8px;align-content:start}.mgo{display:grid;gap:7px;width:100%;padding:0;background:none;text-align:left;align-content:start}.mgo>b{padding:0 4px;font-size:15px}.mgo p{margin:0;color:var(--dim);font-size:14px}.vseg{margin:0 1px}.vseg button{flex:1;height:30px}
+.list.maps{grid-template-columns:repeat(2,minmax(0,1fr))}.maps .item{grid-template-columns:1fr;gap:7px;padding:6px 6px 8px;align-content:start}.mgo{display:grid;gap:7px;width:100%;padding:0;background:none;text-align:left;align-content:start}.mgo>b{padding:0 4px;font-size:15px}.mgo p{margin:0;color:var(--dim);font-size:14px}.vseg{margin:0 1px}.vseg button{flex:1;height:30px;padding:0 3px;min-width:0}
 .mpic{position:relative;display:block}.mpic img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:11px;background:rgba(0,0,0,.3)}
 .mpic i{position:absolute;right:6px;top:6px;font:800 11px/1 Rubik,system-ui,sans-serif;background:rgba(14,10,34,.78);padding:4px 7px;border-radius:9px}
 .pips{display:flex;gap:4px;margin-top:4px}.pips i{width:20px;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}.pips i.on{background:var(--mint)}
@@ -96,7 +96,7 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
  #menu .mbtns{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(340px,42vw)}
  .card .grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin-top:10px}.card .grid button{border-radius:12px;font-size:16px}
  .card{width:min(780px,100%);padding:16px 18px;border-radius:20px}.card h2,.card h3{font-size:26px;margin:0 0 4px}
- .list.maps{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:6px}.list.maps .item p{font-size:12.5px;line-height:1.3}}
+ .list.maps{grid-template-columns:repeat(auto-fit,minmax(150px,176px));justify-content:center;margin-top:6px}.list.maps .item p{font-size:12.5px;line-height:1.3}}
 .buy svg{width:18px;height:18px}.buy.ghost{background:rgba(255,255,255,.14);color:#fff}
 .sw{width:34px;height:34px;border-radius:10px;display:inline-block;vertical-align:middle;margin-right:10px;border:2px solid rgba(255,255,255,.4)}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
@@ -244,6 +244,12 @@ const asphM=new THREE.MeshStandardMaterial({color:0x2c2a36,roughness:1}),boxBlue
 const ringM=new THREE.MeshBasicMaterial({color:0xf4f2ff,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 const housingM=new THREE.MeshStandardMaterial({color:0xb4aadc,roughness:.92}),doorM=new THREE.MeshStandardMaterial({color:0x3a3352,roughness:.8}),redBoxM=new THREE.MeshStandardMaterial({color:0xc4462f,roughness:.7,metalness:.2}),binM=new THREE.MeshStandardMaterial({color:0x2f7d4f,roughness:.8,metalness:.15});
 const glowM=new THREE.MeshBasicMaterial({color:0xfff2c4}),redM=new THREE.MeshBasicMaterial({color:0xff3344}),whiteM=new THREE.MeshBasicMaterial({color:0xf4f2ff});
+let SIGNM=null;
+function signMat(){if(SIGNM)return SIGNM;const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,512,256);gr.addColorStop(0,'#8b5cff');gr.addColorStop(1,'#3a1d8a');g.fillStyle=gr;g.fillRect(0,0,512,256);
+ g.fillStyle='rgba(255,255,255,.1)';for(let i=0;i<9;i++){g.beginPath();g.arc(380+((i*53)%120),40+((i*71)%180),8+(i*7)%22,0,7);g.fill()}
+ g.fillStyle='#3dffc0';g.font='italic 900 92px Rubik,system-ui,sans-serif';g.fillText('GRAPE',28,118);g.fillStyle='#fff';g.fillText('SODA',28,206);g.fillStyle='#ffc94d';g.font='700 26px Rubik,system-ui,sans-serif';g.fillText('stay bubbly',300,232);
+ g.strokeStyle='#14102a';g.lineWidth=14;g.strokeRect(0,0,512,256);const t=new THREE.CanvasTexture(c);t.anisotropy=4;
+ return SIGNM=new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:0xffffff,emissiveIntensity:.55,roughness:.7})}
 function bgeo(w,h,d){const g=new THREE.BoxGeometry(w,h,d),uv=g.attributes.uv,T=6;for(let f=0;f<6;f++){const fw=f<2?d:w;for(let v=0;v<4;v++){const i=f*4+v;uv.setXY(i,uv.getX(i)*fw/T,uv.getY(i)*h/T)}}return g}
 const box=(w,h,d,m,x,y,z,grp)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;grp.add(o);return o};
 const cylG=new THREE.CylinderGeometry(1,1,1,12),sphG=new THREE.SphereGeometry(1,16,12);
@@ -486,23 +492,34 @@ function genLevel(n){const r=rng(n*9973+17),rr=(a,b)=>a+(b-a)*r();const nj=n===1
  return{n,b,jumps}}
 
 /* ---------- free play maps ---------- */
-const MAPS=[
- {n:'Rooftops',d:'Dusk over the old town. Ledges, a railing, bars, a stairwell to wall flip off and an 18 m drop.',pic:'maps/rooftops.jpg',theme:'dusk',seed:3,
-  b:[{x0:-14,x1:0,top:40},{x0:2.2,x1:16,top:36.5},{x0:18.5,x1:30,top:33},{x0:32.5,x1:44,top:30},{x0:46,x1:64,top:12},{x0:26,x1:29,top:37,k:'housing',base:33,z:[-3,1.2]}],
-  spots:[{n:'Ledge',t:'edge',x:0,y:40},{n:'Flat roof',t:'flat',x:-6,y:40},{n:'Scaffold bar',t:'bar',x:16,y:36.5},{n:'Parapet',t:'hand',x:30,y:33},{n:'Railing',t:'rail',x:44,y:30},{n:'Pipe',t:'bar',x:44,y:30,bx:46.6,by:27},
-   {n:'Stairwell',t:'flat',x:21.8,y:33,w:1},{n:'Stairwell roof',t:'edge',x:29,y:37}]},
- {n:'Crane yard',d:'Night shift on a building site. Scaffold bars, planks and a container wall.',pic:'maps/crane-yard.jpg',theme:'night',seed:9,ground:1,crane:1,
-  b:[{x0:-60,x1:90,top:0,k:'ground',z:[-40,30]},{x0:-10,x1:0,top:12,k:'concrete'},{x0:3,x1:9,top:7,bot:6.7,k:'plank',z:[-1.7,1.7]},{x0:12.5,x1:18.5,top:4,bot:3.7,k:'plank',z:[-1.7,1.7]},{x0:24,x1:28,top:2.6,k:'crate',z:[-1.3,1.3]},{x0:40,x1:46,top:5.2,k:'stack',z:[-1.5,1.5]}],
-  spots:[{n:'Tower rail',t:'rail',x:0,y:12},{n:'High bar',t:'bar',x:0,y:12,bx:2.3,by:10.3},{n:'Scaffold bar',t:'bar',x:9,y:7},{n:'Plank',t:'hand',x:18.5,y:4},{n:'Container',t:'edge',x:28,y:2.6},{n:'Concrete',t:'flat',x:36,y:0,w:1},
-   {n:'Stack top',t:'edge',x:46,y:5.2}]},
- {n:'Skyline',d:'Morning, seventy metres up. Giant swings, an elevator core to kick off and huge air.',pic:'maps/skyline.jpg',theme:'morning',seed:21,
-  b:[{x0:-12,x1:0,top:70},{x0:2,x1:26,top:48},{x0:28.5,x1:44,top:40},{x0:46,x1:64,top:41},{x0:19,x1:22.5,top:54,k:'housing',base:48,z:[-3,1.2]}],
+/* the city: four districts on one street, left to right and downhill, from a 70 m tower down to street level. each district keeps its own
+   coordinates and is slid along x by o, so its spots jump exactly like they did when it was a map of its own. om/os = which old map and spot it was */
+const CITY=[
+ {a:'Skyline',o:0,om:2,
+  b:[{x0:-12,x1:0,top:70},{x0:2,x1:26,top:48},{x0:28.5,x1:44,top:40},{x0:46,x1:64,top:41},{x0:19,x1:22.5,top:54,k:'housing',base:48,z:[-3,1.2]},{x0:58.5,x1:58.85,top:45.2,bot:42,k:'sign',base:41,z:[-1.8,1.4]}],
   spots:[{n:'Edge of the world',t:'edge',x:0,y:70},{n:'Sky bar',t:'bar',x:0,y:70,bx:2.3,by:67.4},{n:'Handstand',t:'hand',x:26,y:48},{n:'Helipad',t:'flat',x:36,y:40},{n:'Gap',t:'edge',x:44,y:40},
-   {n:'Elevator core',t:'flat',x:14.5,y:48,w:1},{n:'Core top',t:'edge',x:22.5,y:54}]},
- {n:'Back alley',d:'Night between the warehouses. Wall flips, a chimney to kick your way up and a fire escape.',pic:'maps/back-alley.jpg',theme:'night',seed:33,ground:1,
-  b:[{x0:-60,x1:90,top:0,k:'ground',z:[-40,30]},{x0:-20,x1:0,top:14},{x0:3.4,x1:12,top:4.6},{x0:27,x1:44,top:11},{x0:18,x1:20.5,top:1.5,k:'dumpster',z:[-1.2,1.2]}],
+   {n:'Elevator core',t:'flat',x:14.5,y:48,w:1},{n:'Core top',t:'edge',x:22.5,y:54},{n:'Billboard',t:'flat',x:54.3,y:41,w:1}]},
+ {a:'Rooftops',o:80,om:0,
+  b:[{x0:-14,x1:0,top:40},{x0:2.2,x1:16,top:36.5},{x0:18.5,x1:30,top:33},{x0:32.5,x1:44,top:30},{x0:46,x1:64,top:12},{x0:26,x1:29,top:37,k:'housing',base:33,z:[-3,1.2]}],
+  spots:[{n:'Ledge',t:'edge',x:0,y:40},{n:'Flat roof',t:'flat',x:-6,y:40},{n:'Roof bar',t:'bar',x:16,y:36.5},{n:'Parapet',t:'hand',x:30,y:33},{n:'Railing',t:'rail',x:44,y:30},{n:'Pipe',t:'bar',x:44,y:30,bx:46.6,by:27},
+   {n:'Stairwell',t:'flat',x:21.8,y:33,w:1},{n:'Stairwell roof',t:'edge',x:29,y:37},{n:'Side wall',t:'flat',x:61.8,y:12,w:1}]},
+ {a:'Back alley',o:166,om:3,
+  b:[{x0:-20,x1:0,top:14},{x0:3.4,x1:12,top:4.6},{x0:27,x1:44,top:11},{x0:18,x1:20.5,top:1.5,k:'dumpster',z:[-1.2,1.2]}],
   spots:[{n:'Chimney',t:'flat',x:1.7,y:0,w:1},{n:'Rooftop drop',t:'edge',x:0,y:14},{n:'Warehouse',t:'edge',x:12,y:4.6},{n:'Fire escape',t:'bar',x:12,y:4.6,bx:14.3,by:3.6},
    {n:'Dumpster',t:'edge',x:20.5,y:1.5},{n:'Back lot',t:'flat',x:23,y:0,w:1},{n:'Water tower',t:'edge',x:44,y:11}]},
+ {a:'Building site',o:236,om:1,crane:48,
+  b:[{x0:-10,x1:0,top:12,k:'concrete'},{x0:3,x1:9,top:7,bot:6.7,k:'plank',z:[-1.7,1.7]},{x0:12.5,x1:18.5,top:4,bot:3.7,k:'plank',z:[-1.7,1.7]},{x0:24,x1:28,top:2.6,k:'crate',z:[-1.3,1.3]},{x0:40,x1:46,top:5.2,k:'stack',z:[-1.5,1.5]},{x0:60,x1:60.3,top:3.8,bot:1,k:'load',z:[-1.4,1.4]}],
+  spots:[{n:'Tower rail',t:'rail',x:0,y:12},{n:'High bar',t:'bar',x:0,y:12,bx:2.3,by:10.3},{n:'Scaffold bar',t:'bar',x:9,y:7},{n:'Plank',t:'hand',x:18.5,y:4},{n:'Container',t:'edge',x:28,y:2.6},{n:'Concrete',t:'flat',x:36,y:0,w:1},
+   {n:'Stack top',t:'edge',x:46,y:5.2},{n:'Crane load',t:'flat',x:55.8,y:0,w:1}]}];
+/* the street starts where the rooftops end: everything left of it is open air down to the road far below */
+const STREET0=144;
+function mkCity(){const b=[{x0:STREET0,x1:340,top:0,k:'ground',z:[-40,30]}],spots=[];let crane;
+ for(const d of CITY){for(const q of d.b)b.push(Object.assign({},q,{x0:q.x0+d.o,x1:q.x1+d.o}));if(d.crane!==undefined)crane=d.crane+d.o;
+  d.spots.map((q,i)=>Object.assign({},q,{x:q.x+d.o,a:d.a,om:d.om,os:i},q.bx!==undefined?{bx:q.bx+d.o}:{})).sort((p,q)=>p.x-q.x||(p.t==='bar')-(q.t==='bar')).forEach(q=>spots.push(q))}
+ return{n:'City',d:'One long city, from a 70 m tower over the old town rooftops down to a back alley and a building site. Ledges, bars, railings, wall flips and drops.',seed:3,crane,
+  vars:[{k:'day',n:'Day',theme:'morning',pic:'maps/city-day.jpg'},{k:'dusk',n:'Dusk',theme:'dusk',pic:'maps/city-dusk.jpg'},{k:'night',n:'Night',theme:'night',pic:'maps/city-night.jpg'}],dv:1,
+  start:spots.findIndex(q=>q.a==='Rooftops'&&q.n==='Ledge'),b,spots}}
+const MAPS=[mkCity(),
  {n:'Gym',kind:'gym',d:'A gymnastics arena. Trampolines, a foam pit, vaults, uneven bars, a beam and a balcony to jump off.',room:[-9,92,30,30],seed:41,start:7,dv:1,
   vars:[{k:'day',n:'Day',theme:'gymDay',pic:'maps/gym-day.jpg'},{k:'night',n:'Night',theme:'gymNight',pic:'maps/gym-night.jpg'}],
   b:[{x0:-9,x1:92,top:0,k:'floor',z:[-16,30]},{x0:-11,x1:-9,top:30,k:'wall'},{x0:92,x1:94,top:30,k:'wall'},
@@ -519,6 +536,8 @@ const MAPS=[
    {n:'Springboard',t:'spring',x:44.6,y:.22,lbl:'big air'},{n:'Trampoline',t:'tramp',x:49.5,y:1.1,lbl:'bounce combo'},
    {n:'Low bar',t:'bar',x:61,y:.2,bx:61,by:2.5,lbl:'uneven bars'},{n:'High bar',t:'bar',x:63.4,y:.2,bx:63.4,by:3.4,lbl:'uneven bars'},
    {n:'Beam',t:'rail',x:73.25,y:0,lbl:'balance beam'},{n:'Foam pit',t:'tramp',x:82,y:1.1,lbl:'trampoline + foam pit'}]}];
+/* saves from before the merge point at one of five maps: Rooftops, Crane yard, Skyline, Back alley, Gym. send them to the same spot in the city, in the light that map had */
+if(!S.city){const om=S.map|0;if(om>=4){S.map=1}else{const i=MAPS[0].spots.findIndex(q=>q.om===om&&q.os===(S.spot|0));S.map=0;S.spot=i<0?MAPS[0].start:i;if(S.mv.City===undefined)S.mv.City=om===2?0:om===0?1:2}S.city=1;save()}
 const TYPE_N={edge:'ledge',flat:'standing',bar:'bar',hand:'handstand',rail:'rail',spring:'springboard',tramp:'trampoline'};let lblTO=0;
 
 /* ---------- world building ---------- */
@@ -537,10 +556,10 @@ function addBar(x,y,base){const g=new THREE.Group();for(const zz of [-.95,.95])r
 function addRod(x,y,r,grab){CR.push({x,y,r,grab:!!grab})}
 function rodClear(){CR.forEach(c=>{if(c.grab)for(const k of [.6,1.2,1.9])if(CB.some(b=>inside(_f.set(c.x,c.y-k,0),b,0)))c.grab=false})}
 function addVoidBar(bx,by,wx){const g=new THREE.Group();rod(steelM,bx,by,-1.15,bx,by,1.15,.035,g);addRod(bx,by,.035,1);for(const z of [-1.15,1.15]){rod(steelM,bx,by,z,wx-.05,by+1,z,.05,g);rod(steelM,wx-.05,by+1,z,wx-.4,by+1,z,.06,g)}world.add(g)}
-function addBackdrop(r,x0,x1,street){for(let i=0;i<80;i++){const w=4+r()*9,d=4+r()*9,h=18+r()*62,x=x0-40+r()*(x1-x0+80),z=-14-r()*90-d/2;const m=new THREE.Mesh(bgeo(w,h,d),bgM[i%3]);m.position.set(x,h/2,z);world.add(m)}
- if(street){for(let i=0;i<14;i++){const w=3+r()*6,h=8+r()*16,x=x0-30+r()*(x1-x0+60);const m=new THREE.Mesh(bgeo(w,h,6),bgM[i%3]);m.position.set(x,h/2,ZD[1]+4+r()*6);world.add(m)}
+function addBackdrop(r,x0,x1,street,o={}){for(let i=0;i<(o.n||80);i++){const w=4+r()*9,d=4+r()*9,h=18+r()*62,x=x0-40+r()*(x1-x0+80),z=-14-r()*90-d/2;const m=new THREE.Mesh(bgeo(w,h,d),bgM[i%3]);m.position.set(x,h/2,z);world.add(m)}
+ if(street){const fx=o.fx??x1;for(let i=0;i<(o.nf||14);i++){const w=3+r()*6,h=8+r()*16,x=x0-30+r()*(fx-x0+60);const m=new THREE.Mesh(bgeo(w,h,6),bgM[i%3]);m.position.set(x,h/2,ZD[1]+4+r()*6);world.add(m)}
 }
- const st=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshStandardMaterial({color:street?0x1a1430:0x23212c,roughness:1}));st.rotation.x=-PI/2;st.position.y=street?0:-.06;world.add(st)}
+ const st=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshStandardMaterial({color:street?0x1a1430:0x23212c,roughness:1}));st.rotation.x=-PI/2;st.position.y=o.py??(street?0:-.06);world.add(st)}
 function buildWorld(lv){newWorld();CB=lv.b;FOAMB=[];const r=rng(lv.n*31+5);
  lv.b.forEach((b,i)=>addTower(b,i,r,lv.jumps.filter(j=>lv.b[j.to]===b).map(j=>[j.z0-1.6,j.z1+1.6])));
  lv.jumps.forEach((j,i)=>{const t=lv.b[j.to].top,g=new THREE.Group();
@@ -552,11 +571,11 @@ function buildWorld(lv){newWorld();CB=lv.b;FOAMB=[];const r=rng(lv.n*31+5);
   if(j.type==='bar')addBar(j.bx,j.by,lv.b[j.from].top)});
  addBackdrop(r,-16,lv.b[lv.b.length-1].x1,true);
  rodClear();ghost=new THREE.Mesh(new THREE.BoxGeometry(.06,.04,2.4),new THREE.MeshBasicMaterial({color:0xff3d7f}));ghost.visible=false;world.add(ghost)}
-function buildMap(m){if(m.kind==='gym'){buildGym(m);return}newWorld();setTheme(m.theme);CB=m.b;FOAMB=[];const r=rng(m.seed);
+function buildMap(m){if(m.kind==='gym'){buildGym(m);return}newWorld();setTheme((mapVar(m)||m).theme);CB=m.b;FOAMB=[];const r=rng(m.seed);
  m.b.forEach((b,i)=>{const cx=(b.x0+b.x1)/2,w=b.x1-b.x0,zr=b.z||ZD,zd=zr[1]-zr[0],zc=(zr[0]+zr[1])/2;
   if(b.k==='ground'){const g=new THREE.Mesh(new THREE.BoxGeometry(w,2,zd),asphM);g.position.set(cx,b.top-1,zc);g.receiveShadow=true;world.add(g);
-   if(m.crane)for(let x=-20;x<60;x+=6)box(2.6,.02,.16,whiteM,x,b.top+.01,-2.6,world);
-   for(let k=0;k<8;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(.22,.6,10),orangeM);c.position.set(-6+r()*60,.3,-3.2-r()*2);c.castShadow=true;world.add(c)}}
+   if(m.crane!==undefined)for(let x=m.crane-68;x<m.crane+12;x+=6)box(2.6,.02,.16,whiteM,x,b.top+.01,-2.6,world);
+   for(let k=0;k<w/7;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(.22,.6,10),orangeM);c.position.set(b.x0+2+r()*(w-4),.3,-3.2-r()*2);c.castShadow=true;world.add(c)}}
   else if(b.k==='concrete'){const g=new THREE.Mesh(bgeo(w,b.top,zd),[conM,conM,conTopM,conTopM,conM,conM]);g.position.set(cx,b.top/2,zc);g.castShadow=g.receiveShadow=true;world.add(g);
    for(let k=0;k<7;k++)rod(orangeM,b.x0+.6+k*1.4,b.top,-5.5,b.x0+.6+k*1.4,b.top+.9,-5.5,.03,world);
    const lt=box(.5,.3,.3,glowM,b.x0+1.2,b.top+2.2,-4.8,world);lt.castShadow=false;rod(steelM,b.x0+1.2,b.top,-4.9,b.x0+1.2,b.top+2.1,-4.9,.04,world)}
@@ -569,16 +588,27 @@ function buildMap(m){if(m.kind==='gym'){buildGym(m);return}newWorld();setTheme(m
   else if(b.k==='stack'){const h=b.top/2;box(w,h,zd,boxBlueM,cx,h/2,zc,world);box(w,h,zd,redBoxM,cx,h*1.5,zc,world);
    for(let x=b.x0+.25;x<b.x1;x+=.5){box(.08,h-.1,.04,boxBlueM,x,h/2,zr[1]+.02,world);box(.08,h-.1,.04,redBoxM,x,h*1.5,zr[1]+.02,world)}}
   else if(b.k==='dumpster'){box(w,b.top-.15,zd,binM,cx,(b.top-.15)/2,zc,world);box(w+.12,.15,zd+.12,doorM,cx,b.top-.075,zc,world)}
+  else if(b.k==='sign'){/* a billboard on two legs: the ad faces you on the way in */const h=b.top-b.bot,ad=signMat();box(w,h,zd,[ad,ad,steelM,steelM,doorM,doorM],cx,b.bot+h/2,zc,world);
+   for(const z of [zr[0]+.35,zr[1]-.35])rod(steelM,cx,b.base,z,cx,b.bot,z,.07,world);rod(steelM,cx,b.bot+.5,zr[0]+.35,cx,b.bot+.5,zr[1]-.35,.04,world);
+   for(const z of [zr[0]+.6,zc,zr[1]-.6]){const l=box(.5,.08,.16,glowM,b.x0-.3,b.top+.08,z,world);l.castShadow=false}}
+  else if(b.k==='load'){/* a steel plate on slings, hanging off the crane hook */const h=b.top-b.bot;box(w,h,zd,redBoxM,cx,b.bot+h/2,zc,world);
+   for(let y=b.bot+.35;y<b.top;y+=.6)box(w+.06,.1,zd+.06,orangeM,cx,y,zc,world);
+   box(.3,.3,.5,steelM,cx,b.top+1.3,zc,world);for(const z of [zr[0]+.15,zr[1]-.15])rod(steelM,cx,b.top,z,cx,b.top+1.2,zc,.02,world)}
   else if(b.k==='crate'){box(w,b.top,zd,boxBlueM,cx,b.top/2,zc,world);for(let x=b.x0+.25;x<b.x1;x+=.5)box(.08,b.top-.1,.04,boxBlueM,x,b.top/2,zr[1]+.02,world)}
   else addTower(b,i,r,m.spots.filter(s=>s.y===b.top).map(s=>[s.x-2,s.x+2]))});
  m.spots.forEach(s=>{if(s.t==='bar'){if(s.bx!==undefined)addVoidBar(s.bx,s.by,s.x);else addBar(s.x-.4,s.y+2.3,s.y)}
   if(s.t==='rail'){const x=s.x-.25,y=s.y+1.05;rod(steelM,x,y,-3,x,y,2.2,.045,world);rod(steelM,x,s.y+.55,-3,x,s.y+.55,2.2,.03,world);addRod(x,y,.045,0);addRod(x,s.y+.55,.03,0);for(const z of [-2.8,-1.1,1.1,2])rod(steelM,x,s.y,z,x,y,z,.04,world)}
-  if(s.t==='flat'&&!m.ground){const ring=new THREE.Mesh(new THREE.RingGeometry(1.5,1.75,40),ringM);ring.rotation.x=-PI/2;ring.position.set(s.x,s.y+.002,-.4);world.add(ring)}});
- if(m.crane){const cg2=new THREE.Group(),cx=48,cz=-26,h=44;for(const [dx,dz] of [[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])rod(orangeM,cx+dx,0,cz+dz,cx+dx,h,cz+dz,.12,cg2);
+  if(s.t==='flat'&&s.y>0){const ring=new THREE.Mesh(new THREE.RingGeometry(1.5,1.75,40),ringM);ring.rotation.x=-PI/2;ring.position.set(s.x,s.y+.002,-.4);world.add(ring)}});
+ if(m.crane!==undefined){const cg2=new THREE.Group(),cx=m.crane,cz=-26,h=44;for(const [dx,dz] of [[-.8,-.8],[.8,-.8],[-.8,.8],[.8,.8]])rod(orangeM,cx+dx,0,cz+dz,cx+dx,h,cz+dz,.12,cg2);
   for(let y=2;y<h;y+=2.4){rod(orangeM,cx-.8,y,cz+.8,cx+.8,y+2.4,cz+.8,.06,cg2);rod(orangeM,cx-.8,y,cz-.8,cx+.8,y+2.4,cz-.8,.06,cg2)}
-  box(2.4,2,2.2,orangeM,cx,h+1,cz,cg2);box(34,.9,1,orangeM,cx-12,h+2.4,cz,cg2);box(4,2,2,conTopM,cx+8,h+1.6,cz,cg2);rod(steelM,cx-26,h+2,cz,cx-26,h-14,cz,.03,cg2);box(1.4,.7,1,orangeM,cx-26,h-14.3,cz,cg2);
-  const bl=new THREE.Mesh(sphG,redM);bl.scale.setScalar(.3);bl.position.set(cx-28,h+3,cz);bl.userData.blink=0;cg2.add(bl);world.add(cg2)}
- rodClear();const xs=m.b.filter(b=>!b.k||b.k!=='ground');addBackdrop(r,Math.min(...xs.map(b=>b.x0)),Math.max(...xs.map(b=>b.x1)),!m.ground)}
+  /* the top slews round so the hook hangs over the load, if there is one. built pointing down -x, then turned */
+  const ld=m.b.find(b=>b.k==='load'),sl=new THREE.Group(),D=ld?Math.hypot((ld.x0+ld.x1)/2-cx,cz):26,hy=ld?ld.top+1.45:h-14;
+  box(2.4,2,2.2,orangeM,0,h+1,0,sl);box(34,.9,1,orangeM,-12,h+2.4,0,sl);box(4,2,2,conTopM,8,h+1.6,0,sl);box(1.2,.5,1.1,steelM,-D,h+1.7,0,sl);rod(steelM,-D,h+1.5,0,-D,hy,0,.03,sl);if(!ld)box(1.4,.7,1,orangeM,-D,h-14.3,0,sl);
+  const bl=new THREE.Mesh(sphG,redM);bl.scale.setScalar(.3);bl.position.set(-28,h+3,0);bl.userData.blink=0;sl.add(bl);
+  sl.position.set(cx,0,cz);if(ld)sl.rotation.y=Math.atan2(-cz,cx-(ld.x0+ld.x1)/2);cg2.add(sl);world.add(cg2)}
+ rodClear();const xs=m.b.filter(b=>b.k!=='ground'),x0=Math.min(...xs.map(b=>b.x0)),x1=Math.max(...xs.map(b=>b.x1)),L=x1-x0+80;
+ /* the low street buildings in front only stand below the high roofs; down at street level they would block the camera */
+ addBackdrop(r,x0,x1,true,{n:Math.round(80*L/160),nf:Math.round(14*(STREET0-36-x0+60)/140),fx:STREET0-36,py:-.06})}
 
 /* ---------- gym ---------- */
 let GM=null;
@@ -697,10 +727,10 @@ function setupJump(){const j=J(),b=lvl.b[j.from];spot={t:j.type,x:b.x1,y:b.top,b
  hint(spot.t==='bar'?'Hold to pump the swing. Let go on the way up':'Hold and you lean out. Let go early to go high, late to go far. Too late and you fall');camGoal=fitJump(j);hud()}
 const hint=t=>{$('#hint').textContent=(curLevel<=2||S.plays<4)?t:''};
 function startLevel(n){mode='level';curLevel=n;setTheme('dusk');lvl=genLevel(n);buildWorld(lvl);jIdx=0;hearts=3;lvlScore=0;$('#menu').hidden=true;hideCard();paused=false;replay=null;setupJump();camSnap=true}
-function startFree(mi,si){mode='free';curMap=MAPS[mi];S.map=mi;$('#menu').hidden=true;hideCard();paused=false;replay=null;lastRec=null;buildMap(curMap);goSpot(si);camSnap=true}
+function startFree(mi,si){mode='free';curMap=MAPS[mi]||MAPS[0];S.map=MAPS.indexOf(curMap);$('#menu').hidden=true;hideCard();paused=false;replay=null;lastRec=null;buildMap(curMap);goSpot(si);camSnap=true}
 function goSpot(si,fromJump){const n=curMap.spots.length;S.spot=((si%n)+n)%n;save();const s=curMap.spots[S.spot];
- if(fromJump&&rec.length>4)lastRec=rec;spot={t:s.t,x:s.x,y:s.y,bx:s.bx!==undefined?s.bx:s.x-.4,by:s.by!==undefined?s.by:s.y+2.3};resetCh();
- if(!fromJump){const l=$('#spotLbl');l.innerHTML=`${s.n}<small>${curMap.n} · ${s.lbl||(s.w?'wall flip':TYPE_N[s.t])} · ${S.spot+1}/${n}</small>`;l.classList.add('on');clearTimeout(lblTO);lblTO=setTimeout(()=>l.classList.remove('on'),2200)}
+ if(fromJump&&rec.length>4)lastRec=rec;/* across the city the camera cuts instead of flying through the buildings in between */if(!fromJump&&spot&&Math.hypot(s.x-spot.x,s.y-spot.y)>40)camSnap=true;spot={t:s.t,x:s.x,y:s.y,bx:s.bx!==undefined?s.bx:s.x-.4,by:s.by!==undefined?s.by:s.y+2.3};resetCh();
+ if(!fromJump){const l=$('#spotLbl');l.innerHTML=`${s.n}<small>${s.a||curMap.n} · ${s.lbl||(s.w?'wall flip':TYPE_N[s.t])} · ${S.spot+1}/${n}</small>`;l.classList.add('on');clearTimeout(lblTO);lblTO=setTimeout(()=>l.classList.remove('on'),2200)}
  $('#fpHint').textContent=spot.t==='tramp'&&!S.seenTr?'Hold in the air to flip. Tap as you land to bounce higher, keep holding to flip straight off it. Hold on the way down to push off. Do nothing and the bounces die down':S.seenFree?'':spot.t==='bar'?'Hold to swing, let go to fly. In the air hold anywhere for flip 1, or hold button 2 for flip 2':'Hold to lean out, let go to jump. In the air hold anywhere for flip 1, or hold button 2 for flip 2'}
 
 /* ---------- input ---------- */
@@ -918,6 +948,8 @@ function catchBar(c){const P=ch.P,al=Math.atan2(P.x-c.x,-(P.y-c.y)),ft=FLIPS[ch.
  if(bad){ch.bar=bar0;crash();return}
  ch.preH+=Math.round(Math.abs(ch.th-ch.base)/TAU)*2;ch.catches++;ch.lastFlip=0;ch.ph=ph;ch.tw=false;ch.al=al;ch.av=clamp(vt/.88*.9+.15*w,-10,10);ch.ex=Math.max(0,.5*ch.av*ch.av+G*(1-Math.cos(al))-G*(1-Math.cos(mode==='level'?2.4:2.3)));
  ch.cb=0;ch.kp=0;ch.wd=0;holds.clear();ch.hold=false;ch.h=0;st='swing';stT=0;sfx.grab();if(mode==='level')hint('Caught it. Hold to swing, let go to fly')}
+/* how far you can fall before it counts as a bail. in the city that is 4 m below the lowest roof near you, not the street at the far end */
+function lowAt(x){let m=1e9;if(mode==='free')for(const b of CB)if(b.x1>x-6&&b.x0<x+6)m=Math.min(m,b.top);return m<1e9?m:Math.min(...CB.map(b=>b.top))}
 function collide(){let foot=null,hit=false,kick=null,nf=0;
  for(const b of FOAMB)for(let i=0;i<15;i++)if(inside(W[i],b,.15)){foamIn(b);return}
  for(let k=ch.ign.length-1;k>=0;k--)if(rodGap(ch.ign[k])>.35)ch.ign.splice(k,1);
@@ -926,7 +958,7 @@ function collide(){let foot=null,hit=false,kick=null,nf=0;
   if(h==='f'&&ch.v.y<1.5){land({top:c.y+c.r,rod:c});return}
   ch.why='rod';ch.whyC=c;ch.whyH=h;crash();return}
  for(let i=0;i<15;i++){const p=W[i],rad=i===0?.13:0;for(const b of CB){if(inside(p,b,0)||(rad&&inside(_a.set(p.x,p.y-rad,p.z),b,0))){if((i===13||i===14||(b.tramp&&i>0))&&Wp[i].y>=b.top-.06){foot=b;if(i<13)nf=1}else if(i>=11&&canKick(b,i)){if(!kick)kick=[b,i]}else if(!hit)hit='joint '+i}}}
- const lowest=Math.min(...CB.map(b=>b.top));if(hit&&stT<.12&&(ch.v.y>0||ch.rel))hit=false;
+ const lowest=lowAt(ch.P.x);if(hit&&stT<.12&&(ch.v.y>0||ch.rel))hit=false;
  if(hit){ch.why=hit;crash()}else if(foot)land(foot,nf);else if(kick)wallKick(kick[0],kick[1]);else if(ch.P.y<lowest-4)crash()}
 /* ragdoll: verlet point masses weighted like a real body, collision sizes that match the drawn body, limbs and torso collide as capsules,
    knees and elbows only bend one way, hips and neck have a range of motion, a bit of muscle tone, and Coulomb friction on contact */

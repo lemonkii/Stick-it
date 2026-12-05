@@ -20,7 +20,12 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
 
 ## Maps
 
-- **Rooftops, Crane yard, Skyline, Back alley**: the city
+- **City**: one long city, 32 spots, laid out left to right and downhill. Day, dusk or night, picked on the map card. The spot label says which part you're in, and skipping across the city cuts the camera instead of flying it through the buildings
+  - Skyline: a 70 m tower, giant swings, an elevator core to wall flip off, a gap jump, and a billboard on legs to kick off
+  - Rooftops: ledges, a railing, bars, a stairwell, an 18 m drop, and a side wall to flip off across a 2 m gap (miss and it's 12 m to the street)
+  - Back alley: street level. Wall flips, a chimney to kick your way up, a fire escape, a dumpster
+  - Building site: scaffold planks, containers, and a steel plate hanging off the crane to wall flip off
+  - Saves from the old Rooftops, Crane yard, Skyline and Back alley maps land on the same spot in the city, in the light that map had
 - **Gym**: a gymnastics arena, day (training) or night (competition, full crowd). Pick on the map card.
   - Trampolines: tap as you land to bounce higher (anything in the last 0.3 s before you touch down counts, and it never adds spin), keep holding to flip straight off that bounce, hold on the way down and through the landing to push off to the mat or foam pit, do nothing and the bounces die down until you stick it. Every flip across the bounces counts toward one combo. The bed takes you up to about 54° off upright, and a seat-drop style touchdown still bounces
   - Foam pit: land any way you like, half points

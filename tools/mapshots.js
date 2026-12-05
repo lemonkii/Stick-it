@@ -1,6 +1,6 @@
 /* Renders the picture of each free play map shown on the Maps cards, using the game's own renderer.
    Run from the repo root:  node tools/mapshots.js            (every map)
-                            node tools/mapshots.js "Skyline"   (just the maps named)
+                            node tools/mapshots.js "City"      (just the maps named)
    Needs Playwright with Chromium (npm i playwright && npx playwright install chromium).
    Writes maps/<name>.jpg; a new map then needs pic:'maps/<name>.jpg' in its MAPS entry.
    A map with day/night variants gets one picture per variant, written to each variant's pic path.
@@ -8,9 +8,9 @@
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
 const ROOT=path.resolve(__dirname,'..'),OUT=path.join(ROOT,'maps');
 /* camera per map: fit = share of the map's width in frame, el = height above it, side = sideways offset, ty = look point up or down (m).
-   or cam = exact camera position p and look point l, for indoor maps. si = the spot the player stands on. maps not listed use DEF */
+   or cam = exact camera position p and look point l, for indoor maps and the long city. si = the spot the player stands on. maps not listed use DEF */
 const DEF={fit:.85,el:.4,side:.15,ty:0};
-const SHOTS={'Rooftops':{fit:.85,el:.45,side:.12,ty:0},'Crane yard':{fit:.8,el:.32,side:.18,ty:1},'Skyline':{fit:.95,el:.38,side:.1,ty:3},'Back alley':{fit:.8,el:.35,side:.16,ty:1},
+const SHOTS={'City':{si:9,cam:{p:[34,54,24],l:[80,36,-4]}},
  'Gym':{si:7,cam:{p:[41.5,5.2,13],l:[53,2.2,-3]}}};
 const only=process.argv.slice(2);
 (async()=>{fs.mkdirSync(OUT,{recursive:true});
