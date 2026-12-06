@@ -62,6 +62,15 @@ Settings has a Gravity switch. **Floaty** (the default) travels each arc at 0.9 
 
 Landings carry weight: the harder you come down, the deeper you squat, the longer you hold it and the slower you stand up. A flat jump is a normal crouch; a big drop is a full squat with a low thud. Hard landings, trampoline bounces and bails knock the camera down a touch on a stiff spring.
 
+## Infinite mode
+
+Free play has an Infinite mode, switched with the ∞ button at the top (or in Settings under Play, or the I key). Land a trick and you don't go back to the spot: you carry on from where you landed, so you can string jumps together and find take-offs that aren't on the spot list.
+
+- **Where the next jump starts:** if the roof or ledge you landed on ends within 6 m ahead, you walk to the edge and jump off it. Further than that, or with a wall in the way, you jump from where you're standing. Landing on a railing, a trampoline or the springboard carries on from that.
+- **Bails and dives:** a bail, a flop or a dive puts you back where you jumped from, not at the spot, so you keep how far you've got.
+- **Turning round:** the U-turn button (next to the facing controls, or the T key) turns you to face back the way you came. If there's an edge behind you within 6 m you walk to it. The physics only runs one way, so turning round mirrors the part of the map you're in and turns the world with it. The camera, lights, blood and splashes stay put, so on screen nothing moves but you.
+- **Getting back:** the spot arrows and the spot list still take you to the map's spots. Switching Infinite mode off takes you back to the spot you started from.
+
 ## Classic camera
 
 Settings has a Classic camera switch for free play. It sits close, high and a little behind you, looking down over your shoulder into the drop, and follows you all the way down on long falls. It uses a longer lens from a bit further back so you stay big on screen without the camera ending up inside the buildings in front of you. Swings are framed on the bar so a giant swing stays in shot. Replays keep their own camera.
