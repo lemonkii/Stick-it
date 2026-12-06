@@ -11,7 +11,9 @@ const ROOT=path.resolve(__dirname,'..'),OUT=path.join(ROOT,'maps');
    or cam = exact camera position p and look point l, for indoor maps and the long city. si = the spot the player stands on. maps not listed use DEF */
 const DEF={fit:.85,el:.4,side:.15,ty:0};
 const SHOTS={'City':{si:9,cam:{p:[34,54,24],l:[80,36,-4]}},
- 'Gym':{si:7,cam:{p:[41.5,5.2,13],l:[53,2.2,-3]}}};
+ 'Gym':{si:7,cam:{p:[41.5,5.2,13],l:[53,2.2,-3]}},
+ /* the beach's camera is in the frame of the spot's part: Kiosk roof is in the promenade, origin (-60,40), facing east */
+ 'Beach':{si:0,cam:{p:[45,12,-85],l:[-10,8,-35]}}};
 const only=process.argv.slice(2);
 (async()=>{fs.mkdirSync(OUT,{recursive:true});
  const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});

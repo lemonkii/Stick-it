@@ -31,6 +31,19 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Foam pit: land any way you like, half points
   - Springboard: about 1.5× the height of a standing jump
   - Vaults, uneven bars (let go of the low bar to catch the high one), a balance beam, and a balcony 6 m up with a padded wall across the gap to kick off
+- **Beach**: a seaside town beach that runs out into a wild cove, 24 spots in 10 parts that each face their own way, so you jump along the sea wall, out to sea off the pier, back toward the shore off the swim platform and across the rocks. Day, sunset or night, picked on the map card. Free play only
+  - Switching to a spot in another part flies the camera up and over to it. Tap to skip the flight
+  - Promenade: kiosk roof, the promenade rail, the sea wall drop to the sand, and a wooden breakwater (groyne) to wall flip off
+  - Lifeguard beach: a dune drop, the gap between two rows of beach huts, the lifeguard tower, and a handstand on the volleyball post
+  - Pier: a helter skelter, the pier rail, a rope swing off a gantry, and a diving board off the end
+  - Shallows: a floating trampoline, a raft and a swim platform with a tower
+  - Rocks: rock hops, a rock face to wall flip off, the end of a stone jetty, and a high dive off the lighthouse gallery
+  - Cove: a 12 m cliff dive, a rope off a palm on an islet, a ledge beside the waterfall, a leaning palm, and the roof of a stilt hut
+  - Water: go in feet first (Pencil, ×1.2) or head first (Rip entry, ×1.4) within about 25° of straight for the bonus. Up to about 50° off is just a splash. Anything flatter is a belly or back flop: a bail, but a harmless one with a slap, a splash and no blood
+  - Sand is soft: it forgives a landing about 8° further off upright than hard ground, never cracks bones, and leaves footprints and a puff
+  - Rope swings: hold to pump, let go to fly. They top out at about 9.5 m/s at the bottom of the swing and score ×1.15. Swing back into the take-off and you bump off it, or push off it with your feet
+  - Floating trampoline: bounces like the gym ones; push off it and you're into the sea
+  - The beach reacts: people cheer clean entries and big landings, wince at bails and flops and scatter when you land near them, gulls take off, crabs run, sandcastles squash, umbrellas tip over, and beach balls get kicked. There's a volleyball game, a dog fetching a ball, kites, a turning big wheel, boats, a lighthouse beam at night and a bonfire in the cove after dark
 
 ## Menus
 
@@ -64,7 +77,7 @@ Everything is synthesised in the page with WebAudio, no sound files. Landing, wa
 - **Jump:** a soft push-off thump and a breath of air. Letting go of a bar plays a hand slip instead of the push-off, and a trampoline bounce only plays the air.
 - **Flip:** a short low swish per rotation.
 - **Bails** come from the ragdoll itself. Every limb that hits something at speed adds to the impact, and how loud and heavy it sounds depends on how much energy went in, so a flop from standing height is a dull slap and a rooftop drop is a proper thud. Hits within 70 ms merge into one.
-- **Surfaces** sound different. Concrete and asphalt have grit, gym floors and planks knock like wood, containers, dumpsters, signs and city bars ring like metal, mats and the vault horse are muffled, and the trampoline bed twangs. Gym bars count as wood.
+- **Surfaces** sound different. Concrete and asphalt have grit, gym floors and planks knock like wood, containers, dumpsters, signs and city bars ring like metal, mats and the vault horse are muffled, and the trampoline bed twangs. Gym bars count as wood. Sand lands with a dull shff, piers, huts and boardwalks knock like wood, and the sea plays under the beach.
 - **Sliding** along the ground plays a scrape that follows how fast you're sliding.
 - **A hard hit** knocks the wind out of you, once per bail.
 - **Injuries:** a bone crack plays on hits bad enough to really hurt (at most two per bail). Cracks are tied to the Blood switch, so turning Blood off also takes them out. Foam pit landings never crack.
