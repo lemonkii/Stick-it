@@ -2581,11 +2581,16 @@ function step(dt){stT+=dt;simT+=dt;if(AREAS&&BCH){if(BCH.mb)mbSet(simT);if(BCH.d
   ground(cur,-.18*Math.cos(ph),ph,ch.foot.x,ch.foot.y);if(ch.foot.x>=tx){if(wk){ch.wk=null;spot=wk.sp;resetCh(1)}else setupJump()}}}
 const inside=(p,b,r)=>{const z=b.z||ZD;return p.x>b.x0-r&&p.x<b.x1+r&&p.y<b.top+r&&(b.bot===undefined||p.y>b.bot-r)&&p.z>z[0]&&p.z<z[1]};
 /* wall kick: a leg hits the side of a wall first, the head is clear of it */
-function canKick(b,i){if(ch.kickCD>0||stT<.08)return false;const p=W[i],q=Wp[i];
- if(b.top-(b.bot===undefined?-99:b.bot)<1.2||p.y>b.top-.2)return false;
- const side=q.x<=b.x0?1:q.x>=b.x1?-1:0;if(!side)return false;return side>0?W[0].x<p.x-.25:W[0].x>p.x+.25}
+/* a wall you can kick off: tall enough, not a trampoline or the boat, and not straight after the last kick */
+const kickWall=b=>ch.kickCD<=0&&stT>=.08&&b.top-(b.bot===undefined?-99:b.bot)>=1.2&&!b.tramp&&!b.boat;
+/* which side of box b joint i came in from: 1 = from the left (smaller x), -1 = from the right, 0 = from above or below */
+const sideOf=(b,i)=>Wp[i].x<=b.x0?1:Wp[i].x>=b.x1?-1:0;
+/* a foot or shin into the side of a wall is a kick, whatever way up you are: leaning back, straight up in a spin, or upside down */
+function canKick(b,i){return kickWall(b)&&W[i].y<=b.top-.2&&sideOf(b,i)!==0}
+/* joint j is at the face of the wall that side s looks at: within 35 cm of it, below its top */
+function atFace(b,j,s){const p=W[j],z=b.z||ZD,d=s>0?b.x0-p.x:p.x-b.x1;return d<.35&&p.y<b.top-.2&&(b.bot===undefined||p.y>b.bot)&&p.z>z[0]&&p.z<z[1]}
 function wallKick(b,i){const side=Wp[i].x<=b.x0?1:-1,pen=side>0?W[i].x-b.x0+.04:W[i].x-b.x1-.04;ch.P.x-=pen;for(const w of W)w.x-=pen;
- const vin=Math.abs(ch.v.x);ch.v.x=-side*(3.2+.25*vin);ch.v.y=Math.max(ch.v.y*.3,0)+6.4;ch.Lm=side*OMEGA0*1.05;ch.kicks++;ch.kickCD=.22;sfx.kick()}
+ const vin=Math.abs(ch.v.x);ch.v.x=-side*(3.2+.25*vin);ch.v.y=Math.max(ch.v.y*.3,0)+6.4;ch.Lm=side*OMEGA0*1.05;ch.kicks++;ch.kickCD=.22;ch.kickB=b;sfx.kick()}
 /* rods: thin bars along z, tested in the x-y plane against limb capsules, swept so fast limbs can't skip through */
 const RC=[[3,5,.075,'a'],[5,7,.058,'a'],[4,6,.075,'a'],[6,8,.058,'a'],[1,2,.165,'b'],[3,4,.1,'b'],[0,1,.14,'b'],[9,10,.115,'b'],[9,11,.098,'l'],[10,12,.098,'l'],[11,13,.075,'l'],[12,14,.075,'l']],
  RJ=[[7,.066,'a'],[8,.066,'a'],[13,.095,'f'],[14,.095,'f'],[0,.14,'b']],RPRI={a:4,b:3,f:2,l:1},REACH=.16;
@@ -2609,7 +2614,7 @@ function catchBar(c){const P=ch.P,al=Math.atan2(P.x-c.x,-(P.y-c.y)),ft=FLIPS[ch.
  ch.cb=0;ch.kp=0;ch.wd=0;holds.clear();ch.hold=false;ch.h=0;st='swing';stT=0;sfx.grab();if(mode==='level')hint('Caught it. Hold to swing, let go to fly')}
 /* how far you can fall before it counts as a bail. in the city that is 4 m below the lowest roof near you, not the street at the far end */
 function lowAt(x){let m=1e9;if(mode==='free')for(const b of CB.concat(WATER))if(b.x1>x-6&&b.x0<x+6)m=Math.min(m,b.top);return m<1e9?m:Math.min(...CB.map(b=>b.top))}
-function collide(){let foot=null,hit=false,kick=null,nf=0;
+function collide(){let foot=null,hit=false,kick=null,nf=0;const hs=[];
  for(const b of FOAMB)for(let i=0;i<15;i++)if(inside(W[i],b,.15)){foamIn(b);return}
  for(const b of WATER){const z=b.z||ZD;for(let i=0;i<15;i++){const p=W[i];if(p.y<b.top&&p.x>b.x0&&p.x<b.x1&&p.z>z[0]&&p.z<z[1]){waterIn(b,i);return}}}
  for(let k=ch.ign.length-1;k>=0;k--)if(rodGap(ch.ign[k])>.35)ch.ign.splice(k,1);
@@ -2617,7 +2622,17 @@ function collide(){let foot=null,hit=false,kick=null,nf=0;
   if(h==='a'&&c.grab){catchBar(c);return}
   if(h==='f'&&ch.v.y<1.5){land({top:c.y+c.r,rod:c});return}
   ch.why='rod';ch.whyC=c;ch.whyH=h;crash();return}
- for(let i=0;i<15;i++){const p=W[i],rad=i===0?.13:0;for(const b of CB){if(inside(p,b,0)||(rad&&inside(_a.set(p.x,p.y-rad,p.z),b,0))){if((i===13||i===14||(b.tramp&&i>0))&&Wp[i].y>=b.top-.06){foot=b;if(i<13)nf=1}else if(i>=11&&canKick(b,i)){if(!kick)kick=[b,i]}else if(!hit){hit='joint '+i;if(b.boat)hit+=' boat'}}}}
+ for(let i=0;i<15;i++){const p=W[i],rad=i===0?.13:0;for(const b of CB){if(inside(p,b,0)||(rad&&inside(_a.set(p.x,p.y-rad,p.z),b,0))){if((i===13||i===14||(b.tramp&&i>0))&&Wp[i].y>=b.top-.06){foot=b;if(i<13)nf=1}else if(i>=11&&canKick(b,i)){if(!kick)kick=[b,i]}else{if(!hit){hit='joint '+i;if(b.boat)hit+=' boat'}hs.push([b,i])}}}}
+ /* twisting or straight, the shoulders, hands or head can meet the wall the moment the feet do. if everything touching is the side of that one wall,
+    and the feet are there too, it's a kick, pushed out by whichever part went in deepest. head first with the feet still away from it is a bail */
+ if(hit&&!foot&&hs.length){const w=kick?kick[0]:hs[0][0],s=kick?sideOf(w,kick[1]):sideOf(w,hs[0][1]);
+  if(s&&kickWall(w)&&hs.every(([b,i])=>b===w&&sideOf(b,i)===s&&W[i].y<b.top-.2)&&(kick||[13,14,11,12].some(j=>atFace(w,j,s)))){
+   let d=kick?kick[1]:hs[0][1],pm=-1;for(const [,i] of kick?hs.concat([kick]):hs){const pen=s>0?W[i].x-w.x0:w.x1-W[i].x;if(pen>pm){pm=pen;d=i}}kick=[w,d];hit=false}}
+ /* not a bail either: a foot or hand swinging back into the wall you've just kicked off, or a hand or elbow brushing a wall on the way to it.
+    you're pushed back out of it, and a hand on the wall takes some of your speed into it, so the feet can still get there for the kick */
+ if(hit&&!foot&&!kick&&hs.length){const w=hs[0][0],s=sideOf(w,hs[0][1]);
+  if(s&&w.top-(w.bot===undefined?-99:w.bot)>=1.2&&!w.boat&&!w.tramp&&hs.every(([b,i])=>b===w&&sideOf(b,i)===s&&W[i].y<b.top-.2)&&((ch.kickB===w&&ch.kickCD>0)||hs.every(([,i])=>i>=5&&i<=8))){
+   let pm=0;for(const [,i] of hs)pm=Math.max(pm,(s>0?W[i].x-w.x0:w.x1-W[i].x)+.02);const dx=-s*pm;ch.P.x+=dx;for(const q of W)q.x+=dx;if(Math.sign(ch.v.x)===s)ch.v.x*=.6;hit=false}}
  const lowest=lowAt(ch.P.x);if(hit&&stT<.12&&(ch.v.y>0||ch.rel))hit=false;
  if(hit){if(hit.endsWith('boat'))boatHit();ch.why=hit;crash()}else if(foot)land(foot,nf);else if(kick)wallKick(kick[0],kick[1]);else if(ch.P.y<lowest-4)crash()}
 /* ragdoll: verlet point masses weighted like a real body, collision sizes that match the drawn body, limbs and torso collide as capsules,
@@ -2947,13 +2962,15 @@ function startReplay(frames){if(!frames||frames.length<4||frames[0].length!==RPF
 /* replay cameras. the whole recording is known, so they can look a little ahead instead of lagging behind */
 function recPel(t,o){const f=replay.f;let lo=0,hi=f.length-1;if(t<=f[0][0])return o.set(f[0][14],f[0][15],f[0][16]);if(t>=f[hi][0])return o.set(f[hi][14],f[hi][15],f[hi][16]);
  while(hi-lo>1){const m=(lo+hi)>>1;if(f[m][0]<=t)lo=m;else hi=m}const a=f[lo],b=f[hi],u=(t-a[0])/Math.max(1e-6,b[0]-a[0]);return o.set(lerp(a[14],b[14],u),lerp(a[15],b[15],u),lerp(a[16],b[16],u))}
-const _rcA=new V3(),_rcB=new V3();
-function recSmooth(o,ah){o.set(0,0,0);for(let k=-2;k<=2;k++)o.add(recPel(replay.t+ah+k*.1,_rcB));return o.multiplyScalar(.2)}
+const _rcA=new V3(),_rcB=new V3(),_rcC=new V3(),_rcD=new V3();
+/* the smoothing window narrows with speed: on a long fall a wide one would still be averaging the air after you hit the street */
+const recSpd=()=>recPel(replay.t+.05,_rcC).distanceTo(recPel(replay.t-.05,_rcD))*10;
+function recSmooth(o,ah,w=.1){o.set(0,0,0);for(let k=-2;k<=2;k++)o.add(recPel(replay.t+ah+k*w,_rcB));return o.multiplyScalar(.2)}
 /* still: a locked tripod, side on, framing the trick from takeoff to touchdown. it only slides (same angle) if the body reaches the edge of the shot */
 function stillFrame(){const f=replay.f,te=f.end!==undefined?f.end+.8:1e9;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
  for(const fr of f){if(fr[0]<replay.t0||fr[0]>te)continue;for(let i=0;i<15;i++){const x=fr[8+i*3],y=fr[9+i*3];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
  const t=Math.tan(cam.fov*PI/360),d=Math.max((y1-y0+1)/2/t,(x1-x0+1)/2/(t*cam.aspect))+.3;replay.cd=clamp(d,5.5,9.5);replay.gx=(x0+x1)/2;replay.gy=(y0+y1)/2;stillKeep(recPel(replay.t0,_rcA))}
-function stillKeep(m){const ty=replay.cd*Math.tan(cam.fov*PI/360)*.62,tx=ty*cam.aspect,ex=m.x-replay.gx,ey=m.y-replay.gy;
+function stillKeep(m,f=1){const ty=replay.cd*Math.tan(cam.fov*PI/360)*.62*f,tx=ty*cam.aspect,ex=m.x-replay.gx,ey=m.y-replay.gy;
  if(ex>tx)replay.gx+=ex-tx;else if(ex<-tx)replay.gx+=ex+tx;if(ey>ty)replay.gy+=ey-ty;else if(ey<-ty)replay.gy+=ey+ty}
 function endReplay(){replay=null;aOn=false;for(let i=0;i<15;i++)Wr[i].copy(W[i]);if(mode==='level')showResult();else if(INFM)resetCh(1);else goSpot(S.spot)}
 
@@ -2987,8 +3004,13 @@ function fitJump(j){const a=lvl.b[j.from],b=lvl.b[j.to],port=cam.aspect<1;const 
  const t=Math.tan(cam.fov*PI/360),cx=(f.x0+f.x1)/2,cy=(f.y0+f.y1)/2,d=Math.max((f.y1-f.y0)/2/t,(f.x1-f.x0)/2/(t*cam.aspect))*1.06+1;
  return{p:new V3(cx-d*.17,cy+d*.2,d),l:new V3(cx,cy,0),d}}
 function updCam(dt){let sp=3.2;
- if(replay){const m=recSmooth(_rcA,replay.still?0:.08);
-  if(replay.still){const d=replay.cd;stillKeep(m);gl.set(replay.gx,replay.gy,0);gp.set(gl.x-d*.06,gl.y+d*.14,d);sp=8}
+ /* fast falls (the Big Drop is 150 m): a plain lagging follow trails by speed/sp, which put you off the bottom of the screen.
+    above jumping speed the camera aims ahead by exactly that lag, looks a bit further along the path and pulls back */
+ const fv=!replay&&mode==='free'&&st==='air'?ch.v.length()*airF()*tScale():0,fl=clamp((fv-7)/7,0,1),fz=clamp((fv-12)/28,0,1);
+ const lead=(lx,ly)=>{if(!fl||!(dt>0))return[lx,ly];const e=Math.exp(-dt*sp),a=dt*e/(1-e)*airF()*tScale()*fl,u=fz/Math.max(1,ch.v.length());return[lx+ch.v.x*(a+u),ly+ch.v.y*(a+u)]};
+ if(replay){const rs=recSpd(),m=recSmooth(_rcA,replay.still?0:.08,.1/(1+Math.max(0,rs-10)/15));
+  /* still: keep where you will be in 1/8 s (the follow's lag) inside the frame, and keep fast falls nearer the middle */
+  if(replay.still){const d=replay.cd;stillKeep(rs>8?recPel(replay.t+.125,_rcC):m,clamp(1-(rs-8)/24,.25,1));gl.set(replay.gx,replay.gy,0);gp.set(gl.x-d*.06,gl.y+d*.14,d);sp=8}
   /* cinematic: nearly side on with a slow drift, so the flip still reads */
   else{const a=-.38+(replay.t-replay.t0)*.08,R=6.6;gp.set(m.x+Math.sin(a)*R,m.y+.9,Math.cos(a)*R);gl.copy(m);gl.y+=.1;sp=12}}
  else if(st==='menu'){menuT+=dt;const g=camGoal;gl.copy(g.l);gp.set(g.l.x+Math.sin(menuT*.12-.25)*g.d*.9,g.l.y+g.d*.18,Math.cos(menuT*.12-.25)*g.d*.9)}
@@ -3000,7 +3022,7 @@ function updCam(dt){let sp=3.2;
   else if(spot.t==='zip'&&(st==='ready'||st==='swing')){lx=ch.bar.x+.6+Math.min(3,ch.zu*.25);ly=ch.bar.y-1;sp=st==='swing'?6:3.2}
   else if(st==='swing'||spot.t==='bar'){lx=ch.bar.x+.3;ly=ch.bar.y-(st==='swing'?.4:1)}
   else{lx=ch.foot.x+.9;ly=ch.foot.y+.6}
-  const tc=Math.tan(ccFov()*PI/360),d=Math.max(CCAM.h/tc,CCAM.w/(tc*cam.aspect)),cp=Math.cos(CCAM.pitch);gl.set(lx,ly,0);gp.set(lx-d*cp*Math.sin(CCAM.yaw),ly+d*Math.sin(CCAM.pitch),d*cp*Math.cos(CCAM.yaw))}
+  [lx,ly]=lead(lx,ly);const tc=Math.tan(ccFov()*PI/360),d=Math.max(CCAM.h/tc,CCAM.w/(tc*cam.aspect))*(1+.7*fz),cp=Math.cos(CCAM.pitch);gl.set(lx,ly,0);gp.set(lx-d*cp*Math.sin(CCAM.yaw),ly+d*Math.sin(CCAM.pitch),d*cp*Math.cos(CCAM.yaw))}
  else if(mode==='free'){const d=FD;let lx,ly;
   if(st==='crash'){lx=rp[2].x+.4;ly=Math.max(rp[2].y,CB.reduce((m,b)=>Math.min(m,b.top),99)-6);sp=4}
   else if(st==='air'||st==='bounce'||st==='landed'){lx=Wd[2].x+(st==='air'?clamp(ch.v.x*.12,-1,1.2):.6);ly=Wd[2].y;sp=st==='landed'?3:4.5}
@@ -3009,7 +3031,7 @@ function updCam(dt){let sp=3.2;
   else if(spot.t==='zip'&&(st==='ready'||st==='swing')){lx=ch.bar.x+1+Math.min(4,ch.zu*.35);ly=ch.bar.y-1.3;sp=st==='swing'?6:3.2}
   else if(st==='swing'||spot.t==='bar'){lx=ch.bar.x+.8;ly=ch.bar.y-1.2}
   else{lx=ch.foot.x+1;ly=ch.foot.y+.8}
-  gl.set(lx,ly,0);gp.set(lx-d*.3,ly+d*.7,d*.8)}
+  [lx,ly]=lead(lx,ly);const dz=d*(1+.5*fz);gl.set(lx,ly,0);gp.set(lx-dz*.3,ly+dz*.7,dz*.8)}
  else if(st==='crash'){const g=camGoal,p=rp[2],lo=lvl.b[J().to].top-10;gl.set(lerp(g.l.x,p.x,.6),Math.max(lo,lerp(g.l.y,p.y,.6)),0);gp.copy(gl).add(_a.set(-g.d*.14,g.d*.14,g.d*.8))}
  else{gp.copy(camGoal.p);gl.copy(camGoal.l)}
  /* turned round, the camera stays on the same side of the world, so you run the other way across the screen */

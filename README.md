@@ -75,9 +75,15 @@ Free play has an Infinite mode, switched with the ∞ button at the top (or in S
 - **Turning round:** the U-turn button (next to the facing controls, or the T key) turns you to face back the way you came. If there's an edge behind you within 6 m you walk to it. The physics only runs one way, so turning round mirrors the part of the map you're in and turns the world with it. The camera, lights, blood and splashes stay put, so on screen nothing moves but you.
 - **Getting back:** the spot arrows and the spot list still take you to the map's spots. Switching Infinite mode off takes you back to the spot you started from.
 
+## Wall kicks
+
+If your feet or knees are at the face of a wall when you hit it (within about 35 cm), it's a kick, whatever trick you're in, so a spinning or straight flip can bounce off a wall feet first instead of bailing. Hands and arms brushing a wall slide along it, and so does the rest of you for a moment after a kick. Going into a wall head or body first with your feet away from it is still a bail, and so is landing mid-twist after the kick.
+
 ## Classic camera
 
 Settings has a Classic camera switch for free play. It sits close, high and a little behind you, looking down over your shoulder into the drop, and follows you all the way down on long falls. It uses a longer lens from a bit further back so you stay big on screen without the camera ending up inside the buildings in front of you. Swings are framed on the bar so a giant swing stays in shot. Replays keep their own camera.
+
+Both cameras keep up on fast falls like the Big Drop: above jumping speed they aim ahead of you by exactly how far they would otherwise trail, look a little further along your path and pull back, so you stay in shot and can see the street coming. Ordinary jumps frame the same as before. Both replay cameras do the same.
 
 ## Bails
 
