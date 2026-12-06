@@ -1050,7 +1050,7 @@ function buildBeach(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=
    beachCol(x,z,h,c);/* the dune scarp is packed, darker sand, not rock */if(sl>.65&&h<6&&Math.abs(x-30)<12&&z>26&&z<34)c.multiplyScalar(lerp(1,.84,clamp(sl-.65,0,1)));else if(sl>.65&&h>1){const n=vnoise(x*.3,5,z*.3);c.lerp(_cg.setRGB(.5+.1*n,.47+.08*n,.41+.06*n),clamp((sl-.65)*1.6,0,1))}C[k*3]=c.r;C[k*3+1]=c.g;C[k*3+2]=c.b}
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;ix.push(a,d,b,b,d,e)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(ix);g.computeVertexNormals();
-  const t=new THREE.Mesh(g,M.terrain);t.receiveShadow=true;world.add(t)}
+  const t=new THREE.Mesh(g,M.terrain);t.receiveShadow=t.castShadow=true;world.add(t)}
  /* the sea, and foam along both shores */
  {const s=new THREE.Mesh(new THREE.PlaneGeometry(2600,2600).rotateX(-PI/2),M.sea);s.position.set(50,0,-300);s.renderOrder=1;world.add(s)
   const strip=pts=>{const P=[],UV=[],I=[];pts.forEach(([x,z,nx,nz],i)=>{for(let k=0;k<2;k++){const o=k?-2.4:3.4,X=x+nx*o,Z=z+nz*o;P.push(X,Math.max(beachH(X,Z),0)+.04,Z);UV.push(i*.11,k)}if(i){const a=(i-1)*2;I.push(a,a+2,a+1,a+1,a+2,a+3)}});
@@ -1371,9 +1371,9 @@ const _H=new V3(),_C=new V3(),_F=new V3(),_S=new V3(),_B0=new V3(),_hd=new V3(),
  JL=Array.from({length:8},()=>new V3()),ZS=new V3(1e-4,1e-4,1e-4);
 function pPart(im,i,pos,dir,s,len){_tv.copy(dir);const l=len??_tv.length();if(l<1e-5)_tv.set(0,1,0);else _tv.multiplyScalar(1/l);_qq.setFromUnitVectors(UP,_tv);_mm.compose(pos,_qq,_sc.set(s,len===undefined?l:len,s));im.setMatrixAt(i,_mm)}
 /* one person's pose, in beach coordinates, written into the instanced parts */
-function pplPose(p,i,t){const s=p.s,F=_F.set(Math.sin(p.ry),0,Math.cos(p.ry)),Sd=_S.set(F.z,0,-F.x),U=UP,B0=_B0.set(p.x+p.ox,p.y,p.z+p.oz),[SL,SR,HL,HR,KL,KR,FL,FR]=JL,H=_H,cu=_cu;
- if(p.hide){for(const k of ['t','b','h','r']){_mm.makeScale(1e-4,1e-4,1e-4);PPM[k].setMatrixAt(i,_mm)}for(const k of [0,1]){PPM.a.setMatrixAt(i*2+k,_mm);PPM.l.setMatrixAt(i*2+k,_mm)}return}
- const re=p.re&&p.re.t>=0?p.re:null;let pose=p.pose;if(re&&pose==='lie')pose='sit';if(re&&pose==='swim')pose='tread';
+const JL2=Array.from({length:8},()=>new V3()),_H2=new V3(),_cu2=new V3(),_hd2=new V3();
+/* one pose's joints. fl flips facing only, so a sunbather sitting up ends up facing their feet */
+function pplJ(p,t,pose,re,fl,H,cu,_hd,J){const s=p.s,F=_F.set(Math.sin(p.ry),0,Math.cos(p.ry)),Sd=_S.set(F.z,0,-F.x),U=UP,B0=_B0.set(p.x+p.ox,p.y,p.z+p.oz),[SL,SR,HL,HR,KL,KR,FL,FR]=J;if(fl)F.negate();
  const at=(o,b,a,u,c)=>o.copy(b).addScaledVector(F,a*s).addScaledVector(U,u*s).addScaledVector(Sd,c*s);
  let hop=0;if(re&&re.k==='cheer'&&(pose==='stand'||pose==='walk'))hop=.11*Math.abs(Math.sin(re.t*9));B0.y+=hop*s;
  if(pose==='stand'||pose==='walk'||pose==='ride0'){const sw=pose==='walk'&&!re?Math.sin(p.ph)*.42:0,ln=.03*Math.sin(t*.7+p.ph);at(H,B0,0,.9,0);cu.copy(U).addScaledVector(F,ln).normalize();
@@ -1401,7 +1401,14 @@ function pplPose(p,i,t){const s=p.s,F=_F.set(Math.sin(p.ry),0,Math.cos(p.ry)),Sd
  else if(p.vb&&p.hit>0){at(HL,SL,.15,.56,.1);at(HR,SR,.15,.56,-.1)}
  else if(p.kite&&p.kp){HR.copy(p.kp).sub(SR).normalize().multiplyScalar(.6*s).add(SR)}
  else if(p.guard&&Math.sin(t*.35+p.ph)>.6){HL.copy(_hd).addScaledVector(F,.12*s).addScaledVector(Sd,-.05*s);HR.copy(_hd).addScaledVector(F,.12*s).addScaledVector(Sd,.05*s)}
- else if(p===BCH.owner&&BCH.dog&&BCH.dog.st==='throw'){at(HR,SR,-.2*(1-BCH.dog.T*2),.55,.05)}
+ else if(p===BCH.owner&&BCH.dog&&BCH.dog.st==='throw'){at(HR,SR,-.2*(1-BCH.dog.T*2),.55,.05)}}
+/* reactions blend in and out (p.rw) instead of snapping lie->sit, swim->tread, arms down->up */
+function pplPose(p,i,t){
+ if(p.hide){for(const k of ['t','b','h','r']){_mm.makeScale(1e-4,1e-4,1e-4);PPM[k].setMatrixAt(i,_mm)}for(const k of [0,1]){PPM.a.setMatrixAt(i*2+k,_mm);PPM.l.setMatrixAt(i*2+k,_mm)}return}
+ const s=p.s,w=p.rl?p.rw||0:0,pose=p.pose,rp=pose==='lie'?'sit':pose==='swim'?'tread':pose,fl=pose==='lie';
+ if(w<=0)pplJ(p,t,pose,null,0,_H,_cu,_hd,JL);else if(w>=1)pplJ(p,t,rp,p.rl,fl,_H,_cu,_hd,JL);
+ else{pplJ(p,t,pose,null,0,_H,_cu,_hd,JL);pplJ(p,t,rp,p.rl,fl,_H2,_cu2,_hd2,JL2);const e=w*w*(3-2*w);_H.lerp(_H2,e);_cu.lerp(_cu2,e).normalize();for(let k=0;k<8;k++)JL[k].lerp(JL2[k],e);_hd.copy(_H).addScaledVector(_cu,.63*s)}
+ const [SL,SR,HL,HR,KL,KR,FL,FR]=JL,H=_H,cu=_cu;
  pPart(PPM.t,i,H,cu,s,s);pPart(PPM.b,i,H,cu,s,s);_qq.setFromUnitVectors(UP,cu);_mm.compose(_hd,_qq,_sc.set(s,s,s));PPM.h.setMatrixAt(i,_mm);
  PPM.r.setMatrixAt(i,_mm);
  pPart(PPM.a,i*2,SL,_tv.subVectors(HL,SL),s);pPart(PPM.a,i*2+1,SR,_tv.subVectors(HR,SR),s);pPart(PPM.l,i*2,KL,_tv.subVectors(FL,KL),s);pPart(PPM.l,i*2+1,KR,_tv.subVectors(FR,KR),s)}
@@ -1409,6 +1416,7 @@ const _gm2=new THREE.Matrix4();
 /* move people: strollers, swimmers, the helter skelter rider, people getting out of the way, reactions running out */
 function pplMove(dt,t){const A2=AREAS[2];for(const p of BCH.ppl){
  if(p.re){p.re.t+=dt;if(p.re.t>=0){const a=Math.atan2(p.re.tx-p.x,p.re.tz-p.z);if(p.pose!=='lie'&&p.pose!=='sitH'&&p.pose!=='edge'&&p.pose!=='swim'&&p.pose!=='ride'&&!p.fix)p.ry+=wrap(a-p.ry)*Math.min(1,dt*5)}if(p.re.t>p.re.d)p.re=null}
+ if(p.rl&&p.rl!==p.re)p.rl.t+=dt;{const act=p.re&&p.re.t>=0;if(act&&(!p.rl||!(p.rw>0)))p.rl=p.re;const on=act&&p.rl===p.re;p.rw=clamp((p.rw||0)+(on?3:-2.2)*dt,0,1);if(!on&&!(p.rw>0))p.rl=null}
  if(p.pose==='walk'&&!p.re){const [ax,az,bx,bz]=p.path,L=Math.hypot(bx-ax,bz-az)||1;p.u+=p.dir*p.spd*dt/L;if(p.u>1){p.u=1;p.dir=-1}if(p.u<0){p.u=0;p.dir=1}
   p.x=lerp(ax,bx,p.u);p.z=lerp(az,bz,p.u);const ta=Math.atan2((bx-ax)*p.dir,(bz-az)*p.dir);p.ry+=wrap(ta-p.ry)*Math.min(1,dt*4);p.ph+=p.spd*dt*4.6}
  else if(p.pose==='swim'){p.th+=dt*.45/p.R;p.x=p.cx+Math.cos(p.th)*p.R;p.z=p.cz+Math.sin(p.th)*p.R;p.ry=Math.atan2(-Math.sin(p.th),Math.cos(p.th));p.ph+=dt*3.2}
@@ -2076,7 +2084,7 @@ function waterIn(b){const a=wrap(ch.th),dF=Math.abs(a),head=dF>PI/2,dev=head?PI-
  st='dive';stT=0;ch.wb=b;ch.head=head;$('#trick').textContent='';$('#meter').hidden=true;$('#fpHint').textContent='';
  splashAt(x,b.top,z,(tag?.3:.6)*(.4+.6*k),!!tag);bodySfx.splash(k,!!tag);camKick(.4+k);
  if(mode==='free'){const r=score(head?wrap(a-PI):a,null);let pts=r.pts;if(tag)pts=Math.round(pts*tag[2]/5)*5;S.coins+=Math.floor(pts/30);if(pts>S.freeBest)S.freeBest=pts;S.seenFree=1;if(tag)S.seenDive=1;save();
-  if(tag){sfx.win();flash(`<b>${tag[0]}</b><em>${tag[1]} ×${tag[2]}</em>`,1300)}if(AREAS){crowd(tag?1:.5,x,b.top,pts);beachHit(x,b.top,z,2)}}}
+  if(tag)sfx.win();if(AREAS){crowd(tag?1:.5,x,b.top,pts);beachHit(x,b.top,z,2)}}}
 /* per frame: spray, rings, the rope, and the sea's sound */
 function wetFrame(dt){const gdt=replay||paused?dt*(paused?0:1):dt*tScale();fxU.uH.value=R.domElement.height*.5;
  if(fxOn){let live=false;for(let i=0;i<FXN;i++){if(fxL[i]>=fxM[i])continue;const q=i*3,k=fxK[i];fxL[i]+=gdt;const u=fxL[i]/fxM[i];
