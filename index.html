@@ -244,22 +244,27 @@ const bodySfx={
  /* each full turn: a soft cloth whoosh, not a whistle */
  flip(){if(!bus())return;const t=AC.currentTime,p=R1(.9,1.1);sNoise({t,dur:.22,vol:.2,f:340*p,f2:720*p,q:1,at:.06});sNoise({t:t+.02,dur:.14,vol:.04,f:1800*p,q:1.2,at:.04})},
  /* one moment of impact. k 0..1 how hard, m the surface */
- hit(k,m){if(!bus())return;const t=AC.currentTime+R1(0,.006),p=R1(.9,1.1),soft=m==='soft'||m==='tramp'||m==='sand';
-  sTone({t,f:88*p,f2:42,dur:.14+.22*k,vol:(.1+.28*k)*(soft?.8:1),at:.002});
-  sTone({t,f:(soft?190:250)*p,f2:(soft?140:170)*p,dur:.07+.08*k,vol:.1+.24*k,at:.0015,type:'triangle'});
-  sNoise({t,dur:.08+.08*k,vol:(.8+1.8*k)*(soft?.8:1),f:(soft?280:360)*p,q:1,at:.002});
-  sNoise({t,dur:.025+.035*k,vol:(.2+.5*k)*(soft?.45:1),f:soft?900:1300,q:.8,at:.001});
-  sNoise({t:t+.012,dur:.11+.08*k,vol:.06+.1*k,f:3000,q:.6,at:.01});
-  if(m==='hard'){sNoise({t,dur:.05+.03*k,vol:.15+.35*k,f:1600*p,q:1.4,at:.001});for(let i=0,n=2+Math.round(4*k);i<n;i++)sNoise({t:t+R1(.006,.07),dur:.007,vol:R1(.015,.04)*(.4+k),type:'highpass',f:R1(2800,5000),q:.7,at:.0005})}
-  else if(m==='wood'){sTone({t,f:300*p,f2:270*p,dur:.12,vol:.1+.24*k,at:.001});sTone({t,f:640*p,dur:.07,vol:.05+.12*k,at:.001})}
+ /* a body hitting something. the weight comes first: a low thump for headphones, and a dull thud of noise round 150-350 Hz, which is as low as a phone
+    speaker goes, so that's where it has to sound heavy. noise, not a note, so it doesn't ring like a drum. then a short slap of body and clothes, and the
+    surface's own bit. nothing bright hangs on after the hit */
+ hit(k,m){if(!bus())return;const t=AC.currentTime+R1(0,.006),p=R1(.9,1.1),soft=m==='soft'||m==='tramp'||m==='sand',sv=soft?.8:1;
+  sTone({t,f:90*p,f2:40,dur:.16+.2*k,vol:(.1+.26*k)*sv,at:.003});
+  sNoise({t,dur:.1+.1*k,vol:(.7+1.3*k)*sv,brown:1,type:'lowpass',f:360*p,f2:150,q:.6,at:.003});
+  sNoise({t,dur:.06+.05*k,vol:(.35+.7*k)*sv,f:(soft?200:250)*p,q:.9,at:.002});
+  sNoise({t,dur:.05+.04*k,vol:(.6+1.3*k)*sv,f:(soft?420:560)*p,q:.9,at:.0015});
+  sNoise({t,dur:.022+.02*k,vol:(.45+1.05*k)*(soft?.4:1),f:soft?800:1100,q:.8,at:.0008});
+  sNoise({t,dur:.009+.007*k,vol:(.07+.16*k)*(soft?.3:1),f:2200,q:.7,at:.0005});
+  if(m==='hard'){/* concrete: a short dull crunch and a grain or two of grit */sNoise({t,dur:.025+.02*k,vol:.05+.14*k,f:650*p,q:1.1,at:.001});
+   for(let i=0,n=1+Math.round(2*k);i<n;i++)sNoise({t:t+R1(.004,.04),dur:.006,vol:R1(.006,.016)*(.4+k),type:'highpass',f:R1(2500,4200),q:.7,at:.0005})}
+  else if(m==='wood'){/* a hollow knock from the boards */sNoise({t,dur:.07+.03*k,vol:.25+.5*k,f:420*p,q:3,at:.001});sTone({t,f:210*p,f2:190*p,dur:.08,vol:.05+.1*k,at:.001})}
   else if(m==='metal'){sNoise({t,dur:.03,vol:.05+.14*k,f:3000*p,q:2,at:.0008});for(const [r,v] of [[1,1],[2.76,.55],[5.4,.3],[8.9,.15]])sTone({t,f:290*p*r,dur:.35+.6*k,vol:(.025+.08*k)*v,at:.001})}
   else if(m==='soft')sNoise({t,dur:.12,vol:.3+.6*k,f:500,q:.7,at:.004});
   else if(m==='sand'){sNoise({t,dur:.16,vol:.25+.5*k,f:650*p,q:.6,at:.005});sNoise({t:t+.01,dur:.14+.1*k,vol:.04+.1*k,type:'highpass',f:3200,q:.5,at:.012})}
   else if(m==='tramp'){sTone({t,f:95*p,f2:165*p,dur:.25,vol:.1+.22*k,at:.004});sTone({t,f:190*p,f2:330*p,dur:.2,vol:.05+.12*k,at:.004,type:'triangle'});sNoise({t,dur:.16,vol:.03+.06*k,f:1700,q:7,at:.003})}},
- /* a bad hit: a sharp snap, a few splinters and a dull crunch under it */
- crack(k){if(!bus())return;const t=AC.currentTime+.004;sNoise({t,dur:.014,vol:.3+.3*k,type:'highpass',f:1800,q:.7,at:.0005});sNoise({t:t+.005,dur:.025,vol:.2+.25*k,f:2800*R1(.9,1.1),q:3,at:.0005});
-  for(let i=0,n=3+Math.round(3*k);i<n;i++)sNoise({t:t+.01+i*R1(.008,.02),dur:.008,vol:R1(.04,.1)*(.5+k),type:'highpass',f:R1(1500,4000),q:.8,at:.0005});
-  sNoise({t,dur:.09,vol:.2+.3*k,f:520,q:1.4,at:.002})},
+ /* a bad hit: a dry snap, a few splinters and a dull crunch under it. broad and short, no ringing band, or it reads as a snare */
+ crack(k){if(!bus())return;const t=AC.currentTime+.004;sNoise({t,dur:.01,vol:.26+.26*k,type:'highpass',f:1500,q:.7,at:.0005});sNoise({t:t+.004,dur:.016,vol:.2+.25*k,f:1500*R1(.9,1.1),q:1.1,at:.0005});
+  for(let i=0,n=3+Math.round(3*k);i<n;i++)sNoise({t:t+.008+i*R1(.006,.016),dur:.006,vol:R1(.03,.08)*(.5+k),type:'highpass',f:R1(1200,3200),q:.8,at:.0004});
+  sNoise({t,dur:.1,vol:.3+.4*k,f:380,q:1.1,at:.002})},
  /* the wind knocked out of you: a short forced breath out, no voice. broad air with a low chest push under it, falling a little as the lungs empty */
  oof(k){if(!bus())return;const t=AC.currentTime+.045,p=R1(.92,1.08),d=.2+.12*k,v=.5+.5*k;
   sNoise({t,dur:d,vol:.2*v,f:900*p,f2:600*p,q:1,at:.014});
