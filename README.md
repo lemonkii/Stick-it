@@ -20,12 +20,16 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
 
 ## Maps
 
-- **City**: one long city, 32 spots, laid out left to right and downhill. Day, dusk or night, picked on the map card. The spot label says which part you're in, and skipping across the city cuts the camera instead of flying it through the buildings
-  - Skyline: a 70 m tower, giant swings, an elevator core to wall flip off, a gap jump, and a billboard on legs to kick off
-  - Rooftops: ledges, a railing, bars, a stairwell, an 18 m drop, and a side wall to flip off across a 2 m gap (miss and it's 12 m to the street)
-  - Back alley: street level. Wall flips, a chimney to kick your way up, a fire escape, a dumpster
-  - Building site: scaffold planks, containers, and a steel plate hanging off the crane to wall flip off
-  - Saves from the old Rooftops, Crane yard, Skyline and Back alley maps land on the same spot in the city, in the light that map had
+- **City**: up on the roofs of a big city, 28 spots in 7 parts that each face their own way, like the beach. Day, dusk or night, picked on the map card. Miss a roof and drop more than about 4 m below it and it's a bail straight away, so you never watch yourself fall to the street (except off the Big Drop, where that's the point)
+  - Old town: brick tenements with a water tower, a pigeon loft, a washing line to swing off, a chimney handstand, a stairwell and a cornice. A cat naps on the roof, and the roof garden has string lights after dark
+  - Billboards: a catwalk under a giant floodlit ad, a scaffold bar, the top of a neon FIZZ sign, a big LED screen that cycles ads, and an air con unit with spinning fans
+  - Building site: a tower going up, with a crane hook to swing off (a 15 m cable: hold to pump, let go to fly onto the site office), the top I-beam, a hoist cage that rides up and down the mast, and a load of steel the crane carries back and forth. Both moving ones carry you with them
+  - Zipline: from the top deck of the building site to the hotel. Hold to ride, let go to fly. Let go over the last stretch to land on the hotel deck, or hang on to the end and the stop throws you into the pool. Scores ×1.15
+  - Hotel: a rooftop pool with a lift tower and a diving board to dive off, and a bar under a pergola: empty by day, packed with a DJ at night
+  - Skyscrapers: window cleaners' cradle going up and down, a glass crown, a helicopter hovering over a helipad (stand on its skid or hang under it, both drift as it hovers), the spire platform of the tallest tower and its roof
+  - The Big Drop: off the top of the tallest tower to the plaza 150 m below. Plenty of air for flips. Land on your feet or it's a splat
+  - Things to mess up: pigeons scatter, pots break, parasols and chairs go over, glasses fly off the bar tables, the pool floats rock, the cat bolts
+  - Old saves from the earlier city start on the Roof gap
 - **Gym**: a gymnastics arena, day (training) or night (competition, full crowd). Pick on the map card.
   - Trampolines: tap as you land to bounce higher (anything in the last 0.3 s before you touch down counts, and it never adds spin), keep holding to flip straight off that bounce, hold on the way down and through the landing to push off to the mat or foam pit, do nothing and the bounces die down until you stick it. Every flip across the bounces counts toward one combo. The bed takes you up to about 54° off upright, and a seat-drop style touchdown still bounces
   - Foam pit: land any way you like, half points
@@ -86,7 +90,7 @@ Everything is synthesised in the page with WebAudio, no sound files. Landing, wa
 - **Jump:** a soft push-off thump and a breath of air. Letting go of a bar plays a hand slip instead of the push-off, and a trampoline bounce only plays the air.
 - **Flip:** a short low swish per rotation.
 - **Bails** come from the ragdoll itself. Every limb that hits something at speed adds to the impact, and how loud and heavy it sounds depends on how much energy went in, so a flop from standing height is a dull slap and a rooftop drop is a proper thud. Hits within 70 ms merge into one.
-- **Surfaces** sound different. Concrete and asphalt have grit, gym floors and planks knock like wood, containers, dumpsters, signs and city bars ring like metal, mats and the vault horse are muffled, and the trampoline bed twangs. Gym bars count as wood. Sand lands with a dull shff, piers, huts and boardwalks knock like wood, and the sea plays under the beach.
+- **Surfaces** sound different. Concrete and asphalt have grit, gym floors and planks knock like wood, steel decks, cages, grates, signs and city bars ring like metal, the water tower and the hotel deck knock like wood, mats and the vault horse are muffled, and the trampoline bed twangs. Gym bars count as wood. Sand lands with a dull shff, piers, huts and boardwalks knock like wood, and the sea plays under the beach.
 - **Sliding** along the ground plays a scrape that follows how fast you're sliding.
 - **A hard hit** knocks the wind out of you, once per bail.
 - **Injuries:** a bone crack plays on hits bad enough to really hurt (at most two per bail). Cracks are tied to the Blood switch, so turning Blood off also takes them out. Foam pit landings never crack.
