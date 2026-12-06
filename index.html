@@ -1803,7 +1803,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   for(let k=0;k<uv.count;k++)uv.setXY(k,lerp(u0,u1,uv.getX(k)),lerp(v0,v1,uv.getY(k)));return g};
  /* a billboard: ad i on a steel frame, legs to the roof, raked braces behind. on the parts' roofs a catwalk and lamps too, lit after dark */
  const adB=(x,y,z,w,h,i,ry=0,o={})=>{const Bb=o.B||B,sh=!o.B,lift=o.lift??2.4,c=Math.cos(ry),s=Math.sin(ry),P=(f,b)=>[x+f*s+b*c,z+f*c-b*s],yb=y+lift,yc=yb+h/2;
-  let p=P(-.1,0);Bb.add(new THREE.BoxGeometry(w+.3,h+.3,.16),M.galv,p[0],yc,p[1],{ry,cast:sh});p=P(0,0);Bb.add(adG(w,h,i),M.ad2,p[0],yc,p[1],{ry});
+  let p=P(-.18,0);Bb.add(new THREE.BoxGeometry(w+.3,h+.3,.16),M.galv,p[0],yc,p[1],{ry,cast:sh});p=P(0,0);Bb.add(adG(w,h,i),M.ad2,p[0],yc,p[1],{ry});
   const nl=Math.max(2,Math.round(w/5)+1);for(let k=0;k<nl;k++){const b=lerp(-w/2+.5,w/2-.5,k/(nl-1)),a=P(-.3,b),bk=P(-.3-Math.min(3,h*.6),b);
    Bb.bar(M.galv,a[0],y,a[1],a[0],yb+h,a[1],sh?.1:.14,{cast:sh,seg:sh?8:5});Bb.bar(M.galv,bk[0],y,bk[1],a[0],yb+h*.4,a[1],.06,{seg:5})}
   if(!sh)return;p=P(.45,0);Bb.add(new THREE.BoxGeometry(w,.06,.8),M.grate,p[0],yb-.1,p[1],{ry});
@@ -1864,9 +1864,10 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  for(let j=GZ0;j<GZ1;j++)BG.add(uvS(new THREE.PlaneGeometry(14,64*(GX1-GX0)).rotateX(-PI/2).rotateY(PI/2),1,64*(GX1-GX0)/8),M.road,64*(GX0+GX1)/2-32,.06,64*j+32);
  for(let i=GX0;i<GX1;i++)for(let j=GZ0;j<GZ1;j++)BG.add(uvS(new THREE.PlaneGeometry(14,14).rotateX(-PI/2),3.5,3.5),M.asph,64*i+32,.09,64*j+32);
  /* blocks, some joined into long ones over the street between them */
- const JOIN=[[-217,-103,39,89],[-89,-39,-25,89],[39,89,-89,25],[231,345,-153,-103],[167,231,-153,-103]];
+ /* the last one is the Big Drop's plaza: it runs on over the street beside it, so no cars cross where you land */
+ const JOIN=[[-217,-103,39,89],[-89,-39,-25,89],[39,89,-89,25],[231,345,-153,-103],[167,231,-166,-103]];
  const slab=(x0,x1,z0,z1,mt)=>{const w=x1-x0+1,d=z1-z0+1;BG.add(uvS(new THREE.BoxGeometry(w,.16,d),w/4,d/4),mt||M.pave,(x0+x1)/2,.08,(z0+z1)/2)};
- for(const j of JOIN)slab(...j,j[2]===-153&&j[0]===167?M.pave:undefined);
+ for(const j of JOIN)slab(...j,j[0]===167?M.pave:undefined);
  const inJ=(x,z)=>JOIN.some(j=>x>j[0]-1&&x<j[1]+1&&z>j[2]-1&&z<j[3]+1);
  /* who's using a block. heroes build their own, LOW are kept under the zipline */
  const HERO=[[-217,-103,39,89],[-89,-60,-25,89],[39,89,-89,25],[167,217,-25,25],[231,345,-153,-120],[167,240,-153,-103]],LOW=[[103,153,-25,25,46]];
@@ -1892,8 +1893,9 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    /* some towers wear an ad across one face: the face the nearest part looks at, if the tower is out in front of it */
    {let bA=null,bd=260;for(const A of [A0,A1,A2,A3,A4,A5]){const dx=cx-A.o[0],dz=cz-A.o[1],c=Math.cos(A.yaw),s2=Math.sin(A.yaw),lz=dx*s2+dz*c,d=Math.hypot(dx,dz);if(lz<-30&&d<bd){bd=d;bA=A}}
     if(bA&&q3()<.45){const fx=Math.sin(bA.yaw),fz=Math.cos(bA.yaw),ax=Math.abs(fx)>Math.abs(fz),sg=ax?Math.sign(fx):Math.sign(fz),fw=ax?tz1-tz0:tx1-tx0,w=Math.min(fw-3,32),hh=w/2,i=q3()*16|0;
-     if(w>12&&h-pod>hh+10){const yc=clamp(h*Q(.55,.72),pod+hh/2+4,h-hh/2-3),ry=ax?sg*PI/2:sg>0?0:PI,px=ax?(sg>0?tx1:tx0)+sg*.14:cx,pz=ax?cz:(sg>0?tz1:tz0)+sg*.14;
-      BG.add(new THREE.BoxGeometry(w+.6,hh+.6,.12),M.iron,px-(ax?sg*.06:0),yc,pz-(ax?0:sg*.06),{ry});BG.add(adG(w,hh,i),M.ad2,px,yc,pz,{ry})}}}}
+     if(w>12&&h-pod>hh+10){const yc=clamp(h*Q(.55,.72),pod+hh/2+4,h-hh/2-3),ry=ax?sg*PI/2:sg>0?0:PI,px=ax?(sg>0?tx1:tx0)+sg*.22:cx,pz=ax?cz:(sg>0?tz1:tz0)+sg*.22;
+      /* the frame's face 8 cm behind the ad: these are seen from a few hundred metres, where anything closer flickers through */
+      BG.add(new THREE.BoxGeometry(w+.6,hh+.6,.12),M.iron,px-(ax?sg*.14:0),yc,pz-(ax?0:sg*.14),{ry});BG.add(adG(w,hh,i),M.ad2,px,yc,pz,{ry})}}}}
   else{bld(x0,x1,z0,z1,h,mt,t,{B:BG,par:(v=>zip?.3:v)(s==='b'?R2(.6,1.2):.7),roof:s==='b'?M.tar:pick([M.gravel,M.memb])});
    const near=Math.hypot(cx-60,cz-40)<380;if(!near)continue;
    if(q3()<.16&&x1-x0>13&&z1-z0>13&&h<72){const sd=q3()*4|0,ry=sd*PI/2,w=Math.min(12,(sd%2?z1-z0:x1-x0)-6),i=q3()*16|0,px=sd===1?x1-3.5:sd===3?x0+3.5:cx,pz=sd===0?z1-3.5:sd===2?z0+3.5:zip?cz-10:cz;adB(px,h,pz,w,w*.42,i,ry,{B:BG,lift:Q(1.5,4)})}
@@ -2610,7 +2612,8 @@ const canTurn=()=>mode==='free'&&S.inf&&st==='ready'&&!replay&&spot&&spot.t!=='b
 function turnAround(){if(!canTurn())return;const t=spot.t,x=ch.foot.x,y=ch.foot.y;turnRound();ch.ph+=PI;sfx.click();
  if(t==='rail'){spot={t:'rail',x:.5-spot.x,y:spot.y,bx:0,by:0};INFM=1;resetCh(1)}
  else if(t==='tramp'){spot={t:'tramp',x:-spot.x,y:spot.y,bx:0,by:0};INFM=1;resetCh(1)}
- else nextSpot(-x,y,footBox(-x,y));
+ /* the world just flipped under you: stand where you now are before looking for the edge ahead, or a walk to it starts from the old, unflipped spot */
+ else{ch.foot.set(-x,y,0);nextSpot(-x,y,footBox(-x,y))}
  step(0);for(let i=0;i<15;i++){Wr[i].copy(W[i]);Wp[i].copy(W[i])}aOn=false}
 function infSync(){const b=$('#infB');b.classList.toggle('on',!!S.inf);b.setAttribute('aria-pressed',S.inf?'true':'false')}
 function infSet(v){S.inf=v?1:0;save();infSync();tip(v?'Infinite mode<small>Land it and carry on from there</small>':'Infinite mode off');
@@ -3359,14 +3362,18 @@ function updCam(dt){let sp=3.2;
  if(mode==='free'&&curMap&&curMap.room){const r=curMap.room,k=RV?-1:1;gp.x=k*clamp(k*gp.x,r[0]+1,r[1]-1);gp.y=clamp(gp.y,.6,r[2]-4);gp.z=k*Math.min(k*gp.z,r[3]-1)}
  {const fv=mode==='free'&&S.ccam&&!replay&&st!=="menu"?ccFov():baseFov;if(cam.fov!==fv){cam.fov=fv;cam.updateProjectionMatrix()}}
  /* fly-over between parts of the beach: a quick arc up and over from where the camera was, in this part's own frame */
- if(fly&&!replay&&!camSnap){fly.t+=dt;const u=ease(Math.min(1,fly.t/fly.T));camP.lerpVectors(fly.p,gp,u);camP.y+=fly.h*Math.sin(PI*u);camL.lerpVectors(fly.l,gl,u);camL.y+=fly.h*.35*Math.sin(PI*u);if(fly.t>=fly.T)fly=null}
+ const shS=camSnap;if(fly&&!replay&&!camSnap){fly.t+=dt;const u=ease(Math.min(1,fly.t/fly.T));camP.lerpVectors(fly.p,gp,u);camP.y+=fly.h*Math.sin(PI*u);camL.lerpVectors(fly.l,gl,u);camL.y+=fly.h*.35*Math.sin(PI*u);if(fly.t>=fly.T)fly=null}
  else{const k=camSnap?1:1-Math.exp(-dt*sp);camP.lerp(gp,k);camL.lerp(gl,k);fly=null}camSnap=false;
  /* the near plane sits a tenth of the way to what we're looking at (never closer than you are). depth precision far off goes with it,
     so roads and roofs a few hundred metres away don't flicker */
  {const nr=clamp(camP.distanceTo(camL)*.1,.1,1);if(Math.abs(nr-cam.near)>.02){cam.near=nr;cam.updateProjectionMatrix()}}ckV+=(-180*ckY-16*ckV)*dt;ckY+=ckV*dt;if(!DBG.cam){cam.position.copy(camP);cam.position.y+=ckY;cam.lookAt(_ck.copy(camL).setY(camL.y+ckY*.8))}sky.position.copy(camP);
- keyFollow(shAim())}
+ keyFollow(shAim(shS?1:dt))}
 /* in the city the shadow is centred halfway between you and the roof under you, so the roof you're about to land on has its shadows */
-const _sa=new V3();function shAim(){_sa.copy(Wd[2]);if(KD>1&&mode==='free'){const x=ch.P.x,y=Wd[2].y;let f=-1e9;for(const b of CB)if(b.x0<x&&b.x1>x&&b.top<=y+.3&&b.top>f)f=b.top;if(f<-1e8)f=lowAt(x);_sa.y-=clamp(y-f,0,90)*.5}return _sa}
+/* the city's shadow box is aimed partway down toward the floor below you, so a roof under a swing has its shadows, not just the air round you.
+   never more than 18 m down (so you and everything round you stay inside it), and eased, so stepping off a 150 m tower doesn't throw the box
+   down a whole skyscraper in one frame and take the shadows round it with it */
+const _sa=new V3();let shD=0;function shAim(dt){_sa.copy(Wd[2]);let tg=0;if(KD>1&&mode==='free'){const x=ch.P.x,y=Wd[2].y;let f=-1e9;for(const b of CB)if(b.x0<x&&b.x1>x&&b.top<=y+.3&&b.top>f)f=b.top;if(f<-1e8)f=lowAt(x);tg=Math.min(18,clamp(y-f,0,90)*.5)}
+ shD+=(tg-shD)*Math.min(1,dt*2.5);_sa.y-=shD;return _sa}
 
 /* ---------- ui visibility ---------- */
 let uiKey='',slotOn=[false,1];function ui(){const inGame=$('#menu').hidden,cardOpen=!$('#cardWrap').hidden||!$('#setWrap').hidden,k=[mode,st,!!replay,!!lastRec,cardOpen,inGame,S.inf,spot&&spot.t].join();if(k===uiKey)return;uiKey=k;
