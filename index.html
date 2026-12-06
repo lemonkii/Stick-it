@@ -924,10 +924,11 @@ function beachH(x,z){const n=vnoise(x*.07,0,z*.07)-.5,n2=vnoise(x*.21,3,z*.21)-.
  up(sst(56,66,z)*sst(-18,-12,x)*sst(16,10,x),7+Math.max(0,z-72)*.3+n*2);
  /* dunes: flat-topped where the lifeguard part's line crosses them, rolling everywhere else */
  {const near=sst(3,9,Math.abs(x-30)),zf=30+(2.6*Math.sin(x*.13)+1.6*Math.sin(x*.31+1))*near,H=4.2+(1.1*Math.sin(x*.19+z*.05)+.7*Math.sin(x*.41+1.3+z*.23)+1.6*n)*near;
-  let v=.8+(H-.8)*sst(zf-1.8,zf+.3,z);const bk=sst(56,68,z);v=lerp(v,3.5+Math.max(0,z-68)*.3+n*3,bk);up(sst(10,16,x)*sst(96,88,x)*sst(26,28,z),v)}
+  /* on the line the face is a 0.2 m scarp exactly where the physics drops (the ground mesh has extra rows there), so nothing sinks into it */
+  let v=.8+(H-.8)*sst(zf-lerp(.2,1.8,near),zf+.3*near,z);const bk=sst(56,68,z);v=lerp(v,3.5+Math.max(0,z-68)*.3+n*3,bk);up(sst(10,16,x)*sst(96,88,x)*sst(26,28,z),v)}
  /* high ground: behind the headland and the cove, the cove's west cliff top, and its east cliffs */
  const hi=12+2.5*n+Math.max(0,z-40)*.18,bay=sst(172,180,x)*sst(244,236,x)*sst(38,30,z);
- up(sst(86,98,x)*sst(8,18,z)*(1-bay),hi);up(sst(136,144,x)*sst(173.4,171.4,x)*sst(-40,-32,z),11.5+n2*.4);up(sst(243.2,245.4,x)*sst(-66,-56,z),14+2*n);
+ up(sst(86,98,x)*sst(8,18,z)*(1-bay),hi);{const cb=3.5*sst(12,8,Math.abs(z+20));up(sst(136,144,x)*sst(173.4-cb,171.4-cb,x)*sst(-40,-32,z),11.5+n2*.4)}up(sst(243.2,245.4,x)*sst(-66,-56,z),14+2*n);
  return h+(h>.85&&h<6?n2*.25:0)}
 /* colour of the ground: wet and dry sand, sea floor, dune grass, fields and cliff tops */
 function beachCol(x,z,h,c){const n=vnoise(x*.13,7,z*.13),n2=vnoise(x*.5,9,z*.5);
@@ -1035,10 +1036,12 @@ function buildBeach(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=
   bar(mt,ax,y+1.05,az,qx,y1+1.05,qz,.045);bar(mt,ax,y+.55,az,qx,y1+.55,qz,.03)};
 
  /* ---- the ground ---- */
- {const X0=-210,X1=310,Z0=-150,Z1=160,S2=2.5,nx=(X1-X0)/S2|0,nz=(Z1-Z0)/S2|0,N=(nx+1)*(nz+1),P=new Float32Array(N*3),C=new Float32Array(N*3),U=new Float32Array(N*2),H=new Float32Array(N),c=new THREE.Color(),ix=[];
-  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const k=j*(nx+1)+i,x=X0+i*S2,z=Z0+j*S2,h=beachH(x,z);H[k]=h;P[k*3]=x;P[k*3+1]=h;P[k*3+2]=z;U[k*2]=x/3;U[k*2+1]=z/3}
-  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const k=j*(nx+1)+i,x=X0+i*S2,z=Z0+j*S2,h=H[k],gx=(H[i<nx?k+1:k]-H[i>0?k-1:k])/(2*S2),gz=(H[j<nz?k+nx+1:k]-H[j>0?k-nx-1:k])/(2*S2),sl=Math.hypot(gx,gz);
-   beachCol(x,z,h,c);if(sl>.65&&h>1){const n=vnoise(x*.3,5,z*.3);c.lerp(_cg.setRGB(.5+.1*n,.47+.08*n,.41+.06*n),clamp((sl-.65)*1.6,0,1))}C[k*3]=c.r;C[k*3+1]=c.g;C[k*3+2]=c.b}
+ {const X0=-210,X1=310,Z0=-150,Z1=160,S2=2.5,nx=(X1-X0)/S2|0,ZS=[];for(let z=Z0;z<=Z1+1e-6;z+=S2)ZS.push(z);
+  /* extra rows where the lifeguard part's dune drops, so its scarp can be as sharp as the physics */
+  ZS.push(29.8,29.9);ZS.sort((a,b)=>a-b);const nz=ZS.length-1,N=(nx+1)*(nz+1),P=new Float32Array(N*3),C=new Float32Array(N*3),U=new Float32Array(N*2),H=new Float32Array(N),c=new THREE.Color(),ix=[];
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const k=j*(nx+1)+i,x=X0+i*S2,z=ZS[j],h=beachH(x,z);H[k]=h;P[k*3]=x;P[k*3+1]=h;P[k*3+2]=z;U[k*2]=x/3;U[k*2+1]=z/3}
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const k=j*(nx+1)+i,x=X0+i*S2,z=ZS[j],h=H[k],gx=(H[i<nx?k+1:k]-H[i>0?k-1:k])/(2*S2),gz=(H[j<nz?k+nx+1:k]-H[j>0?k-nx-1:k])/(ZS[Math.min(nz,j+1)]-ZS[Math.max(0,j-1)]),sl=Math.hypot(gx,gz);
+   beachCol(x,z,h,c);/* the dune scarp is packed, darker sand, not rock */if(sl>.65&&h<6&&Math.abs(x-30)<12&&z>26&&z<34)c.multiplyScalar(lerp(1,.84,clamp(sl-.65,0,1)));else if(sl>.65&&h>1){const n=vnoise(x*.3,5,z*.3);c.lerp(_cg.setRGB(.5+.1*n,.47+.08*n,.41+.06*n),clamp((sl-.65)*1.6,0,1))}C[k*3]=c.r;C[k*3+1]=c.g;C[k*3+2]=c.b}
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+1,d=a+nx+1,e=d+1;ix.push(a,d,b,b,d,e)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(ix);g.computeVertexNormals();
   const t=new THREE.Mesh(g,M.terrain);t.receiveShadow=true;world.add(t)}
@@ -1065,7 +1068,7 @@ function buildBeach(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=
  for(let i=0;i<150;i++){const x=R2(-20,300),z=R2(-30,140),h=beachH(x,z);if(h<6||vnoise(x*.05,2,z*.05)<.42)continue;const s=R2(.9,2.2);
   if(r()<.55){B.add(new THREE.IcosahedronGeometry(s,0),pick([M.green,M.dgreen]),x,h+s*.5,z,{sy:.75,ry:r()*3,cast:1})}
   else{bar(M.bark,x,h-.2,z,x,h+s*1.5,z,.14);B.add(new THREE.ConeGeometry(s*.9,s*3.2,7),M.dgreen,x,h+s*2.4,z,{cast:1})}}
- for(let i=0;i<700;i++){const x=R2(10,96),z=R2(29,80),h=beachH(x,z);if(h<1.6||Math.abs(x-30)<3.5&&z<34||vnoise(x*.2,4,z*.2)<.45)continue;for(let k=0;k<4;k++){const s=R2(.3,.6);B.add(new THREE.ConeGeometry(s*.1,s*1.5,4),M.grass,x+R2(-.4,.4),h+s*.6,z+R2(-.4,.4),{rx:R2(-.35,.35),rz:R2(-.35,.35)})}}
+ for(let i=0;i<700;i++){const x=R2(10,96),z=R2(29,80),h=beachH(x,z);if(h<1.6||Math.abs(x-30)<3.5&&z<34||vnoise(x*.2,4,z*.2)<.45||Math.abs(beachH(x,z+.6)-beachH(x,z-.6))>.5)continue;for(let k=0;k<4;k++){const s=R2(.3,.6);B.add(new THREE.ConeGeometry(s*.1,s*1.5,4),M.grass,x+R2(-.4,.4),h+s*.6,z+R2(-.4,.4),{rx:R2(-.35,.35),rz:R2(-.35,.35)})}}
 
  /* ---- the promenade: a stone sea wall with the prom on top, the ice cream kiosk, the pier gate, and the terrace cafe a step down ---- */
  frame(A0);
@@ -1166,7 +1169,8 @@ function buildBeach(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=
  for(const [x,z,rr] of [[10,-3.5,.8],[14,3.2,.6],[-12,-4,.9]])B.add(new THREE.CircleGeometry(rr,14).rotateX(-PI/2),M.tide,x,(x<0?2.4:1.4)+.006,z);
  ub(16,5.18,3.6,2,M.stone,32,-.51,0,{cast:1});ub(16,.12,3.6,2,M.stone,32,2.14,0);for(const x of [26,30,34,38])for(const z of [-1.5,1.5])cy(.14,.17,.4,M.iron,x,2.4,z);
  for(const z of [1.95,2.6])bar(M.chrome,39.3,-1.2,z,39.3,2.9,z,.03);
- {const lx=66;for(let k=0;k<6;k++)cy(lerp(3,2.6,(k+1)/6),lerp(3,2.6,k/6),2.1,k%2?M.red:M.white,lx,2.6+k*2.1+1.05,0,{cast:1},28);
+ {const lx=66;/* the tower stops just under the gallery floor; sharing its top made the two flicker */
+  for(let k=0;k<6;k++)cy(lerp(3,2.6,(k+1)/6),lerp(3,2.6,k/6),2.05,k%2?M.red:M.white,lx,2.6+k*2.05+1.025,0,{cast:1},28);
   B.add(new THREE.PlaneGeometry(1.1,2),M.black,lx,3.6,3.01);B.add(new THREE.PlaneGeometry(.5,.8),M.black,lx,7.5,2.86);B.add(new THREE.PlaneGeometry(.5,.8),M.black,lx,11.6,2.72);
   cy(4.2,4.2,.3,M.iron,lx,15.05,0,{cast:1},32);
   for(let a=7.5;a<360;a+=15){const t=a*PI/180,u=(a+15)*PI/180,x=lx+3.95*Math.cos(t),z=3.95*Math.sin(t);bar(M.iron,x,15.2,z,x,16.25,z,.03);for(const [y,rr] of [[16.25,.045],[15.75,.03]])bar(M.iron,x,y,z,lx+3.95*Math.cos(u),y,3.95*Math.sin(u),rr)}
@@ -1281,9 +1285,13 @@ function buildBeach(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L,3));const pm=M.glowP.clone();pm.size=.9;pm.color.set(0xffe0a0);W.add(new THREE.Points(g,pm))}
   BCH.wheel=W}
  const hull=(L,Wd,D,c,cab,mast)=>{const list=[[new THREE.SphereGeometry(1,16,8,0,TAU,PI/2,PI/2).scale(L/2,D,Wd/2),c],[new THREE.CylinderGeometry(1,1,.12,16,1).scale(L/2,1,Wd/2).translate(0,.04,0),0xe8dcc0]];
+  /* an open rowboat: a raised rim, a wooden inside, two seats and the oars shipped */
+  if(!cab&&!mast){list[1][1]=0x9a6b42;list.push([new THREE.TorusGeometry(1,.07,6,28).rotateX(PI/2).scale(L/2,1,Wd/2).translate(0,.12,0),c]);
+   for(const x of [-L*.16,L*.14])list.push([new THREE.BoxGeometry(.26,.06,Wd*.9).translate(x,.2,0),0xc89a64]);
+   for(const z of [-.12,.12])list.push([new THREE.CylinderGeometry(.03,.03,L*.8,6).rotateZ(PI/2).translate(.1,.26,z),0xc89a64],[new THREE.BoxGeometry(.5,.02,.16).translate(.1+L*.4,.26,z),0xc89a64])}
   if(cab)list.push([new THREE.BoxGeometry(L*.3,.9,Wd*.7).translate(-L*.08,.55,0),0xffffff],[new THREE.BoxGeometry(L*.31,.08,Wd*.72).translate(-L*.08,1.02,0),0x2f6fd8]);
   if(mast){list.push([new THREE.CylinderGeometry(.05,.06,mast,6).translate(L*.08,mast/2,0),0xdddddd]);const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute([L*.1,.5,0,L*.1,mast*.95,0,-L*.38,.6,0,L*.06,.5,0,L*.06,mast*.8,0,L*.48,.55,0],3));sg.computeVertexNormals();list.push([sg,0xfaf8f0])}
-  const mm=new THREE.Mesh(cmerge(list),mast?M.flag:M.paint);mm.castShadow=true;return mm};
+  const mm=new THREE.Mesh(cmerge(list),mast?M.flag:M.paint);mm.castShadow=true;mm.userData.fb=D*.3+.06;return mm};
  const boat=(x,z,ry,mm,mv)=>{mm.position.set(x,0,z);mm.rotation.y=ry;world.add(mm);BCH.boats.push(Object.assign({m:mm,x,z,ry,ph:rq()*TAU},mv||{}))};
  {let w=WP(A6,28,0,-4.6);boat(w.x,w.z,A6.yaw,hull(5,1.9,.75,0x2f6fd8,1));w=WP(A6,35.5,0,-4.8);boat(w.x,w.z,A6.yaw+.1,hull(4.2,1.7,.65,0xd8392f,1));w=WP(A7,12,0,-9);boat(w.x,w.z,.6,hull(3.2,1.3,.5,0xf4f4f0));
   boat(60,-70,.4,hull(6,2.2,.85,0x27a37a,1));boat(-110,-58,-.3,hull(5,1.9,.75,0xf2c12e,1));boat(-140,-170,0,hull(5,1.6,.6,0xffffff,0,8),{sail:1,sp:2.4});boat(150,-120,PI,hull(4.6,1.5,.55,0xffffff,0,7),{sail:1,sp:-1.8})}
@@ -1472,7 +1480,7 @@ function beachFrame(dt){if(!BCH)return;const gdt=replay||paused?dt:dt*tScale(),t
  for(const k of BCH.kites){const p=k.p,an=_bq.set(p.x,p.y+1.6,p.z),kp=_ba.set(an.x+Math.sin(t*.37+k.ph)*6,an.y+19+2.4*Math.sin(t*.8+k.ph),an.z-15+2*Math.cos(t*.3+k.ph));
   k.k.position.copy(kp);k.k.lookAt(an);k.k.rotateZ(Math.sin(t*1.1+k.ph)*.4);p.kp=p.kp||new V3();p.kp.copy(kp);const a=k.ln.geometry.attributes.position;a.setXYZ(0,an.x+.25,an.y+.15,an.z-.2);a.setXYZ(1,kp.x,kp.y-.4,kp.z);a.needsUpdate=true}
  if(BCH.wheel){BCH.wheel.rotation.z+=gdt*.09;for(const g of BCH.gond)g.rotation.z=-BCH.wheel.rotation.z+Math.sin(t*.8+g.position.x)*.03}
- for(const b of BCH.boats){if(b.sail){b.x+=b.sp*gdt;if(b.x>460)b.x=-420;if(b.x<-420)b.x=460;b.m.position.x=b.x}b.m.position.y=Math.sin(t*1.05+b.ph)*.09-.04;b.m.rotation.z=Math.sin(t*.9+b.ph)*.04;b.m.rotation.x=Math.sin(t*.7+b.ph*2)*.025}
+ for(const b of BCH.boats){if(b.sail){b.x+=b.sp*gdt;if(b.x>460)b.x=-420;if(b.x<-420)b.x=460;b.m.position.x=b.x}/* floats with some freeboard; the bob and roll never take the deck under */b.m.position.y=b.m.userData.fb+Math.sin(t*1.05+b.ph)*.05;b.m.rotation.z=Math.sin(t*.9+b.ph)*.04;b.m.rotation.x=Math.sin(t*.7+b.ph*2)*.025}
  if(BCH.buoyM){BCH.buoys.forEach((b,i)=>{_mm.makeTranslation(b.x,.08+.07*Math.sin(t*1.3+b.ph),b.z);BCH.buoyM.setMatrixAt(i,_mm)});BCH.buoyM.instanceMatrix.needsUpdate=true}
  for(const s of BCH.sway){if(s.rope){s.g.rotation.z=Math.sin(t*.9+s.ph)*.05;s.g.rotation.x=Math.sin(t*.6+s.ph)*.03}else{s.g.rotation.z=Math.sin(t*.8+s.ph)*.05;s.g.rotation.x=Math.sin(t*.6+s.ph*1.3)*.04}}
  if(BCH.beam)BCH.beam.rotation.y+=gdt*.5;
