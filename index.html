@@ -644,7 +644,7 @@ const CITY=[
   b:[{x0:-14,x1:4,top:58,k:'deck',z:[-35,9]},{x0:22,x1:30,top:58,k:'deck',z:[-35,9]},{x0:4,x1:22,top:58,k:'deck',z:[-35,-3.5]},{x0:4,x1:22,top:58,k:'deck',z:[3.5,9]},
    {x0:-13,x1:-6,top:61.3,bot:60.9,k:'pergola',z:[-6,3]},{x0:-4,x1:.5,top:62.6,k:'housing',z:[-5,2]},{x0:1,x1:4.6,top:58.5,bot:58.3,k:'board',z:[-.35,.35]}],
   water:[{x0:4,x1:22,top:57.6,bot:55.4,z:[-3.5,3.5]}],
-  spots:[{n:'Bar roof',t:'edge',x:-6,y:61.3},{n:'Lift tower',t:'edge',x:.5,y:62.6,lbl:'pool dive',wet:1},{n:'Diving board',t:'spring',x:4.3,y:58.5,lbl:'pool dive',wet:1}]},
+  spots:[{n:'Pergola',t:'edge',x:-6,y:61.3},{n:'Lift tower',t:'edge',x:.5,y:62.6,lbl:'pool dive',wet:1},{n:'Diving board',t:'spring',x:4.3,y:58.5,lbl:'pool dive',wet:1}]},
  {a:'Skyscrapers',o:[290,-150],yaw:PI,
   b:[{x0:-55,x1:-12,top:140,k:'roof',z:[-30,3]},{x0:-11.75,x1:-10.1,top:127.6,bot:127.3,k:'cage',z:[-3.4,3.4],id:'cradle'},
    {x0:-7.8,x1:22,top:126,k:'roof',z:[-30,3]},{x0:-6,x1:0,top:131,k:'glass',z:[-5,2.2]},{x0:2,x1:18,top:127.4,bot:127,k:'helipad',z:[-8,8]},
@@ -1910,7 +1910,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   add(new THREE.CylinderGeometry(.015,.015,.3,6),M.iron,0,-.2,0);add(new THREE.CylinderGeometry(.022,.022,.56,8),M.black,0,-.34,0,PI/2);
   world.add(g);BCH.zip={g,s,A:A3,ax:s.zux,ay:s.zuy}}
 
- /* ======== Hotel: a pool on the roof, a bar under a pergola, a lift tower to dive off, loungers, the sign ======== */
+ /* ======== Hotel: a pool on the roof, a pergola and a lift tower to dive off, a bar out on the deck, loungers, the sign ======== */
  frame(A4);
  {B.add(wallG(44,58,44,12,0,0),M.htl,8,29,-13,{cast:1});
   for(const [x0,x1,z0,z1] of [[-14,4,-35,9],[22,30,-35,9],[4,22,-35,-3.5],[4,22,3.5,9]])B.add(uvS(new THREE.PlaneGeometry(x1-x0,z1-z0).rotateX(-PI/2),(x1-x0)/2.4,(z1-z0)/2.4),BMs.plank,(x0+x1)/2,58.004,(z0+z1)/2);
@@ -1925,13 +1925,26 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   /* glass round the edge with a rail on top, open where the line runs off the ends */
   const glassRun=(ax,az,qx,qz)=>{const L=Math.hypot(qx-ax,qz-az);B.add(new THREE.BoxGeometry(L,1.05,.03),M.glassP,(ax+qx)/2,58.55,(az+qz)/2,{ry:-Math.atan2(qz-az,qx-ax)});bar(BMs.chrome,ax,59.1,az,qx,59.1,qz,.03)};
   glassRun(-13.9,-34.9,29.9,-34.9);glassRun(-13.9,-34.9,-13.9,-6.5);glassRun(29.9,-34.9,29.9,-6.5);glassRun(-13.9,8.9,29.9,8.9);
-  /* the bar: pergola, counter, shelves of bottles, stools, high tables, lights along the beams */
+  /* a pergola by the lift tower to jump from, a lounge under it: two sofas and a low table, lights along the beams */
   for(const x of [-12.8,-6.2])for(const z of [-5.8,2.8])bx(.25,2.9,.25,M.dwood,x,59.45,z,{cast:1});B.add(ubox(7,.4,9,2.4),BMs.plank,-9.5,61.1,-1.5,{cast:1});for(const z of [-5.8,2.8])bx(7.2,.22,.22,M.dwood,-9.5,60.79,z);
-  B.add(new THREE.PlaneGeometry(3,.66),M.signBar,-9.5,60.35,2.93);bar(M.iron,-10.8,60.68,2.92,-10.8,60.9,2.92,.01);bar(M.iron,-8.2,60.68,2.92,-8.2,60.9,2.92,.01);
-  bx(5.4,1.1,.7,M.dwood,-9.5,58.55,-4.6,{cast:1});bx(5.6,.06,.85,M.stone,-9.5,59.13,-4.6);bx(5.4,.05,.3,M.dwood,-9.5,59.75,-5.7);bx(5.4,.05,.3,M.dwood,-9.5,60.25,-5.7);
-  {const L=[],cols=[0x2a8a3a,0x7a3a14,0xd8e8f0,0x3a2a6a,0xc89a2a,0x8a1a2a];for(let i=0;i<22;i++){const x=-12+i*.24,y=i<11?59.78:60.28,h=R2(.22,.34);L.push([new THREE.CylinderGeometry(.035,.04,h,6).translate(x,y+h/2,-5.7),pick(cols)])}
-   const bm=new THREE.Mesh(cm(L),M.paint);AG[4].add(bm)}
+  {const sofa=(x,z,ry)=>{const c=Math.cos(ry),s=Math.sin(ry),o=(f,b)=>[x+f*s+b*c,z+f*c-b*s],cu={ry,c:new THREE.Color(0xe9e4da)};
+    let q=o(0,0);bx(3,.3,.85,M.dwood,q[0],58.15,q[1],{ry,cast:1});q=o(.03,0);bx(2.8,.14,.75,M.paint,q[0],58.37,q[1],cu);q=o(-.35,0);bx(3,.6,.16,M.dwood,q[0],58.6,q[1],{ry,cast:1});
+    q=o(-.22,0);bx(2.8,.36,.1,M.paint,q[0],58.62,q[1],cu);for(const e of [-1.43,1.43]){q=o(0,e);bx(.14,.5,.85,M.dwood,q[0],58.25,q[1],{ry})}};
+   sofa(-9.6,-4.9,0);sofa(-12.15,-1.4,PI/2);bx(1.6,.06,.9,M.dwood,-9.6,58.4,-2.2,{cast:1});for(const [a,b] of [[-.7,-.35],[.7,-.35],[-.7,.35],[.7,.35]])bx(.06,.37,.06,M.dwood,-9.6+a,58.185,-2.2+b)}
   for(let i=0;i<14;i++){const t=i/13;bx(.06,.08,.06,M.bulb,lerp(-12.9,-6.1,t),60.55-.12*Math.sin(t*PI),2.95);bulb(lerp(-12.9,-6.1,t),60.55-.12*Math.sin(t*PI),2.95);bx(.06,.08,.06,M.bulb,-6.05,60.55-.12*Math.sin(t*PI),lerp(2.8,-5.8,t));bulb(-6.05,60.55-.12*Math.sin(t*PI),lerp(2.8,-5.8,t))}
+  /* the bar, on the deck just behind the pool where you can see it from the tower and the board, clear of the zipline's landing (x 8):
+     a slatted pergola, the counter with its taps, a back bar with shelves of bottles, its sign standing on the front beam, lights round the beams */
+  {const cx=17,X0=12.2,X1=21.8,Zf=-8.6,Zb=-15.2,cz=(Zf+Zb)/2;
+   for(const x of [X0,15.4,18.6,X1])bx(.25,2.9,.25,M.dwood,x,59.45,Zf,{cast:1});for(const x of [X0,cx,X1])bx(.25,2.9,.25,M.dwood,x,59.45,Zb,{cast:1});
+   for(const z of [Zf,Zb])bx(9.9,.22,.22,M.dwood,cx,60.79,z,{cast:1});for(const x of [X0,X1])bx(.22,.22,6.4,M.dwood,x,60.79,cz,{cast:1});
+   for(let x=X0+.3;x<X1-.1;x+=.6)bx(.07,.18,7.1,M.dwood,x,60.99,cz,{cast:1});
+   bx(2.84,.7,.05,M.dwood,cx,61.6,Zf-.02,{cast:1});B.add(new THREE.PlaneGeometry(2.7,.6),M.signBar,cx,61.6,Zf+.02);for(const x of [cx-1.1,cx+1.1])bar(M.iron,x,60.9,Zf-.02,x,61.26,Zf-.02,.02);
+   bx(6.4,1.1,.7,M.dwood,cx,58.55,-13.5,{cast:1});bx(6.6,.06,.85,M.stone,cx,59.13,-13.5);for(const x of [cx-.6,cx,cx+.6]){bar(BMs.chrome,x,59.16,-13.68,x,59.46,-13.68,.022);bx(.05,.05,.16,M.black,x,59.42,-13.6)}
+   bx(6.4,.9,.45,M.dwood,cx,58.45,-14.9,{cast:1});bx(6.6,1.95,.05,M.dwood,cx,59.88,-15.17);for(const y of [59.75,60.25])bx(6.4,.05,.3,M.dwood,cx,y,-14.98);
+   const L=[],cols=[0x2a8a3a,0x7a3a14,0xd8e8f0,0x3a2a6a,0xc89a2a,0x8a1a2a];for(const y of [59.78,60.28])for(let k=0;k<15;k++){const x=cx-2.95+k*.42+R2(-.06,.06),h=R2(.22,.34);L.push([new THREE.CylinderGeometry(.035,.04,h,6).translate(x,y+h/2,-14.98),pick(cols)])}
+   const bm=new THREE.Mesh(cm(L),M.paint);AG[4].add(bm);
+   const sag=t=>60.55-.12*Math.sin(t*PI);for(let i=0;i<18;i++){const t=i/17,x=lerp(X0+.1,X1-.1,t);bx(.06,.08,.06,M.bulb,x,sag(t),Zf+.15);bulb(x,sag(t),Zf+.15)}
+   for(const x of [X0-.15,X1+.15])for(let i=1;i<12;i++){const t=i/11,z=lerp(Zf,Zb,t);bx(.06,.08,.06,M.bulb,x,sag(t),z);bulb(x,sag(t),z)}}
   /* the lift tower you dive from, a door, a ladder; the diving board on its stand */
   ub(4.5,4.45,7,2,M.white,-1.75,60.225,-1.5,{cast:1});bx(4.62,.15,7.12,M.stone,-1.75,62.525,-1.5,{cast:1});bx(1.1,2.2,.06,M.dwood,-2.4,59.1,2.03);
   for(const z of [-4.2,-3.6])bar(BMs.chrome,-4.06,58,z,-4.06,62.9,z,.025);for(let y=58.3;y<62.6;y+=.3)bar(BMs.chrome,-4.06,y,-4.2,-4.06,y,-3.6,.015);
@@ -1939,7 +1952,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   /* loungers and parasols, planters, the sign at the back */
   const lounger=(x,z,ry)=>{B.add(new THREE.BoxGeometry(1.9,.12,.68),M.white,x,58.32,z,{ry,cast:1});for(const s of [-1,1])bx(.06,.26,.6,BMs.chrome,x+s*.8*Math.cos(ry),58.13,z-s*.8*Math.sin(ry),{ry});
    B.add(new THREE.BoxGeometry(.7,.1,.66),M.paint,x-.75*Math.cos(ry),58.62,z+.75*Math.sin(ry),{ry,rz:.55,c:new THREE.Color(pick([0xf4f4f0,0x2a6ac8,0xf2c12e,0xd8392f]))})};
-  for(const x of [6,9,12,15,18])lounger(x,6.4,PI/2);for(const x of [6.5,10.5,14.5,18.5])lounger(x,-6.3,-PI/2);for(const z of [-14,-18,-22])lounger(-2,z,0);
+  for(const x of [6,9,12,15,18])lounger(x,6.4,PI/2);for(const x of [6.5,10.5])lounger(x,-6.3,-PI/2);for(const z of [-14,-18,-22])lounger(-2,z,0);
   for(const [x,z] of [[-13,-9],[-13,-13],[29,-9],[29,-16],[29,2],[29,6],[-13,6.5]]){bx(1,.8,1,M.dconc,x,58.4,z,{cast:1});B.add(new THREE.SphereGeometry(.75,9,7),M.leaf,x,59.4,z,{cast:1,sy:1.3})}
   B.add(new THREE.PlaneGeometry(14,2.6),M.signSky,8,61,-33.8);for(const x of [2,8,14])bar(M.iron,x,58,-34,x,62.2,-34,.06);
   /* down at the street: an entrance canopy, a doorman's lamp */
@@ -2022,7 +2035,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  /* the crane hook: a steel cable and a hook block, which sways when you're not on it */
  for(const s of m.spots)if(s.t==='rope'){const g=new THREE.Group(),rr=new THREE.Mesh(cylG,M.iron),hb=new THREE.Mesh(new THREE.BoxGeometry(.34,.42,.24),M.hazard),hk=new THREE.Mesh(new THREE.TorusGeometry(.12,.035,6,12,PI*1.4),M.iron);
   rr.scale.set(.02,s.L-.5,.02);rr.position.y=-(s.L-.5)/2;hb.position.y=-s.L+.42;hk.position.y=-s.L+.08;hk.rotation.z=PI*.8;rr.castShadow=hb.castShadow=true;g.add(rr,hb,hk);g.position.set(s.px,s.py,0);AG[s.ai].add(g);AREAS.ropes.push({m:g,s});BCH.sway.push({g,ph:r()*TAU,rope:1})}
- {const hb=new THREE.Mesh(new THREE.BoxGeometry(.34,.42,.24),M.hazard);hb.castShadow=true;hb.visible=false;scene.add(hb);BCH.hookB=hb;BCH.barW=WP(A4,-9.5,59,-1)}
+ {const hb=new THREE.Mesh(new THREE.BoxGeometry(.34,.42,.24),M.hazard);hb.castShadow=true;hb.visible=false;scene.add(hb);BCH.hookB=hb;BCH.barW=WP(A4,17,59,-12)}
  /* ---- people. day: the pool, the plaza, builders, cleaners. night: the bar is packed, a DJ, fewer about ---- */
  const rq=rng(m.seed*7+(day?1:dusk?2:3)),pq=a=>a[rq()*a.length|0],SK=[0xf1c9a5,0xe0ac80,0xc68a5e,0x9a6440,0x6e4428,0xf6d8bf],HR=[0x2a1d14,0x4a3020,0x8a5a2a,0xd8b060,0x1a1a1a,0xb0b0b0,0xa04020],
   CL=[0xd8392f,0x2f6fd8,0xf2c12e,0x27a37a,0xff8ab0,0xffffff,0x1c1c22,0xff7a1a,0x8b5cff,0x3dc0d0],DN=[0x2b4a7a,0x3a3a42,0xc8b48a,0x5a6b3a,0x7a2a2a],SW=[0xd8392f,0x2f6fd8,0x1c1c22,0xff8ab0,0x27a37a];
@@ -2041,12 +2054,14 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  if(!ngt){PL(A2,0,84,-10,2,'stand',HAT());PL(A2,8.3,84,-19.3,PI*.85,'crouch',HAT({keep:1}));WK(A2,-4,-14,14,-14,80,HAT());PL(A2,12,80,-22,0,'stand',HAT());
   PL(A2,19.6,60,-1.05,PI/2,'stand',HAT({keep:1,mvId:'hoist'}));PL(A2,-8,.17,-14,1,'stand',HAT());WK(A2,-12,-40,25,-40,.17,HAT());PL(A2,22,.17,-31,-1,'stand',HAT())}
  /* the hotel */
- if(day){for(let i=0;i<5;i++)PL(A4,R2(7.5,18.5),57.6,R2(-.4,.4),R2(0,TAU),rq()<.5?'swim':'tread',{swim:1,pool:1});for(const x of [6,9,15])PL(A4,x,58.4,6.4,PI/2,'lie',{swim:1});for(const x of [6.5,14.5])PL(A4,x,58.4,-6.3,-PI/2,'lie',{swim:1});
+ if(day){for(let i=0;i<5;i++)PL(A4,R2(7.5,18.5),57.6,R2(-.4,.4),R2(0,TAU),rq()<.5?'swim':'tread',{swim:1,pool:1});for(const x of [6,9,15])PL(A4,x,58.4,6.4,PI/2,'lie',{swim:1});for(const x of [6.5,10.5])PL(A4,x,58.4,-6.3,-PI/2,'lie',{swim:1});
   PL(A4,18.5,58.38,6.4,PI/2,'sit',{swim:1});PL(A4,21.5,58,-3.42,0,'edge',{swim:1})}
- if(!day){PL(A4,-9.5,58,-5.25,0,'stand',{keep:1,cT:0x1c1c22});const n=ngt?15:6;for(let i=0;i<n;i++){const x=R2(-12.4,-6.6),z=R2(-3.6,2.2);PL(A4,x,58,z,R2(0,TAU),'stand',{keep:1,dance:ngt&&rq()<.6})}
-  for(const x of [-11.4,-9.9,-8.4])PL(A4,x,58,-3.9,PI,'sitH',{h:.75,keep:ngt});if(ngt){PL(A4,10,58,-3.42,0,'edge',{keep:1});PL(A4,11.1,58,-3.42,0,'edge',{keep:1})}}
- if(ngt){BCH.dj=PL(A4,-13.15,58,-.6,PI/2,'stand',{keep:1,cT:0x1c1c22});frame(A4);bx(.8,1,1.8,M.black,-12.5,58.5,-.6,{cast:1});bx(.7,.04,1.6,M.galv,-12.5,59.02,-.6);for(const z of [-1.9,.7])bx(.5,1.2,.5,M.black,-12.6,58.6,z,{cast:1});
-  for(const z of [-1.1,-.1])cy(.13,.13,.02,M.black,-12.5,59.05,z)}
+ PL(A4,17,58,-14.3,0,'stand',{keep:1,cT:0x1c1c22});if(day)for(const x of [15.75,18.25])PL(A4,x,58,-12.8,PI,'sitH',{h:.75});
+ if(!day){const n=ngt?15:6;for(let i=0;i<n;i++){const x=R2(14.1,19.1),z=R2(-12.1,-9.1);PL(A4,x,58,z,R2(0,TAU),'stand',{keep:1,dance:ngt&&rq()<.6})}
+  for(const x of [15.75,17,19.5])PL(A4,x,58,-12.8,PI,'sitH',{h:.75,keep:ngt});PL(A4,-9.6,58,-4.75,0,'sitH',{h:.45,keep:1});PL(A4,-11.95,58,-1.4,PI/2,'sitH',{h:.45});
+  if(ngt){PL(A4,15.1,58,-14.3,0,'stand',{keep:1,cT:0x1c1c22});PL(A4,10,58,-3.42,0,'edge',{keep:1});PL(A4,11.1,58,-3.42,0,'edge',{keep:1})}}
+ if(ngt){BCH.dj=PL(A4,12.55,58,-11.5,PI/2,'stand',{keep:1,cT:0x1c1c22});frame(A4);bx(.8,1,1.8,M.black,13.2,58.5,-11.5,{cast:1});bx(.7,.04,1.6,M.galv,13.2,59.02,-11.5);for(const z of [-12.9,-10.1])bx(.5,1.2,.5,M.black,13.1,58.6,z,{cast:1});
+  for(const z of [-12,-11])cy(.13,.13,.02,M.black,13.2,59.05,z)}
  /* the skyscrapers and the plaza */
  if(!ngt){for(const z of [2.1,-1.8])PL(A5,-11.35,127.6,z,-PI/2,'stand',{keep:1,mvId:'cradle',cT:0x2a6ac8,cH:0xf4f4f0});PL(A5,-18,140,-6,.4,'stand',HAT());PL(A5,15.5,127.4,-5,-2.4,'stand',HAT({keep:1}))}
  for(const [ax,az,bx2,bz] of [[52,-3,122,-3],[122,-3.6,52,-3.6],[122,-15,52,-15],[60,-46,60,-2],[90,-46,121,-20],[52,-30,100,-46],[70,-2,110,-46],[56,-20,120,-20]])WK(A5,ax,az,bx2,bz,.16);
@@ -2063,7 +2078,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   for(const x of [-20,-14,-8,-2])GLL(A0,x,24.4,-46.85);
   GLL(A1,-13.6,44.6,.15);GLL(A1,-12.8,44.6,-.2);GLL(A1,-11,44.6,0);for(const x of [-46,-43,-39,-35])GLL(A1,x,56.36,-1.86);GLL(A1,46,35.4,1.8);
   GLL(A2,12,101.12,.3);GLL(A2,13.2,101.12,-.3);GLL(A2,-2,84.02,-6.6);
-  GLL(A4,-10.4,61.3,-5.6);GLL(A4,-8.6,61.3,-5.4);GLL(A4,19.5,58.04,-3.7);GLL(A4,16,62.6,-5);
+  GLL(A4,-10.4,61.3,-5.6);GLL(A4,-8.6,61.3,-5.4);GLL(A4,19.5,58.04,-3.7);GLL(A4,19.7,61.08,-9.2);
   for(let i=0;i<16;i++)GLL(A5,R2(68,92),.17,R2(-4.5,2.5));for(let i=0;i<6;i++){const a=rq()*TAU;GLL(A5,95+Math.cos(a)*5,.77,-24+Math.sin(a)*5)}
   GLL(A5,-13,141.2,-29.85);GLL(A5,40,156.02,-2.4);
   for(const [x,y,z] of [[-150,40,60],[-80,55,20],[88,70,-60],[200,20,-120],[240,18,-132]])GF(x,y,z)}
@@ -2076,12 +2091,12 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   const legs=[[-.06,.13],[.06,.13],[-.06,-.13],[.06,-.13]].map(([x,z])=>add(new THREE.CylinderGeometry(.025,.02,.16,5).translate(0,-.08,0),C,x,.17,z));
   const h=WP(A0,-6.2,23.5,1.3);g.position.copy(h);world.add(g);BCH.cat={g,body,hd,tail,legs,h,p:h.clone(),st:'sit',T:0,yaw:A0.yaw,tg:new V3(),ph:0,A:A0}}
  /* ---- things to knock over and break at the hotel and the plaza ---- */
- frame(A4);for(const [x,z] of [[-12.6,2.5],[-6.6,2.6],[.9,4.2],[23,-4.6],[3.2,-4.4]])pot(x,58,z,.9);
- for(const x of [-12.2,-11,-9.8,-8.6,-7.4])tipper(stool,x,58,-3.95,R2(0,TAU));
+ frame(A4);for(const [x,z] of [[-12.6,2.5],[-6.6,2.6],[.9,4.2],[23,-4.6],[3.2,-4.4],[11.8,-8.2],[22.2,-8.2]])pot(x,58,z,.9);
+ for(const x of [14.5,15.75,17,18.25,19.5])tipper(stool,x,58,-12.85,R2(0,TAU));
  const htab=g=>{const t2=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,.04,14),M.white);t2.position.y=1.06;const l=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1.05,6),M.galv);l.position.y=.53;const f=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.03,12),M.galv);g.add(t2,l,f)};
- for(const [x,z] of [[-11.2,-1.2],[-8,1.1],[-10,1.6]]){tipper(htab,x,58,z,0);const tb=BCH.umbs[BCH.umbs.length-1];tb.h=1.1;for(let k=0;k<(ngt?2:0)+1;k++){const w=WP(A4,x+R2(-.15,.15),59.08,z+R2(-.15,.15)),gm=new THREE.Mesh(new THREE.CylinderGeometry(.04,.03,.12,8),M.glassP);gm.position.copy(w);gm.position.y+=.06;world.add(gm);BCH.props.push({k:'glass',g:gm,p:w,s:.4,tab:tb})}}
+ for(const [x,z] of [[20.7,-9.5],[20.8,-11.4],[20.1,-7.4]]){tipper(htab,x,58,z,0);const tb=BCH.umbs[BCH.umbs.length-1];tb.h=1.1;for(let k=0;k<(ngt?2:0)+1;k++){const w=WP(A4,x+R2(-.15,.15),59.08,z+R2(-.15,.15)),gm=new THREE.Mesh(new THREE.CylinderGeometry(.04,.03,.12,8),M.glassP);gm.position.copy(w);gm.position.y+=.06;world.add(gm);BCH.props.push({k:'glass',g:gm,p:w,s:.4,tab:tb})}}
  const parasol=g=>{const po=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.4,6),M.white);po.position.y=1.2;const ca=new THREE.Mesh(new THREE.ConeGeometry(1.4,.45,8,1,true),pick([BMs.sR,BMs.sB,BMs.sY,BMs.sG]));ca.position.y=2.2;const b=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,10),M.dconc);g.add(po,ca,b)};
- for(const [x,z] of [[7.5,-7.4],[16.5,-7.4],[10.5,7.4],[19.5,7.4]])tipper(parasol,x,58,z,0);
+ for(const [x,z] of [[7.5,-7.4],[10.5,7.4],[19.5,7.4]])tipper(parasol,x,58,z,0);
  frame(A2);for(const [x,z] of [[14,1.7],[3.3,-1.3],[16.8,-2.2]])tipper(cone,x,84,z,R2(0,TAU));frame(A5);for(const [x,z] of [[66,1.4],[80,-3.8],[98,1.2]])tipper(cone,x,.16,z,R2(0,TAU));
  for(const u of BCH.umbs)u.h=u.h||1.2;
  /* floats in the pool: rings and a lilo, drifting about */
