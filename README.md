@@ -74,6 +74,7 @@ Two flip buttons. On the ground, tap one to pick what it does from a grid (keys 
 - **Mute grab** (×1.4): tucked, reaching across to grab the opposite shin, free arm out for style.
 - **Daffy** (×1.3): legs split front and back, arms swinging opposite, the old-school freestyle shape.
 - **Spread eagle** (×1.3): arms and legs out in a star.
+- **Swan dive** (×1.3, up to ×1.8 the longer you hold it): arms out in a T, chest leading, back arched. It doesn't spin like the others. Hold and you tip over head first, always forwards whatever the back/front setting, and hang head down for the plunge. Let go and you snap into a tuck, roll round onto your feet and open up for the landing. Off the Big Drop, let go somewhere around 20 to 60 m above the street. Hold it all the way into water for a head-first rip entry. Its icon is drawn by hand. Under the hood `swanStep` steers the rotation instead of the usual spin.
 
 Under the hood a pose is 8 side-on angles plus 6 optional sideways values: how far each hand goes to a target (`IKT`, solved as a two-bone arm), each leg out to the side and each arm out to the side. A flip can also lean the body off its twist axis (`tilt`) for the corks. The flips live in `FLIPS`; the order is what's saved in the two slots, so new ones go on the end.
 

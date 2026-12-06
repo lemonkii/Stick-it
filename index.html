@@ -499,7 +499,10 @@ const FLIPS=[{n:'Tuck',pose:TUCK,spin:3.2,tw:0,x:''},{n:'Pike',pose:PIKE,spin:2.
  {n:'Rodeo',pose:[2.1,2.05,2.35,2.35,.6,.5,.3,.2,1,0,0,0,0,1.1],ik:[[11,-.03,-.09,.03,0,-.3,1],null],spin:2.1,tw:13,tilt:.6,ski:['Rodeo','Misty'],x:'lands switch ×1.3'},
  {n:'Mute grab',pose:[2.3,2.3,2.5,2.5,.6,.5,.15,.2,0,1,0,0,1.15,0],ik:[null,[11,-.03,-.08,-.03,.3,-.4,1]],spin:2.9,tw:0,sty:['Mute grab ',1.4,'grab'],x:'grab ×1.4'},
  {n:'Daffy',pose:[1.35,-.6,.04,.2,-.55,1.75,.35,.25,0,0,0,0,.45,.45],spin:2,tw:0,sty:['Daffy ',1.3,'daffy'],x:'legs split ×1.3'},
- {n:'Spread eagle',pose:[.3,.3,.05,.05,.35,.35,.1,.1,0,0,.65,.65,1.25,1.25],spin:1.8,tw:0,sty:['Spread eagle ',1.3,'spread'],x:'star shape ×1.3'}];
+ {n:'Spread eagle',pose:[.3,.3,.05,.05,.35,.35,.1,.1,0,0,.65,.65,1.25,1.25],spin:1.8,tw:0,sty:['Spread eagle ',1.3,'spread'],x:'star shape ×1.3'},
+ /* swan dive: arms out wide, chest leading, back arched, legs together. it doesn't spin like the rest (swanStep): hold and you tip over head first,
+    always forwards, and stay head down for the plunge. let go and you tuck, roll round onto your feet and open up to land. head first into water is a rip */
+ {n:'Swan dive',pose:[-.4,-.38,.05,.05,-.3,-.3,.12,.12,0,0,0,0,1.5,1.5],spin:1,tw:0,dive:1,x:'head first + roll'}];
 /* held flips spin 1.3x: flat ground still tops out at a double, but drops off anything now give the extra flips their air time earns */
 FLIPS.forEach(f=>f.spin*=1.3);
 const holdPose=TUCK.slice();
@@ -2657,6 +2660,8 @@ const FIV=[.15,.15,1,.5,.5,.6,.6,.85,.15,1.35],FICON=FLIPS.map((f,k)=>{const ik=
  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const [x,y] of P){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}y0-=.11;const sc=Math.min(17/(x1-x0+.22),19/(y1-y0+.1)),cx=(x0+x1)/2,cy=(y0+y1)/2;
  const q=i=>((P[i][0]-cx)*sc+12).toFixed(1)+' '+((P[i][1]-cy)*sc+12).toFixed(1),seg=[[0,1],[1,2],[1,5],[5,7],[1,6],[6,8],[2,11],[11,13],[2,12],[12,14]];
  const ring='<path d="M4.4 12.8A8 3 0 1 0 8 9.4" stroke="#3dffc0" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8.8 7.2L8 9.4l2.4.6" stroke="#3dffc0" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+(f.tw>=15?'<path d="M5 17.5A8 3 0 1 0 8.6 14.1" stroke="#3dffc0" stroke-width="2" fill="none" stroke-linecap="round"/>':'');
+ /* the swan dive is drawn by hand: upside down, arms out in a T, back arched */
+ if(f.dive)return '<svg viewBox="0 0 24 24"><circle cx="12" cy="19.6" r="2.3" fill="#fff"/><path d="M12 16.5V10c0-2.6.9-4.8 2.6-7M12 15.2L4.4 12.4M12 15.2l7.6-2.8" stroke="#fff" stroke-width="2.3" fill="none" stroke-linecap="round"/></svg>';
  const curl=k===0||k===3||k===7?I.shape(0).slice(25,-6):'';if(curl)return `<svg viewBox="0 0 24 24">${curl}${k===7?'<path d="M10.4 9.6L4.6 7.4" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><circle cx="15.4" cy="14.6" r="1.5" fill="#3dffc0"/>':''}${f.tw?ring:''}</svg>`;
  return `<svg viewBox="0 0 24 24"><path d="${seg.map(([a,b])=>'M'+q(a)+'L'+q(b)).join('')}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${q(0).split(' ')[0]}" cy="${q(0).split(' ')[1]}" r="2.3" fill="#fff"/>${f.tw?(f.tilt?`<g transform="rotate(-30 12 12)">${ring}</g>`:ring):''}</svg>`});
 /* flip picker: tap a flip button on the ground to choose what it does */
@@ -2751,7 +2756,7 @@ $('#fpMenu').onclick=()=>{sfx.click();openFP('spots')};
 
 /* ---------- launching ---------- */
 /* launch speeds are tuned so that with Spring legs maxed and default flip speed, a tuck tops out at a double on flat ground, ledges and drops up to about 7 m. only the giant drops leave time for a triple */
-function toAir(){const from=st;st='air';stT=0;ch.tOff=simT;ch.ap=0;ch.pk=0;ch.vo.set(0,0,0);ch.rel=0;ch.why='';ch.blend=0;ch.h=0;ch.kickCD=0;ch.ign=CR.filter(c=>rodGap(c)<.25);ch.ignMv=!!(spot&&spot.mr)||!!(from==='swing'&&ch.barC&&ch.barC.mv);{const f=FLIPS[ch.slot===2?S.f2:S.f1];holdPose.splice(0,14,...f.pose);IKT=f.ik||null}ch.tl=0;$('#meter').hidden=true;$('#fpHint').textContent='';
+function toAir(){const from=st;st='air';stT=0;ch.tOff=simT;ch.ap=0;ch.pk=0;ch.vo.set(0,0,0);ch.rel=0;ch.why='';ch.blend=0;ch.h=0;ch.kickCD=0;ch.ign=CR.filter(c=>rodGap(c)<.25);ch.ignMv=!!(spot&&spot.mr)||!!(from==='swing'&&ch.barC&&ch.barC.mv);{const f=FLIPS[ch.slot===2?S.f2:S.f1];holdPose.splice(0,14,...f.pose);IKT=f.ik||null}ch.tl=0;ch.dv=0;ch.rl=0;ch.ro=0;ch.dw=0;$('#meter').hidden=true;$('#fpHint').textContent='';
  if(mode==='level')hint('Hold anywhere for flip 1, or hold button 2 for flip 2. Let go to open up and land');sfx.jump(from)}
 function launch(){const c=ch.charge,jp=1+.045*S.jp,pw=(.72+.28*c)*jp,dir=(S.fl==='back'?1:-1)*(Math.cos(ch.ph0)>0?1:-1),a=jumpAng(spot.t,ch.lam),spinL=-.35*ch.lv;ch.from=cur.slice();
  if(spot.t==='hand'){const v=VHAND*pw;worldPt(PC,_P.set(spot.x-.22,spot.y+.07,0),HP,ch.th,ch.ph,ch.P);ch.v.set(v*Math.cos(a),v*Math.sin(a),0);ch.Lm=dir*SPIN0*(.9+.3*c)+spinL;ch.base=PI}
@@ -2807,16 +2812,25 @@ function stickIt(b){ch.foot.y=b.t0;ch.lb=b;ch.landTh=wrap(ch.th);ch.landPose=cur
 function foamIn(b){if(mode==='free'){const r=score(9,null),pts=Math.round(r.pts*.5/5)*5;S.coins+=Math.floor(pts/30);if(pts>S.freeBest)S.freeBest=pts;S.seenFree=1;save()}
  st='crash';stT=0;ch.soft=1;for(let i=0;i<15;i++){rp[i].copy(W[i]);rq[i].copy(Wp[i])}STK.forEach(s=>s[2]=rp[s[0]].distanceTo(rp[s[1]]));ragSettle();
  $('#trick').textContent='';$('#meter').hidden=true;$('#fpHint').textContent='';sfx.foam();splash(W[2].x,b.top)}
+/* the swan dive's rotation. held: steer to head down (the nearest upside-down ahead, forwards whichever way you jumped) and hang there. it eases in from
+   whatever spin you had, so off a backflip jump the back spin dies first. let go: tuck and roll forwards fast until you're within about 50° of
+   your feet, then open up and carry on at an ordinary open spin for the landing. returns false once it's done and the normal spin takes over */
+function swanStep(dt,on){if(!on&&!ch.dv)return false;if(!on&&ch.rl===2)return false;const fw=Math.cos(ch.ph0)>0?-1:1;
+ if(on){if(!ch.dv)ch.dw=ch.Lm*S.spd;ch.dv=1;ch.rl=0;ch.Lm=fw*Math.abs(ch.Lm);const tg=PI*(2*Math.round((ch.th+fw*PI/2-PI)/TAU)+1);
+  ch.dw+=(clamp(4*(tg-ch.th),-4.5,4.5)-ch.dw)*Math.min(1,dt*6)}
+ else{const u=fw*ch.th,rem=TAU*Math.ceil(u/TAU-1e-6)-u;
+  if(rem>.9){ch.rl=1;ch.dw+=(fw*7.5-ch.dw)*Math.min(1,dt*10)}else{ch.rl=2;ch.Lm=fw*SPIN0*.8;ch.th+=ch.Lm*S.spd*dt;return true}}
+ ch.th+=ch.dw*dt;return true}
 function score(a,j){const halves=Math.round(Math.abs(ch.th-ch.base)/PI)+ch.preH,flips=halves/2,tw=Math.round(Math.abs(ch.ph-ch.ph0)/PI),back=Math.sign(ch.Lm)*(Math.cos(ch.ph0)>0?1:-1)>0;
- const ut=ch.ut,held=ch.holdT>=.08;let dom=0;for(let i=1;i<FLIPS.length;i++)if(ut[i]>ut[dom])dom=i;const fd=FLIPS[dom],sty=flips>=1&&held&&fd.sty,ski=flips>=1&&held&&fd.ski&&tw;
+ const ut=ch.ut,held=ch.holdT>=.08;let dom=0;for(let i=1;i<FLIPS.length;i++)if(ut[i]>ut[dom])dom=i;const fd=FLIPS[dom],sty=flips>=1&&held&&fd.sty,ski=flips>=1&&held&&fd.ski&&tw,swan=halves>=1&&held&&fd.dive;
  const layout=flips>=1&&(!held||dom===2||dom===4),pike=flips>=1&&held&&dom===1,combo=ut.filter(x=>x>=.15).length>=2,tags=[];
  let base=halves*50+tw*45;if(!base)base=20;let m=1;
  const mf=ch.bnc?Math.max(ch.maxF,Math.round(Math.abs(ch.th-ch.base)/TAU)):flips;if(mf>1)m*=1+.25*(mf-1);if(ch.bnc)tags.push(ch.bnc+(ch.bnc>1?' bounces':' bounce'));if(halves&&!back){m*=1.2;tags.push('front ×1.2')}if(Math.cos(ch.ph0)<0){m*=1.3;tags.push('blind ×1.3')}
  if(spot.t==='bar'||ch.catches){m*=1.15;tags.push('bar ×1.15')}if(spot.t==='rope'){m*=1.15;tags.push('rope ×1.15')}if(spot.t==='zip'){m*=1.15;tags.push('zipline ×1.15')}if(ch.catches){const k=+(1+.4*ch.catches).toFixed(1);m*=k;tags.push('catch ×'+k)}if(spot.t==='hand'){m*=1.2;tags.push('handstand ×1.2')}
- if(layout){m*=1.5;tags.push('layout ×1.5')}else if(pike){m*=1.25;tags.push('pike ×1.25')}else if(sty){m*=sty[1];tags.push(sty[2]+' ×'+sty[1])}else if(ski){m*=1.3;tags.push('off-axis ×1.3')}if(combo){m*=1.3;tags.push('combo ×1.3')}if(ch.kicks){const k=+(1+.3*ch.kicks).toFixed(1);m*=k;tags.push('wall ×'+k)}if(S.tws!==1&&tw){const k=+(1/S.tws).toFixed(2);m*=k;tags.push('spin speed ×'+k)}if(Math.abs(a)<.2){m*=1.2;tags.push('clean ×1.2')}if(S.spd!==1&&halves){const k=+(1/S.spd).toFixed(2);m*=k;tags.push('flip speed ×'+k)}if(S.slo){m*=.8;tags.push('slow mo ×0.8')}
+ if(layout){m*=1.5;tags.push('layout ×1.5')}else if(pike){m*=1.25;tags.push('pike ×1.25')}else if(sty){m*=sty[1];tags.push(sty[2]+' ×'+sty[1])}else if(ski){m*=1.3;tags.push('off-axis ×1.3')}else if(swan){const k=+(1.3+.1*Math.min(5,ut[dom])).toFixed(1);m*=k;tags.push('swan ×'+k)}if(combo){m*=1.3;tags.push('combo ×1.3')}if(ch.kicks){const k=+(1+.3*ch.kicks).toFixed(1);m*=k;tags.push('wall ×'+k)}if(S.tws!==1&&tw){const k=+(1/S.tws).toFixed(2);m*=k;tags.push('spin speed ×'+k)}if(Math.abs(a)<.2){m*=1.2;tags.push('clean ×1.2')}if(S.spd!==1&&halves){const k=+(1/S.spd).toFixed(2);m*=k;tags.push('flip speed ×'+k)}if(S.slo){m*=.8;tags.push('slow mo ×0.8')}
  let prec=null;if(j){const d=Math.abs(ch.foot.x-j.fx)/((j.z1-j.z0)/2);prec=d<.2?['Perfect',1.5]:d<.5?['Great',1.2]:['Nice',1];m*=prec[1]}
  const RW={1:'Half ',2:'',3:'1½ ',4:'Double ',5:'2½ ',6:'Triple ',7:'3½ ',8:'Quad ',9:'4½ ',10:'Quint '};
- let name=halves===0?(tw?'Spin jump':spot.t==='hand'?'Handstand drop':'Plain jump'):(RW[halves]!==undefined?RW[halves]:flips+'× ')+(layout?'Layout ':pike?'Pike ':sty?sty[0]:'')+(back?'Backflip':'Frontflip');if(ski)name=(halves>=4?(RW[halves]||flips+'× '):'')+(halves>=4?fd.ski[back?0:1].toLowerCase():fd.ski[back?0:1])+' '+tw*180;if(ch.catches)name=(ch.catches>1?'×'+ch.catches+' catch ':'Catch ')+name;if(ch.kicks)name='Wall '+(ch.kicks>1?'×'+ch.kicks+' ':'')+name;if(ch.bnc)name=(ch.bnc+1)+'-bounce combo'+(flips?' · '+flips+(flips>1?' flips':' flip'):'');
+ let name=halves===0?(tw?'Spin jump':spot.t==='hand'?'Handstand drop':'Plain jump'):(RW[halves]!==undefined?RW[halves]:flips+'× ')+(layout?'Layout ':pike?'Pike ':sty?sty[0]:'')+(back?'Backflip':'Frontflip');if(swan)name=halves<=2?'Swan dive':(RW[halves]||flips+'× ')+'swan dive';if(ski)name=(halves>=4?(RW[halves]||flips+'× '):'')+(halves>=4?fd.ski[back?0:1].toLowerCase():fd.ski[back?0:1])+' '+tw*180;if(ch.catches)name=(ch.catches>1?'×'+ch.catches+' catch ':'Catch ')+name;if(ch.kicks)name='Wall '+(ch.kicks>1?'×'+ch.kicks+' ':'')+name;if(ch.bnc)name=(ch.bnc+1)+'-bounce combo'+(flips?' · '+flips+(flips>1?' flips':' flip'):'');
  const TW={1:'half twist',2:'full twist',3:'1½ twist',4:'double full',5:'2½ twist',6:'triple full',7:'3½ twist',8:'quad full'};if(tw&&!ski)name+=' · '+(TW[tw]||tw/2+' twists');
  const pts=Math.round(base*m/5)*5;return{name,pts,tags,prec:prec?prec[0]+(prec[1]>1?' ×'+prec[1]:''):''}}
 
@@ -2864,12 +2878,12 @@ function step(dt){stT+=dt;simT+=dt;if(AREAS&&BCH){if(BCH.mb)mbSet(simT);if(BCH.d
   if(!ch.ap&&ch.v.y<0&&bedETA()<TAP)ch.ap=simT;const hd=ch.hold&&!(ch.ap&&ch.pDn>=ch.ap);
   ch.h+=((hd?1:0)-ch.h)*Math.min(1,dt*16);if(hd){ch.holdT+=dt;ch.ut[fi]+=dt}
   /* off a trampoline bed you go straight up until you hold to flip (or keep holding the landing tap). a press on the way down is a tap for the next bounce, not a flip */
-  if(ch.sw&&hd&&(ch.pDn>ch.tOff||(ch.pk&&stT>=.1))&&ch.v.y>-2.5)ch.sw=0;if(!ch.sw)ch.th+=ch.Lm*S.spd*(1+(ft.spin-1)*ch.h)*dt;
+  if(ch.sw&&hd&&(ch.pDn>ch.tOff||(ch.pk&&stT>=.1))&&ch.v.y>-2.5)ch.sw=0;if(!ch.sw&&!swanStep(dt,!!ft.dive&&hd))ch.th+=ch.Lm*S.spd*(1+(ft.spin-1)*ch.h)*dt;
   if(ft.tw&&hd){ch.tw=true;ch.twS=ft.tw*S.tws;ch.ph+=ch.twS*dt;const u=ft.full?TAU:PI;ch.twT=ch.ph0+Math.ceil((ch.ph-ch.ph0)/u-.001)*u}
   else if(ch.tw){ch.ph+=ch.twS*dt;if(ch.ph>=ch.twT){ch.ph=ch.twT;ch.tw=false}}
-  {const hk=Math.min(1,dt*12);for(let i=0;i<14;i++)holdPose[i]=(holdPose[i]||0)+((ft.pose[i]||0)-(holdPose[i]||0))*hk}IKT=ft.ik||null;
+  {const hk=Math.min(1,dt*12),tp=ch.rl===1?TUCK:ft.pose;for(let i=0;i<14;i++)holdPose[i]=(holdPose[i]||0)+((tp[i]||0)-(holdPose[i]||0))*hk}IKT=ft.ik||null;
   /* let go mid-twist and a wrapped flip keeps its arms in until the twist comes round, then opens; a cork straightens up as it opens */
-  const hp=ft.wrap&&ch.tw&&!hd?Math.max(ch.h,.85):ch.h;ch.tl+=((ft.tilt?(hd?ft.tilt:ch.tw?ft.tilt*.5:0):0)-ch.tl)*Math.min(1,dt*7);
+  ch.ro+=((ch.rl===1?1:0)-ch.ro)*Math.min(1,dt*16);const hp=Math.max(ft.wrap&&ch.tw&&!hd?Math.max(ch.h,.85):ch.h,ch.ro);ch.tl+=((ft.tilt?(hd?ft.tilt:ch.tw?ft.tilt*.5:0):0)-ch.tl)*Math.min(1,dt*7);
   ch.blend=Math.min(1,ch.blend+dt/.18);mix(OPEN,holdPose,hp,tmp);mix(ch.from,tmp,ease(ch.blend),cur);localJoints(cur);toWorld(ch.P,PC,ch.th,ch.ph,ch.tl);
   const fl=Math.floor((Math.abs(ch.th-ch.base)+.5)/TAU);if(fl>ch.lastFlip){ch.lastFlip=fl;sfx.flip()}
   collide()}
