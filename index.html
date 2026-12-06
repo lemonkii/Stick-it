@@ -2404,17 +2404,51 @@ function cityFrame(dt){if(!BCH||!BCH.city)return;const gdt=replay||paused?dt:dt*
    else fxEmit(0,l.x,l.y,l.z,R3()*2.6,.5+Math.random()*2,R3()*2.6,.5+Math.random()*.5,.025,[1,.78,.38],l.y-.45)}}
  /* pigeons cooing, a horn down in the street */
  if((BCH.gullT-=gdt)<0){BCH.gullT=5+Math.random()*9;if(live&&BCH.K!=='night'&&BCH.gulls.some(g=>g.st===0&&g.h.distanceTo(BCH.BP[2])<14))bodySfx.coo()}
- if((BCH.hornT=(BCH.hornT??6)-gdt)<0){BCH.hornT=8+Math.random()*18;if(live)bodySfx.beep(clamp(1.3-BCH.BP[2].y/120,.25,1))}}
-/* the sound of the place: a low hum from the streets, wind that grows with height, the helicopter's rotor when you're near it, music from the bar after dark */
+ const kd=clamp(1.3-BCH.BP[2].y/120,.25,1),ngt=BCH.K==='night';
+ /* sometimes a second driver answers the first */
+ if((BCH.hornT=(BCH.hornT??6)-gdt)<0){BCH.hornT=7+Math.random()*16;if(live){bodySfx.beep(kd);if(Math.random()<.3)setTimeout(()=>bodySfx.beep(kd*.85),R1(500,1700))}}
+ /* a siren somewhere across town, a bus pulling in */
+ if((BCH.sirT=(BCH.sirT??R1(25,60))-gdt)<0){BCH.sirT=R1(70,150)*(ngt?.7:1);if(live)bodySfx.siren(kd)}
+ if((BCH.busT=(BCH.busT??R1(12,35))-gdt)<0){BCH.busT=R1(35,80)*(ngt?1.8:1);if(live)bodySfx.bus(kd)}}
+/* recorded street sound (all CC0, credited in the README): traffic beds cut to loop without a seam (each file carries .3 s of wrap-round either side
+   so the loop points sit inside clean audio whatever padding the decoder adds), and one sheet of a dozen car horns, a bus braking and two distant sirens.
+   fetched the first time you go to the City, and only the beds that time of day needs; until they arrive, or if they never do, the synth hum and beep stand in */
+const CSF={street:[37,1.66],skyline:[43,.72],night:[45,.5]},CSP=.3,
+ CSX={h0:[.35,.652],h1:[1.352,.74],h2:[2.442,.392],h3:[3.184,.692],h4:[4.226,.622],h5:[5.198,1.932],h6:[7.48,.832],h7:[8.662,2.4],h8:[11.412,1.6],h9:[13.362,.85],h10:[14.562,.75],h11:[15.662,.512],bus:[16.524,6.6],sirA:[23.474,18.5],sirB:[42.324,20.7]};
+let CSB={},CVB=null,lastH='';
+function cityBufs(){const a=AC;if(!a||!BCH)return;for(const k of ['sfx','street',BCH.K==='night'?'night':'skyline']){if(k in CSB)continue;CSB[k]=null;
+  fetch('sounds/city-'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>{const p=a.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)})).then(b=>{CSB[k]=b}).catch(()=>{})}}
+/* the street's echo: a short wash with a few hard slaps off the buildings across the road, for horns, sirens and the bus */
+function cityVerb(){if(CVB)return CVB;const a=AC,r=a.sampleRate,n=r*1.6|0,ir=a.createBuffer(2,n,r);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++){const t=i/r;d[i]=(Math.random()*2-1)*Math.exp(-t*3.4)*Math.min(1,t/.015)*.5}for(const [tt,v] of [[.07,.6],[.16,.4],[.29,.25]])d[tt*(c?1.08:1)*r|0]+=v}
+ const f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=2400;g.gain.value=.6;CVB=a.createConvolver();CVB.buffer=ir;CVB.connect(f).connect(g).connect(BUS);return CVB}
+/* one clip off the sheet: level, pitch, a lowpass for distance, where it sits left to right (and where it drifts to), how much echo */
+function cityOne(nm,o){const b=CSB.sfx,x=CSX[nm];if(!b||!x||!bus())return false;const a=AC,t=a.currentTime+(o.d||0),r=o.r||1,e=(x[1]+.09)/r,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
+ s.buffer=b;s.playbackRate.value=r;f.type='lowpass';f.frequency.value=o.lp||18000;f.Q.value=.5;g.gain.setValueAtTime(o.v,t);g.gain.setValueAtTime(o.v,t+e-.06);g.gain.linearRampToValueAtTime(0,t+e);
+ let n=s.connect(f).connect(g);if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.setValueAtTime(o.pan||0,t);if(o.pan2!=null)p.pan.linearRampToValueAtTime(o.pan2,t+e);n=n.connect(p)}
+ n.connect(BUS);if(o.wet){const w=a.createGain();w.gain.value=o.wet;n.connect(w).connect(cityVerb())}s.start(t,Math.max(0,x[0]-.03));s.stop(t+e+.02);return true}
+/* the sound of the place: traffic from the streets (close and busy when you're down near it, a distant roar of the whole city up high, quieter after dark),
+   wind that grows with height, the helicopter's rotor when you're near it, music from the bar after dark */
 let CTS=null;
 function citySound(on){const a=AC;
  if(on&&S.snd&&a&&a.state==='running'&&!CTS&&BCH&&BCH.city){if(!bus())return;const mk=(f,type,q)=>{const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=BNB;s.loop=true;fl.type=type;fl.frequency.value=f;fl.Q.value=q;g.gain.value=0;s.connect(fl).connect(g);s.start();return{s,fl,g}};
   const hum=mk(240,'lowpass',.5),wind=mk(520,'bandpass',.5),rot=mk(170,'lowpass',.9);hum.g.connect(BUS);wind.g.connect(BUS);const am=a.createGain();am.gain.value=.5;rot.g.connect(am).connect(BUS);
   const lfo=a.createOscillator(),lg=a.createGain();lfo.frequency.value=17;lg.gain.value=.5;lfo.connect(lg).connect(am.gain);lfo.start();const wl=a.createOscillator(),wg=a.createGain();wl.frequency.value=.13;wg.gain.value=180;wl.connect(wg).connect(wind.fl.frequency);wl.start();
   const mus=a.createGain(),mf=a.createBiquadFilter();mus.gain.value=0;mf.type='lowpass';mf.frequency.value=1400;mus.connect(mf).connect(BUS);CTS={hum,wind,rot,lfo,wl,mus,nb:a.currentTime+.1,n:0}}
- else if((!on||!S.snd)&&CTS){const t=AC.currentTime;for(const k of ['hum','wind','rot']){CTS[k].g.gain.cancelScheduledValues(t);CTS[k].g.gain.setTargetAtTime(0,t,.2);CTS[k].s.stop(t+1)}CTS.mus.gain.setTargetAtTime(0,t,.15);CTS.lfo.stop(t+1);CTS.wl.stop(t+1);CTS=null}
+ if(on&&CTS)cityBufs();
+ else if((!on||!S.snd)&&CTS){const t=AC.currentTime;for(const k of ['hum','wind','rot']){CTS[k].g.gain.cancelScheduledValues(t);CTS[k].g.gain.setTargetAtTime(0,t,.2);CTS[k].s.stop(t+1)}for(const n of CTS.beds||[]){n.g.gain.setTargetAtTime(0,t,.2);n.s.stop(t+1)}CTS.mus.gain.setTargetAtTime(0,t,.15);CTS.lfo.stop(t+1);CTS.wl.stop(t+1);CTS=null}
  if(!CTS||curArea<0||!BCH||!BCH.city)return;const t=AC.currentTime,P=areaW(AA,W[2],_cA),y=P.y,hi=clamp(y/150,0,1);
- CTS.hum.g.gain.setTargetAtTime(.05*(1-hi*.6),t,.4);CTS.wind.g.gain.setTargetAtTime(.012+.06*hi,t,.4);
+ const ngt=BCH.K==='night',bk=ngt?'night':'skyline';
+ if(!CTS.beds&&CSB.street&&CSB[bk]){CTS.beds=[];
+  /* each bed plays twice, half a loop apart and panned apart, so it's wide instead of one lump in the middle */
+  for(const k of ['street',bk])for(const [pan,off] of [[-.55,0],[.55,.5]]){const [L,nr]=CSF[k],s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=CSB[k];s.loop=true;s.loopStart=CSP;s.loopEnd=CSP+L;
+   f.type='lowpass';f.frequency.value=9000;g.gain.value=0;let n=s.connect(f).connect(g);if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;n=n.connect(p)}n.connect(BUS);s.start(t,CSP+off*L);CTS.beds.push({k,s,f,g,nr})}}
+ if(CTS.beds){const near=clamp(1-y/45,0,1),dk=BCH.K==='dusk'?.85:ngt?.4:1;
+  for(const n of CTS.beds){const v=n.k==='street'?(.04+.36*near**1.5)*dk:n.k==='night'?.2+.05*near:.2+.06*hi;n.g.gain.setTargetAtTime(v*n.nr*.95,t,.6);
+   n.f.frequency.setTargetAtTime(n.k==='street'?1400+8500*near*near:3500+4000*hi,t,.6)}
+  CTS.hum.g.gain.setTargetAtTime(0,t,.6)}
+ else CTS.hum.g.gain.setTargetAtTime(.05*(1-hi*.6),t,.4);
+ CTS.wind.g.gain.setTargetAtTime(.012+.06*hi,t,.4);
  const H=BCH.heli;let dh=1e9;if(H){H.g.getWorldPosition(_cB);world.worldToLocal(_cB);dh=_cB.distanceTo(P)}CTS.rot.g.gain.setTargetAtTime(.3*clamp(1-dh/110,0,1)**2,t,.3);
  const dm=BCH.barW?BCH.barW.distanceTo(P):1e9,mv=BCH.K==='night'?.5*clamp(1-dm/80,0,1)**1.5:0;CTS.mus.gain.setTargetAtTime(mv,t,.4);
  if(mv>.003){const bt=60/118;while(CTS.nb<t+.2){const n=CTS.n++,q=CTS.nb,root=[110,87.31,130.81,98][Math.floor(n/8)%4];CTS.nb+=bt/2;
@@ -2436,8 +2470,13 @@ Object.assign(bodySfx,{
  coo(){if(!bus())return;const t0=AC.currentTime,p=R1(.9,1.1);for(let i=0;i<2;i++){const t=t0+i*.34;sTone({t,f:290*p,f2:350*p,dur:.12,vol:.03,at:.03});sTone({t:t+.13,f:350*p,f2:260*p,dur:.22,vol:.034,at:.02})}},
  /* the cat, put out */
  meow(){if(!bus())return;const t=AC.currentTime,p=R1(.9,1.15);sTone({t,f:650*p,f2:1050*p,dur:.18,vol:.035,at:.03,type:'triangle'});sTone({t:t+.17,f:1050*p,f2:520*p,dur:.34,vol:.04,at:.01,type:'triangle'});sNoise({t,dur:.45,vol:.02,f:1500*p,q:4,at:.05})},
- /* a car horn down in the street */
- beep(k=1){if(!bus())return;const t=AC.currentTime+R1(0,.1),f=R1(370,470);for(const [o,d] of Math.random()<.5?[[0,.2]]:[[0,.12],[.19,.3]]){sTone({t:t+o,f,dur:d,vol:.018*k,at:.01,type:'square'});sTone({t:t+o,f:f*1.26,dur:d,vol:.012*k,at:.01,type:'square'})}}});
+ /* a car horn down in the street: one of a dozen real ones, nudged in pitch so they don't all sound like the same car, quieter, duller and more echoey the higher you are */
+ beep(k=1){if(!bus())return;let h;do h='h'+(Math.random()*12|0);while(h===lastH);lastH=h;
+  if(cityOne(h,{v:.3*k*k+.05,r:R1(.9,1.1),lp:1200+9000*k*k,pan:R1(-.75,.75),wet:.25+.4*(1-k)}))return;const t=AC.currentTime+R1(0,.1),f=R1(370,470);for(const [o,d] of Math.random()<.5?[[0,.2]]:[[0,.12],[.19,.3]]){sTone({t:t+o,f,dur:d,vol:.018*k,at:.01,type:'square'});sTone({t:t+o,f:f*1.26,dur:d,vol:.012*k,at:.01,type:'square'})}},
+ /* a siren a few blocks away, drifting across as it goes */
+ siren(k=1){const p=R1(.5,.9)*(Math.random()<.5?-1:1);cityOne(Math.random()<.5?'sirA':'sirB',{v:.2*k+.03,r:R1(.95,1.05),lp:2500+5000*k,pan:p,pan2:-p*.6,wet:.2})},
+ /* a bus pulling in: brakes squealing, then the hiss of the air brakes */
+ bus(k=1){cityOne('bus',{v:.3*k*k+.02,r:R1(.94,1.04),lp:1500+7000*k*k,pan:R1(-.6,.6),wet:.3})}});
 
 /* ---------- game state ---------- */
 let simT=0,FOAMB=[],WATER=[],GY=0,AREAS=null,curArea=-1,fly=null,AA=null,RV=0,INFM=0;
@@ -3295,7 +3334,7 @@ function loop(now){requestAnimationFrame(loop);if(stageEl.clientWidth!==rsW||sta
  if(mode==='level'&&zoneMs[jIdx]&&(st==='ready'||st==='charge'||st==='swing'||st==='air'))zoneMs[jIdx].material.opacity=.35+Math.sin(clock*5)*.12;
  if(camGoal||mode==='free')updCam(dt);R.render(scene,cam)}
 ctrlSync();menuRefresh();requestAnimationFrame(loop);
-window.__g={crash,bodySfx,set AC(v){AC=v;BUS=null;SCR=null},get AIR_F(){return airF()},CCAM,get stT(){return stT},bloodFrame,bloodClear,btx,decal,bFace,get decals(){return decals},DBG,anim,rp,rq,RN,STK,ragIter,ragStep,bodyFrame,RU,RF,RL,cam,drawBody,Wd,render(){R.render(scene,cam)},set hearts(v){hearts=v},set jIdx(v){jIdx=v},setupJump,set st(v){st=v},step,launch,launchBar,goSpot,startFree,ch,get st(){return st},get spot(){return spot},get lvl(){return lvl},get jIdx(){return jIdx},startLevel,press,holds,W,get hearts(){return hearts},get score(){return lvlScore},genLevel,S,MAPS,get mode(){return mode},get CR(){return CR},catchBar,rodHit,set paused(v){paused=v},snap(){camSnap=true},CRASHLOG,get rec(){return rec},get lastRec(){return lastRec},get replay(){return replay},startReplay,VJ,shoe,get CB(){return CB},get curMap(){return curMap},get world(){return world},get BCH(){return BCH},get replay(){return replay},get lastRec(){return lastRec},get decals2(){return decals},get RV(){return RV},get INFM(){return INFM},get AA(){return AA},get camP(){return camP},get GLM(){return GLM},get AREAS(){return AREAS},get CM(){return CM},get zipT(){return zipT},get curArea(){return curArea},get simT(){return simT},cityFrame,dynSet,get PPM(){return PPM}};
+window.__g={crash,bodySfx,set AC(v){AC=v;BUS=null;SCR=null},get AC(){return AC},ac,get CSB(){return CSB},get CTS(){return CTS},get BUS(){return BUS},cityOne,get AIR_F(){return airF()},CCAM,get stT(){return stT},bloodFrame,bloodClear,btx,decal,bFace,get decals(){return decals},DBG,anim,rp,rq,RN,STK,ragIter,ragStep,bodyFrame,RU,RF,RL,cam,drawBody,Wd,render(){R.render(scene,cam)},set hearts(v){hearts=v},set jIdx(v){jIdx=v},setupJump,set st(v){st=v},step,launch,launchBar,goSpot,startFree,ch,get st(){return st},get spot(){return spot},get lvl(){return lvl},get jIdx(){return jIdx},startLevel,press,holds,W,get hearts(){return hearts},get score(){return lvlScore},genLevel,S,MAPS,get mode(){return mode},get CR(){return CR},catchBar,rodHit,set paused(v){paused=v},snap(){camSnap=true},CRASHLOG,get rec(){return rec},get lastRec(){return lastRec},get replay(){return replay},startReplay,VJ,shoe,get CB(){return CB},get curMap(){return curMap},get world(){return world},get BCH(){return BCH},get replay(){return replay},get lastRec(){return lastRec},get decals2(){return decals},get RV(){return RV},get INFM(){return INFM},get AA(){return AA},get camP(){return camP},get GLM(){return GLM},get AREAS(){return AREAS},get CM(){return CM},get zipT(){return zipT},get curArea(){return curArea},get simT(){return simT},cityFrame,dynSet,get PPM(){return PPM}};
 }
 </script>
 </body></html>

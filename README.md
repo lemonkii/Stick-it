@@ -16,6 +16,7 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
 - `manifest.webmanifest`, `icon-*.png`: Home Screen app name and icon
 - `sw.js`: offline cache (always fetches the newest version first when online)
 - `maps/*.jpg`: the pictures on the Maps cards
+- `sounds/city-*.mp3`: the City's recorded street sound (see Sound below)
 - `tools/mapshots.js`: renders those pictures with the game itself (`node tools/mapshots.js`, needs Playwright). After adding a map to `MAPS` in `index.html`, run it and give the map `pic:'maps/<name>.jpg'`. Maps with day/night variants get one picture per variant
 
 ## Maps
@@ -96,7 +97,7 @@ Hit something hard and you bleed: splats where you hit (walls get drips), a pool
 
 ## Sound
 
-Everything is synthesised in the page with WebAudio, no sound files. Landing, wall kicks, bar grabs, trampoline boings, the foam pit and the UI sounds are unchanged. The rest go through one compressor so a pile-up of hits can't clip.
+The body and game sounds are synthesised in the page with WebAudio. Only the City's street sound is recorded (below). Landing, wall kicks, bar grabs, trampoline boings, the foam pit and the UI sounds are unchanged. The rest go through one compressor so a pile-up of hits can't clip.
 
 - **Jump:** a soft push-off thump and a breath of air. Letting go of a bar plays a hand slip instead of the push-off, and a trampoline bounce only plays the air.
 - **Flip:** a short low swish per rotation.
@@ -105,6 +106,23 @@ Everything is synthesised in the page with WebAudio, no sound files. Landing, wa
 - **Sliding** along the ground plays a scrape that follows how fast you're sliding.
 - **A hard hit** knocks the wind out of you, once per bail.
 - **Injuries:** a bone crack plays on hits bad enough to really hurt (at most two per bail). Cracks are tied to the Blood switch, so turning Blood off also takes them out. Foam pit landings never crack.
+
+### City street sound
+
+The City plays real recordings, fetched the first time you open it (about 1.2 MB, cached for offline after that). Until they arrive, or if they can't load, the old synth hum and beep play instead.
+
+- **Traffic:** two looped beds, a busy street and a distant skyline roar (a night-time rooftop recording after dark). The street bed is loud and bright near street level and fades to a dull rumble as you climb, while the skyline grows with height. Each bed plays twice, half a loop apart and panned apart, so it sounds wide. The files carry 0.3 s of wrap-round on each side so the loop points never land in decoder padding.
+- **Horns:** a dozen real car horns, picked at random (never the same one twice in a row), nudged in pitch so they sound like different cars, quieter, duller and more echoey the higher you are. Sometimes a second driver answers.
+- **Sirens** every minute or two (more often at night), drifting across left to right, and a **bus** braking and hissing its air brakes.
+- Horns, sirens and the bus go through a short street echo with a few slaps off the buildings opposite.
+- `sounds/city-sfx.mp3` is one sheet of clips; their start times and lengths are in `CSX` in `index.html`. The beds' loop lengths and loudness matches are in `CSF`.
+
+All the recordings are CC0 (public domain) from Freesound, cut, looped and levelled for the game:
+
+- Traffic: [busy city 07](https://freesound.org/s/462734/) by rucisko, [Hong Kong skyline, distant traffic](https://freesound.org/s/391110/) by punster, [New York City night rooftop, Bushwick](https://freesound.org/s/369891/) by SpliceSound
+- Horns: [Alfa Romeo MiTo horn](https://freesound.org/s/457425/) by boedie, [car horn honk](https://freesound.org/s/349922/) by DeVern, [irritated driver stuck in traffic](https://freesound.org/s/569613/) by wanaki, [car horn](https://freesound.org/s/182474/) by keweldog, [car horn](https://freesound.org/s/545015/) by Legnalegna55, [double car horn](https://freesound.org/s/705723/) by mudflea2, [two beeps](https://freesound.org/s/423990/) by AmishRob
+- Sirens: [distant sirens, urban echoes](https://freesound.org/s/568814/) by TRP, [distant ambulance siren](https://freesound.org/s/469363/) by brunoboselli
+- Bus: [bus pull up, brake air release](https://freesound.org/s/454420/) by kyles
 
 ## Graphics notes
 
