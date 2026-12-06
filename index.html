@@ -230,7 +230,7 @@ function sTone(o){const a=AC,t=o.t,os=a.createOscillator(),g=a.createGain();os.t
  envG(g.gain,t,o.at||.003,o.vol,o.dur);os.connect(g).connect(BUS);os.start(t);os.stop(t+o.dur*1.6+.08)}
 /* surfaces: what a box or bar is made of, for the sound of hitting it */
 const MAT={mat:'soft',pad:'soft',rim:'soft',horse:'soft',foam:'soft',floor:'wood',spring:'wood',plank:'wood',stack:'metal',crate:'metal',dumpster:'metal',load:'metal',sign:'metal',
- sand:'sand',dune:'sand',kiosk:'metal',groyne:'wood',hut:'wood',tower:'wood',cabin:'wood',post:'metal',deck:'wood',helter:'wood',swingtower:'wood',board:'wood',raft:'wood',plat:'wood',plattower:'wood',gallery:'metal',palm:'wood',walk:'wood',thatch:'soft'};
+ sand:'sand',dune:'sand',boat:'wood',kiosk:'metal',groyne:'wood',hut:'wood',tower:'wood',cabin:'wood',post:'metal',deck:'wood',helter:'wood',swingtower:'wood',board:'wood',raft:'wood',plat:'wood',plattower:'wood',gallery:'metal',palm:'wood',walk:'wood',thatch:'soft'};
 const matOf=b=>b.tramp?'tramp':b.foam?'soft':MAT[b.k]||'hard';
 let SCR=null;
 const bodySfx={
@@ -279,6 +279,8 @@ const bodySfx={
  /* feet into soft sand: a dull shff */
  sand(k){if(!bus())return;const t=AC.currentTime;sNoise({t,dur:.12+.08*k,vol:.18+.3*k,f:900,f2:500,q:.6,at:.006});sNoise({t:t+.01,dur:.1,vol:.03+.06*k,type:'highpass',f:3800,q:.5,at:.01})},
  /* a sandcastle giving way */
+ /* a boat's horn: two blasts of a low two-note chord */
+ horn(){if(!bus())return;const t0=AC.currentTime+.2;for(const [o,d] of [[0,.38],[.5,.7]]){const t=t0+o;for(const [f,v,ty] of [[156,.045,'sawtooth'],[196,.035,'sawtooth'],[78,.06,'sine']])sTone({t,f,dur:d,vol:v,at:.03,type:ty})}},
  squash(){if(!bus())return;const t=AC.currentTime;sNoise({t,dur:.22,vol:.22,f:500,f2:260,q:.7,at:.01});sNoise({t:t+.02,dur:.18,vol:.05,type:'highpass',f:3000,q:.5,at:.02})},
  /* a gull: a squawk that falls away, two or three times */
  gull(){if(!bus())return;const t0=AC.currentTime,n=1+(Math.random()*3|0),p=R1(.85,1.15);for(let i=0;i<n;i++){const t=t0+i*R1(.18,.28);
@@ -958,6 +960,10 @@ function beachMats(){if(BM)return BM;const r=rng(23),M=(c,ro,o)=>new THREE.MeshS
  const foam=cTex(256,64,(g,w,h)=>{g.clearRect(0,0,w,h);for(let x=0;x<w;x+=1){const e=34+7*Math.sin(x*TAU/w*3)+4*Math.sin(x*TAU/w*7+1);const gr=g.createLinearGradient(0,0,0,e);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.7,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,.95)');g.fillStyle=gr;g.fillRect(x,0,1,e)}
   g.globalCompositeOperation='destination-out';for(let i=0;i<260;i++){g.fillStyle=`rgba(0,0,0,${.4+r()*.6})`;g.beginPath();g.arc(r()*w,r()*44,1+r()*4,0,TAU);g.fill()}});
  foam.wrapT=THREE.ClampToEdgeWrapping;
+ /* a boat's wake: churn behind the stern and a V opening out, fading away */
+ const wake=cTex(128,256,(g,w,h)=>{g.clearRect(0,0,w,h);for(let y=0;y<h;y++){const u=y/h,a=(1-u)**1.6,sp=7+u*50,lw=3+u*5;g.fillStyle=`rgba(255,255,255,${.75*a})`;g.fillRect(w/2-sp-lw/2,y,lw,1);g.fillRect(w/2+sp-lw/2,y,lw,1);
+   if(u<.45){g.fillStyle=`rgba(255,255,255,${.5*(1-u/.45)})`;const cw=12-u*14;g.fillRect(w/2-cw,y,cw*2,1)}}
+  g.globalCompositeOperation='destination-out';for(let i=0;i<300;i++){g.fillStyle=`rgba(0,0,0,${.3+r()*.6})`;g.beginPath();g.arc(r()*w,r()*h,1+r()*2.5,0,TAU);g.fill()}},1);
  const fall=cTex(64,256,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<220;i++){const x=r()*w,y=r()*h,l=20+r()*70;g.fillStyle=`rgba(255,255,255,${.25+r()*.55})`;g.fillRect(x,y,1.5+r()*3,l);if(y+l>h)g.fillRect(x,y-h,1.5+r()*3,l)}});
  const net=cTex(64,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='rgba(30,30,30,.9)';g.lineWidth=2;for(let i=0;i<=64;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.moveTo(0,i);g.lineTo(w,i);g.stroke()}});
  const glow=cTex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)},1);
@@ -969,7 +975,7 @@ function beachMats(){if(BM)return BM;const r=rng(23),M=(c,ro,o)=>new THREE.MeshS
  const grainR=grain.clone();grainR.repeat.set(.35,.35);grainR.needsUpdate=true;const grainT=grain.clone();grainT.needsUpdate=true;
  BM={grain,grainT,
   terrain:M(0xffffff,1,{vertexColors:true,map:grainT}),sea:M(0x2f8fb3,.16,{metalness:.1,normalMap:wn,normalScale:new THREE.Vector2(.32,.32),transparent:true,opacity:.84}),
-  foam:M(0xffffff,.5,{map:foam,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
+  wakeT:wake,foam:M(0xffffff,.5,{map:foam,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),
   pave:M(0xd2cabd,.9,{map:pave}),stone:M(0xffffff,.95,{map:stone}),plank:M(0xffffff,.88,{map:plank}),rock:M(0xffffff,.95,{vertexColors:true,map:grainR}),
   paint:M(0xffffff,.72,{vertexColors:true}),flag:M(0xffffff,.8,{vertexColors:true,side:THREE.DoubleSide}),
   wood:M(0x8f6440,.9),dwood:M(0x5a4030,.92),white:M(0xf3f0e8,.55),teal:M(0x2a8c8a,.45,{metalness:.3}),iron:M(0x2b3840,.5,{metalness:.45}),chrome:M(0xdfe3ee,.3,{metalness:.8}),
@@ -1237,7 +1243,7 @@ function buildBeach(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=
  for(const [x,z0,z1] of [[-47,20,-62],[-46.2,10,-61],[-45.4,-6,-62],[-46.6,18,-22],[-47,0,-58]])P(x,5,z0,0,'walk',{path:[x,z0,x,z1],bch:false});
  for(const [x,z] of [[6,-4.4],[8.1,-5.6],[8.1,-6.4],[-7.8,6]])PL(A2,x,5,z,x>0?PI/2:-PI/2,'stand');
  for(const z of [-1.6,-3.7]){const p=PL(A4,3.85,5,z,PI/2,'edge',{keep:1});if(p){frame(A4);bar(M.black,4.3,5.45,z,6.9,7.1,z-.2,.012);bar(M.white,6.9,7.1,z-.2,7,0,z-.2,.004);frame(null)}}
- BCH.rider=P(0,0,0,0,'ride',{keep:1,bch:false});
+ BCH.rider=P(0,0,0,0,'ride',{keep:1,bch:false});BCH.skip=P(0,0,0,0,'stand',{keep:1,bch:false,fix:1});
  /* the shallows, the rocks, the cove */
  for(let i=0;i<7;i++){const x=R2(-6,26),z=R2(-14,-4);PL(A5,x,0,z,R2(0,TAU),rq()<.5?'swim':'tread')}
  PL(A5,28.2,1.1,-2.3,PI,'edge');PL(A5,30.5,1.1,-2.3,PI,'edge');PL(A5,14.1,.5,-1.1,PI/2,'lie');
@@ -1292,8 +1298,13 @@ function buildBeach(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=
   if(cab)list.push([new THREE.BoxGeometry(L*.3,.9,Wd*.7).translate(-L*.08,.55,0),0xffffff],[new THREE.BoxGeometry(L*.31,.08,Wd*.72).translate(-L*.08,1.02,0),0x2f6fd8]);
   if(mast){list.push([new THREE.CylinderGeometry(.05,.06,mast,6).translate(L*.08,mast/2,0),0xdddddd]);const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.Float32BufferAttribute([L*.1,.5,0,L*.1,mast*.95,0,-L*.38,.6,0,L*.06,.5,0,L*.06,mast*.8,0,L*.48,.55,0],3));sg.computeVertexNormals();list.push([sg,0xfaf8f0])}
   const mm=new THREE.Mesh(cmerge(list),mast?M.flag:M.paint);mm.castShadow=true;mm.userData.fb=D*.3+.06;return mm};
+ /* the red cabin boat does a slow loop out round the lighthouse, through where you come down off the jetty end. it is solid: land on it and you bail */
+ const mbBuild=(mm,L,Wd,D)=>{const A=AREAS[6],hb={x0:0,x1:0,top:0,bot:0,z:[0,0],k:'boat',boat:1},cb={x0:0,x1:0,top:0,bot:0,z:[0,0],k:'boat',boat:1};A.b.push(hb,cb);world.add(mm);
+  const lp=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),M.lamp);lp.position.set(-L*.08,1.14,0);mm.add(lp);
+  const wk=new THREE.Mesh(new THREE.PlaneGeometry(5,10).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:M.wakeT,color:ngt?0x8a9ac0:0xffffff,transparent:true,opacity:.9*fxB,depthWrite:false}));wk.renderOrder=2;world.add(wk);
+  BCH.mb={m:mm,wk,sk:BCH.skip,A,hb,cb,L,Wd,D,fb:mm.userData.fb,cx:66.5,rx:22,rz:14,T:34,th0:rq()*TAU,ph:rq()*TAU};mbSet(simT)};
  const boat=(x,z,ry,mm,mv)=>{mm.position.set(x,0,z);mm.rotation.y=ry;world.add(mm);BCH.boats.push(Object.assign({m:mm,x,z,ry,ph:rq()*TAU},mv||{}))};
- {let w=WP(A6,28,0,-4.6);boat(w.x,w.z,A6.yaw,hull(5,1.9,.75,0x2f6fd8,1));w=WP(A6,35.5,0,-4.8);boat(w.x,w.z,A6.yaw+.1,hull(4.2,1.7,.65,0xd8392f,1));w=WP(A7,12,0,-9);boat(w.x,w.z,.6,hull(3.2,1.3,.5,0xf4f4f0));
+ {let w=WP(A6,28,0,-4.6);boat(w.x,w.z,A6.yaw,hull(5,1.9,.75,0x2f6fd8,1));mbBuild(hull(4.2,1.7,.65,0xd8392f,1),4.2,1.7,.65);w=WP(A7,12,0,-9);boat(w.x,w.z,.6,hull(3.2,1.3,.5,0xf4f4f0));
   boat(60,-70,.4,hull(6,2.2,.85,0x27a37a,1));boat(-110,-58,-.3,hull(5,1.9,.75,0xf2c12e,1));boat(-140,-170,0,hull(5,1.6,.6,0xffffff,0,8),{sail:1,sp:2.4});boat(150,-120,PI,hull(4.6,1.5,.55,0xffffff,0,7),{sail:1,sp:-1.8})}
  for(const [x,z] of [[-51,-74],[-45,-78],[-39,-74],[-30,-24],[-18,-24],[-6,-24],[6,-24],[18,-24],[30,-24],[42,-24],[54,-24],[66,-24],[196,-16],[212,-18],[228,-16],[118,-40],[128,-44]])BCH.buoys.push({x,z,ph:rq()*TAU});
  {const bm=new THREE.InstancedMesh(new THREE.SphereGeometry(.34,12,8),M.ppl,BCH.buoys.length);bm.frustumCulled=false;bm.castShadow=true;const c=new THREE.Color();
@@ -1397,7 +1408,7 @@ function pplPose(p,i,t){const s=p.s,F=_F.set(Math.sin(p.ry),0,Math.cos(p.ry)),Sd
 const _gm2=new THREE.Matrix4();
 /* move people: strollers, swimmers, the helter skelter rider, people getting out of the way, reactions running out */
 function pplMove(dt,t){const A2=AREAS[2];for(const p of BCH.ppl){
- if(p.re){p.re.t+=dt;if(p.re.t>=0){const a=Math.atan2(p.re.tx-p.x,p.re.tz-p.z);if(p.pose!=='lie'&&p.pose!=='sitH'&&p.pose!=='edge'&&p.pose!=='swim'&&p.pose!=='ride')p.ry+=wrap(a-p.ry)*Math.min(1,dt*5)}if(p.re.t>p.re.d)p.re=null}
+ if(p.re){p.re.t+=dt;if(p.re.t>=0){const a=Math.atan2(p.re.tx-p.x,p.re.tz-p.z);if(p.pose!=='lie'&&p.pose!=='sitH'&&p.pose!=='edge'&&p.pose!=='swim'&&p.pose!=='ride'&&!p.fix)p.ry+=wrap(a-p.ry)*Math.min(1,dt*5)}if(p.re.t>p.re.d)p.re=null}
  if(p.pose==='walk'&&!p.re){const [ax,az,bx,bz]=p.path,L=Math.hypot(bx-ax,bz-az)||1;p.u+=p.dir*p.spd*dt/L;if(p.u>1){p.u=1;p.dir=-1}if(p.u<0){p.u=0;p.dir=1}
   p.x=lerp(ax,bx,p.u);p.z=lerp(az,bz,p.u);const ta=Math.atan2((bx-ax)*p.dir,(bz-az)*p.dir);p.ry+=wrap(ta-p.ry)*Math.min(1,dt*4);p.ph+=p.spd*dt*4.6}
  else if(p.pose==='swim'){p.th+=dt*.45/p.R;p.x=p.cx+Math.cos(p.th)*p.R;p.z=p.cz+Math.sin(p.th)*p.R;p.ry=Math.atan2(-Math.sin(p.th),Math.cos(p.th));p.ph+=dt*3.2}
@@ -1432,7 +1443,7 @@ function beachHit(x,y,z,k){if(!BCH||curArea<0)return;const w=areaW(AREAS[curArea
 function bhW(w,k){for(const g of BCH.gulls)if(g.st===0&&g.h.distanceTo(w)<5+4*k)gullUp(g);
  for(const c of BCH.crabs)if(Math.hypot(c.p.x-w.x,c.p.z-w.z)<3+2*k&&Math.abs(c.p.y-w.y)<3)crabRun(c,w.x,w.z);
  for(const p of BCH.ppl){const dx=p.x+p.ox-w.x,dz=p.z+p.oz-w.z,d=Math.hypot(dx,dz);if(d>2.2+k||Math.abs(p.y-w.y)>2.5||p.hide)continue;
-  if(!p.re)p.re={k:'ooh',t:-.05,d:1.2,tx:w.x,tz:w.z};if(p.pose==='stand'||p.pose==='walk'){const v=2.6/Math.max(.4,d);p.vx=dx/(d||1)*v;p.vz=dz/(d||1)*v}}
+  if(!p.re)p.re={k:'ooh',t:-.05,d:1.2,tx:w.x,tz:w.z};if((p.pose==='stand'||p.pose==='walk')&&!p.fix){const v=2.6/Math.max(.4,d);p.vx=dx/(d||1)*v;p.vz=dz/(d||1)*v}}
  for(const c of BCH.castles)if(!c.sq&&Math.hypot(c.p.x-w.x,c.p.z-w.z)<1.1+.3*k&&Math.abs(c.p.y-w.y)<2.5)squashC(c);
  for(const u of BCH.umbs)if(!u.a&&Math.hypot(u.p.x-w.x,u.p.z-w.z)<1.4+.3*k&&Math.abs(u.p.y-w.y)<3)tipU(u,w.x,w.z,2);
  for(const b of BCH.balls){const dx=b.p.x-w.x,dz=b.p.z-w.z,d=Math.hypot(dx,dz);if(d<2.6&&Math.abs(b.p.y-w.y)<2.5){const f=(2.6-d)*1.6*k;b.v.x+=dx/(d||1)*f;b.v.z+=dz/(d||1)*f;b.v.y+=1.5+f*.6}}}
@@ -1444,6 +1455,19 @@ function crowd(kind,x,y,pts){if(!BCH||curArea<0||simT-BCH.cheerT<.3)return;BCH.c
   p.re={k:kind>=1?'cheer':kind>0?'clap':'ooh',t:-(d/70+Math.random()*.3),d:1.5+Math.random()*.8,tx:w.x,tz:w.z}}
  if(!n)return;if(kind>=1)bodySfx.cheer(n*(.7+Math.min(1,(pts||0)/500)*.6));else if(kind>0)bodySfx.cheer(Math.max(1,n*.35));else bodySfx.ooh(n)}
 function beachArea(ai){if(BCH)BCH.ai=ai}
+/* the moving boat at time t: an ellipse in the rocks part's own frame, travelled clockwise so at the jetty end it comes toward the camera.
+   its hull and cabin are boxes in that frame (bounding the turned shape), the mesh, wake and skipper follow in the beach's frame */
+const _mbw=new V3();
+function mbSet(t){const b=BCH.mb,A=b.A;t+=DBG.mbt||0;b.t=t;const th=b.th0-t/b.T*TAU,c=Math.cos(th),s=Math.sin(th),x=b.cx+b.rx*c,z=b.rz*s,hd=Math.atan2(-b.rz*c,b.rx*s),hc=Math.cos(hd),hs=Math.sin(hd);
+ const y=b.fb+Math.sin(t*1.05+b.ph)*.05,a=b.L*.47,w=b.Wd*.47,hx=Math.hypot(a*hc,w*hs),hz=Math.hypot(a*hs,w*hc);
+ Object.assign(b.hb,{x0:x-hx,x1:x+hx,top:y+.12,bot:y-b.D*.7});b.hb.z[0]=z-hz;b.hb.z[1]=z+hz;
+ const ox=x-b.L*.08*hc,oz=z-b.L*.08*hs,cl=b.L*.155,cw=b.Wd*.36,ex=Math.abs(hc)*cl+Math.abs(hs)*cw,ez=Math.abs(hs)*cl+Math.abs(hc)*cw;
+ Object.assign(b.cb,{x0:ox-ex,x1:ox+ex,top:y+1.06,bot:y+.12});b.cb.z[0]=oz-ez;b.cb.z[1]=oz+ez;
+ const R=A.yaw-hd;areaW(A,_mbw.set(x,0,z),_mbw);b.m.position.set(_mbw.x,y,_mbw.z);b.m.rotation.set(Math.sin(t*.7+b.ph*2)*.025,R,Math.sin(t*.9+b.ph)*.04);
+ areaW(A,_mbw.set(x-hc*(b.L/2+4.6),0,z-hs*(b.L/2+4.6)),_mbw);b.wk.position.set(_mbw.x,.035,_mbw.z);b.wk.rotation.y=R-PI/2;
+ if(b.sk){areaW(A,_mbw.set(x-hc*b.L*.34,0,z-hs*b.L*.34),_mbw);b.sk.x=_mbw.x;b.sk.z=_mbw.z;b.sk.y=y+.1;b.sk.ry=R+PI/2}}
+/* you hit the boat: the skipper leans on the horn */
+function boatHit(){if(mode==='free')flash('<b>Boat!</b>',1300);if(simT-(BCH.hornT||-9)>3){BCH.hornT=simT;bodySfx.horn()}}
 /* everything that moves on the beach, each frame */
 const _bq=new V3(),_ba=new V3();
 function beachFrame(dt){if(!BCH)return;const gdt=replay||paused?dt:dt*tScale(),t=(BCH.t+=gdt),M=BM,A=curArea>=0?AREAS[curArea]:null;if(!A)return;
@@ -1457,7 +1481,7 @@ function beachFrame(dt){if(!BCH)return;const gdt=replay||paused?dt:dt*tScale(),t
   for(const c of BCH.castles)if(!c.sq)for(let i=0;i<15;i++){if(BP[i].y<c.p.y+1&&Math.hypot(BP[i].x-c.p.x,BP[i].z-c.p.z)<.6){squashC(c);break}}
   for(const u of BCH.umbs)if(!u.a)for(let i=0;i<15;i++){if(BP[i].y<u.p.y+2.2&&Math.hypot(BP[i].x-u.p.x,BP[i].z-u.p.z)<.45){tipU(u,BP[i].x-BV[i].x,BP[i].z-BV[i].z,1.5);break}}
   if(st==='crash')for(const p of BCH.ppl){if(p.hide||p.re)continue;const dx=p.x+p.ox-c2.x,dz=p.z+p.oz-c2.z,d=Math.hypot(dx,dz);if(d<1.4&&Math.abs(p.y-c2.y)<1.8){p.re={k:'ooh',t:0,d:1.4,tx:c2.x,tz:c2.z};if(p.pose==='stand'||p.pose==='walk'){p.vx=dx/(d||1)*3;p.vz=dz/(d||1)*3}}}}
- pplMove(gdt,t);for(let i=0;i<BCH.ppl.length;i++)pplPose(BCH.ppl[i],i,t);for(const k in PPM)PPM[k].instanceMatrix.needsUpdate=true;
+ if(BCH.mb&&replay)mbSet(replay.sT);pplMove(gdt,t);for(let i=0;i<BCH.ppl.length;i++)pplPose(BCH.ppl[i],i,t);for(const k in PPM)PPM[k].instanceMatrix.needsUpdate=true;
  gullFrame(gdt,t);crabFrame(gdt,t);
  /* balls roll on the sand and float on the sea */
  for(const b of BCH.balls){const gh=beachH(b.p.x,b.p.z),wet=gh<0,gy=(wet?-.06:gh)+b.r;b.v.y-=(wet&&b.p.y<gy+.02?-6:7.5)*gdt;if(wet){const d=Math.exp(-1.2*gdt);b.v.x*=d;b.v.z*=d;b.v.y*=Math.exp(-3*gdt)}
@@ -1656,7 +1680,7 @@ const CRASHLOG=[],DBG={};function surfGap(){let m=9;for(const p of W){for(const 
 function crash(why){CRASHLOG.push({from:st,why:why||ch.why||'',x:+ch.P.x.toFixed(2),y:+ch.P.y.toFixed(2),gap:+surfGap().toFixed(2),t:+stT.toFixed(2),th:+wrap(ch.th).toFixed(2)});if(CRASHLOG.length>60)CRASHLOG.shift();ch.vc=ch.ps=st==='charge'?0:ch.v.length();{const u=Math.min(1,(simT-ch.tOff)/VOT),k=st==='air'?(1-u)*(1-u):0;for(let i=0;i<15;i++){rp[i].copy(W[i]).addScaledVector(ch.vo,k);rq[i].copy(Wp[i]).addScaledVector(ch.vo,k)}}ch.vo.set(0,0,0);ragCapV(Math.max(ch.vc,3)*1.15);camKick(1+4*clamp((ch.vc-8)/12,0,1));st='crash';stT=0;STK.forEach(s=>s[2]=rp[s[0]].distanceTo(rp[s[1]]));ragSettle();
  ch.oof=0;ch.cracks=0;hitCD=0;$('#trick').textContent='';$('#meter').hidden=true;$('#fpHint').textContent='';if(AREAS&&mode==='free'&&why!=='flop')crowd(0,ch.P.x,ch.P.y);if(mode==='level'){hint('');toast(why?'TOO FAR':'BAILED',why?'You leaned off':'');markGhost()}}
 function markGhost(){const j=J(),b=lvl.b[j.to],fx=(W[13].x+W[14].x)/2;if(fx>b.x0&&fx<b.x1){ghost.position.set(fx,b.top+.03,-.2);ghost.visible=true}}
-function land(b,nf){if(b.tramp&&st==='air'){bounceIn(b,nf);return}const a=wrap(ch.th),d=ch.ph-ch.ph0,twOk=Math.abs(d-Math.round(d/PI)*PI)<.55,sand=MAT[b.k]==='sand';
+function land(b,nf){if(b.tramp&&st==='air'){bounceIn(b,nf);return}if(b.boat){boatHit();ch.why='boat';crash();return}const a=wrap(ch.th),d=ch.ph-ch.ph0,twOk=Math.abs(d-Math.round(d/PI)*PI)<.55,sand=MAT[b.k]==='sand';
  /* soft sand forgives a landing a bit further off upright */
  if(Math.abs(a)>(b.rod?.6:sand?.92:.78)||!twOk){ch.why=!twOk?'twist':'angle';crash();return}
  const fx=b.rod?b.rod.x:(W[13].x+W[14].x)/2;ch.foot.set(fx,b.top,0);ch.landTh=a;ch.landPose=cur.slice();ch.imp=clamp((-ch.v.y-7)/11,0,1);camKick(1+3*ch.imp);mix(LAND,HEAVY,ch.imp,ch.lp);ch.ph=ch.ph0+Math.round(d/PI)*PI;ch.tw=false;stT=0;
@@ -1714,7 +1738,7 @@ function chargePose(t,c,lam,fs,wob,fx,fy,ph,raw){const w1=wob*Math.sin(stT*15),w
   cur[4]+=wob*1.9+.9*w1;cur[5]+=wob*1.9+.9*w2;th=-ln*fs-lam;ground(cur,th,ph,fx,fy)}
  return th}
 /* ---------- physics step ---------- */
-function step(dt){stT+=dt;simT+=dt;if(st!=='crash')for(let i=0;i<15;i++)Wp[i].copy(W[i]);
+function step(dt){stT+=dt;simT+=dt;if(AREAS&&BCH&&BCH.mb)mbSet(simT);if(st!=='crash')for(let i=0;i<15;i++)Wp[i].copy(W[i]);
  const fs=Math.cos(ch.ph)>0?1:-1,t=spot.t;
  if(st==='menu'||st==='ready'){if(t==='bar'){ch.al*=.98;cur.splice(0,8,...HANG);hangDraw(HANG,ch.al+Math.sin(stT*1.6)*.03,ch.ph)}
   /* on a rope: standing on the take-off, leaning out on it */
@@ -1807,9 +1831,9 @@ function collide(){let foot=null,hit=false,kick=null,nf=0;
   if(h==='a'&&c.grab){catchBar(c);return}
   if(h==='f'&&ch.v.y<1.5){land({top:c.y+c.r,rod:c});return}
   ch.why='rod';ch.whyC=c;ch.whyH=h;crash();return}
- for(let i=0;i<15;i++){const p=W[i],rad=i===0?.13:0;for(const b of CB){if(inside(p,b,0)||(rad&&inside(_a.set(p.x,p.y-rad,p.z),b,0))){if((i===13||i===14||(b.tramp&&i>0))&&Wp[i].y>=b.top-.06){foot=b;if(i<13)nf=1}else if(i>=11&&canKick(b,i)){if(!kick)kick=[b,i]}else if(!hit)hit='joint '+i}}}
+ for(let i=0;i<15;i++){const p=W[i],rad=i===0?.13:0;for(const b of CB){if(inside(p,b,0)||(rad&&inside(_a.set(p.x,p.y-rad,p.z),b,0))){if((i===13||i===14||(b.tramp&&i>0))&&Wp[i].y>=b.top-.06){foot=b;if(i<13)nf=1}else if(i>=11&&canKick(b,i)){if(!kick)kick=[b,i]}else if(!hit){hit='joint '+i;if(b.boat)hit+=' boat'}}}}
  const lowest=lowAt(ch.P.x);if(hit&&stT<.12&&(ch.v.y>0||ch.rel))hit=false;
- if(hit){ch.why=hit;crash()}else if(foot)land(foot,nf);else if(kick)wallKick(kick[0],kick[1]);else if(ch.P.y<lowest-4)crash()}
+ if(hit){if(hit.endsWith('boat'))boatHit();ch.why=hit;crash()}else if(foot)land(foot,nf);else if(kick)wallKick(kick[0],kick[1]);else if(ch.P.y<lowest-4)crash()}
 /* ragdoll: verlet point masses weighted like a real body, collision sizes that match the drawn body, limbs and torso collide as capsules,
    knees and elbows only bend one way, hips and neck have a range of motion, a bit of muscle tone, and Coulomb friction on contact */
 const RM=[5,8,14,4,4,2,2,.8,.8,7,7,4,4,1.5,1.5],RW=RM.map(m=>1/m),RR=[.13,.1,.13,.085,.085,.055,.055,.05,.05,.1,.1,.075,.075,.07,.07];
@@ -1820,6 +1844,7 @@ const RN=Array.from({length:15},()=>new V3()),rb=Array.from({length:15},()=>new 
    so a fast hit on a thin plank or near a ledge corner can't pop out the bottom or the side */
 function boxPush(p,q,r,b,o){const z=b.z||ZD;if(p.z<=z[0]||p.z>=z[1])return false;
  const X0=b.x0-r,X1=b.x1+r,T=(b.foam?b.top-FOAM_SINK:b.top)+r,B=b.bot===undefined?-1e9:b.bot-r;if(p.x<=X0||p.x>=X1||p.y>=T||p.y<=B)return false;
+ /* a moving boat only holds up what comes down onto its deck */if(b.boat&&q.y<T-.06)return false;
  const qt=T-q.y,ql=q.x-X0,qr=X1-q.x,qb=q.y-B,m=Math.min(qt,ql,qr,qb);o.set(0,0,0);
  if(m===qt)o.y=T-p.y;else if(m===ql)o.x=X0-p.x;else if(m===qr)o.x=X1-p.x;else o.y=B-p.y;return true}
 function ptPush(p,q,r,o){let hit=false;o.set(0,0,0);
@@ -1921,14 +1946,14 @@ function blTex(kind,seed){const c=document.createElement('canvas');c.width=c.hei
 const btx=(kind,i)=>BTX[kind+i]||(BTX[kind+i]=blTex(kind,i+(kind==='wall'?10:kind==='pool'?20:0)));
 /* the face of the world a point on it belongs to: a box top, underside or side, or the open ground. cp = clipping planes to that face's edges */
 function bFace(c,n){const E=.15;let best=null;
- for(const b of CB){if(b.tramp||b.foam||b.bed)continue;const z=b.z||ZD;if(c.z<z[0]-.05||c.z>z[1]+.05)continue;const zc=[bPl(0,0,1,-z[0]),bPl(0,0,-1,z[1])];
+ for(const b of CB){if(b.tramp||b.foam||b.bed||b.boat)continue;const z=b.z||ZD;if(c.z<z[0]-.05||c.z>z[1]+.05)continue;const zc=[bPl(0,0,1,-z[0]),bPl(0,0,-1,z[1])];
   if(Math.abs(n.y)>=Math.abs(n.x)){const fy=n.y>0?b.top:b.bot;if(fy===undefined||Math.abs(c.y-fy)>E||c.x<b.x0-.05||c.x>b.x1+.05)continue;
    if(!best||Math.abs(c.y-fy)<Math.abs(c.y-best.v))best={ax:'y',v:fy,cp:[bPl(1,0,0,-b.x0),bPl(-1,0,0,b.x1),...zc]}}
   else{const fx=n.x<0?b.x0:b.x1,bt=b.bot===undefined?-1e3:b.bot;if(Math.abs(c.x-fx)>E||c.y>b.top+.05||c.y<bt-.05)continue;
    if(!best||Math.abs(c.x-fx)<Math.abs(c.x-best.v))best={ax:'x',v:fx,cp:[bPl(0,1,0,-bt),bPl(0,-1,0,b.top),...zc]}}}
  if(!best&&n.y>.5&&Math.abs(c.y-GY)<E)best={ax:'y',v:GY,cp:[]};return best}
 /* the highest top under a point, for pools */
-function bBelow(c){let best={v:GY,cp:[]},bv=GY;for(const b of CB){if(b.tramp||b.foam||b.bed)continue;const z=b.z||ZD;if(c.z<z[0]||c.z>z[1]||c.x<b.x0||c.x>b.x1||b.top>c.y+.05||b.top<bv)continue;
+function bBelow(c){let best={v:GY,cp:[]},bv=GY;for(const b of CB){if(b.tramp||b.foam||b.bed||b.boat)continue;const z=b.z||ZD;if(c.z<z[0]||c.z>z[1]||c.x<b.x0||c.x>b.x1||b.top>c.y+.05||b.top<bv)continue;
   bv=b.top;best={v:b.top,cp:[bPl(1,0,0,-b.x0),bPl(-1,0,0,b.x1),bPl(0,0,1,-z[0]),bPl(0,0,-1,z[1])]}}return best}
 /* the drawn surface can sit a touch off the physics one (a carpet, a mat's skin): find it along the normal so blood isn't buried */
 const _ray=new THREE.Raycaster();
@@ -1989,7 +2014,7 @@ function bloodFrame(dt,g2){const gdt=g2!==undefined?g2:replay?dt:dt*tScale();if(
  if(RF&&RF.bl){for(const e of RF.bl.fx)if(e.t>replay.bt&&e.t<=replay.t)spray(_bc.set(e.x,e.y,e.z),_bn.set(e.nx,e.ny,0),e.h,0);replay.bt=replay.t}
  let live=false;for(let i=0;i<DN;i++){if(!dli[i])continue;live=true;const q=i*3;dvel[q+1]-=G*gdt;const x=dpos[q]+dvel[q]*gdt,y=dpos[q+1]+dvel[q+1]*gdt,z=dpos[q+2]+dvel[q+2]*gdt;let top=y<GY?GY:null;
   if(top===null)for(const b of WATER)if(x>b.x0&&x<b.x1&&y<b.top){top=-1e9;break}
-  if(top===null)for(const b of CB){const zz=b.z||ZD;if(x>b.x0&&x<b.x1&&z>zz[0]&&z<zz[1]&&y<b.top&&y>(b.bot===undefined?-1e9:b.bot)){top=b.tramp||b.foam?-1e9:b.top;break}}
+  if(top===null)for(const b of CB){const zz=b.z||ZD;if(x>b.x0&&x<b.x1&&z>zz[0]&&z<zz[1]&&y<b.top&&y>(b.bot===undefined?-1e9:b.bot)){top=b.tramp||b.foam||b.boat?-1e9:b.top;break}}
   if(top!==null){if(dli[i]===1&&dvel[q+1]<0&&dpos[q+1]>=top-.03)stain(x,top,z);dli[i]=0;dpos[q+1]=-1e4;continue}dpos[q]=x;dpos[q+1]=y;dpos[q+2]=z}
  if(live||dg.userData.live)dg.attributes.position.needsUpdate=true;dg.userData.live=live;
  for(let k=decals.length-1;k>=0;k--){const d=decals[k],a=vis(d),f=bcr-d.bornR;if(f>BLF1){bloodG.remove(d.m);d.m.material.dispose();decals.splice(k,1);continue}
@@ -2097,8 +2122,8 @@ let flashTO=0;function flash(h,ms){const f=$('#flash');f.innerHTML=h;f.classList
 
 /* ---------- replay ---------- */
 /* each frame stores exactly what was drawn: time, spine curl, body up and across, then the 15 joints */
-const RPF=55,RPAR=[1,2,-1,1,1,3,4,5,6,2,2,9,10,11,12],RORD=[1,0,3,4,5,6,7,8,9,10,11,12,13,14];
-function recFrame(dt){const n=rec.length;if(n>=6000)return;const t=n?rec.T+dt:0;if(t>40)return;rec.T=t;const f=new Float32Array(RPF);
+const RPF=56,RPAR=[1,2,-1,1,1,3,4,5,6,2,2,9,10,11,12],RORD=[1,0,3,4,5,6,7,8,9,10,11,12,13,14];
+function recFrame(dt){const n=rec.length;if(n>=6000)return;const t=n?rec.T+dt:0;if(t>40)return;rec.T=t;const f=new Float32Array(RPF);if(!n)rec.s0=simT;f[55]=simT-rec.s0;
  f[0]=t;f[1]=aC;f[2]=aB[1].x;f[3]=aB[1].y;f[4]=aB[1].z;f[5]=aB[2].x;f[6]=aB[2].y;f[7]=aB[2].z;for(let i=0;i<15;i++){f[8+i*3]=VJ[i].x;f[9+i*3]=VJ[i].y;f[10+i*3]=VJ[i].z}
  f[53]=st==='bounce'&&ch.tb?CB.indexOf(ch.tb):-1;f[54]=f[53]>=0?ch.tb.top:0;rec.push(f);if(st==='air'&&rec.air===undefined)rec.air=t;if(rec.end===undefined&&rec.air!==undefined&&(st==='landed'||st==='crash'||st==='missed'||st==='short'||st==='dive'))rec.end=t}
 /* pose at replay time t: pelvis lerped, every bone blended by direction at its true length so fast spins don't shrink limbs */
@@ -2107,7 +2132,7 @@ function replayPose(){const f=replay.f;while(replay.i<f.length-2&&f[replay.i+1][
  VJ[2].set(lerp(a[14],b[14],u),lerp(a[15],b[15],u),lerp(a[16],b[16],u));
  for(const i of RORD){const p=RPAR[i],ai=8+i*3,ap=8+p*3;_q1.set(a[ai]-a[ap],a[ai+1]-a[ap+1],a[ai+2]-a[ap+2]);_q2.set(b[ai]-b[ap],b[ai+1]-b[ap+1],b[ai+2]-b[ap+2]);
   const L=lerp(_q1.length(),_q2.length(),u);_q1.lerp(_q2,u);const d=_q1.length();VJ[i].copy(VJ[p]);if(d>1e-6)VJ[i].addScaledVector(_q1,L/d)}
- aC=lerp(a[1],b[1],u);aB[1].set(lerp(a[2],b[2],u),lerp(a[3],b[3],u),lerp(a[4],b[4],u)).normalize();aB[2].set(lerp(a[5],b[5],u),lerp(a[6],b[6],u),lerp(a[7],b[7],u));
+ replay.sT=(f.s0||0)+lerp(a[55],b[55],u);aC=lerp(a[1],b[1],u);aB[1].set(lerp(a[2],b[2],u),lerp(a[3],b[3],u),lerp(a[4],b[4],u)).normalize();aB[2].set(lerp(a[5],b[5],u),lerp(a[6],b[6],u),lerp(a[7],b[7],u));
  aB[2].addScaledVector(aB[1],-aB[2].dot(aB[1])).normalize();aB[0].crossVectors(aB[1],aB[2]);for(let i=0;i<15;i++)W[i].copy(VJ[i]);
  /* trampoline bed sag */
  for(const c of CB)if(c.bed)c.bed.position.y=c.t0;const bi=a[53];if(bi>=0&&CB[bi]&&CB[bi].bed){const c=CB[bi];c.bed.position.y=lerp(a[54],b[53]===bi?b[54]:c.t0,u)}}
@@ -2212,7 +2237,7 @@ function loop(now){requestAnimationFrame(loop);if(stageEl.clientWidth!==rsW||sta
  if(mode==='level'&&zoneMs[jIdx]&&(st==='ready'||st==='charge'||st==='swing'||st==='air'))zoneMs[jIdx].material.opacity=.35+Math.sin(clock*5)*.12;
  if(camGoal||mode==='free')updCam(dt);R.render(scene,cam)}
 ctrlSync();menuRefresh();requestAnimationFrame(loop);
-window.__g={bodySfx,set AC(v){AC=v;BUS=null;SCR=null},get AIR_F(){return airF()},CCAM,get stT(){return stT},bloodFrame,bloodClear,btx,decal,bFace,get decals(){return decals},DBG,anim,rp,rq,RN,STK,ragIter,ragStep,bodyFrame,RU,RF,RL,cam,drawBody,Wd,render(){R.render(scene,cam)},set hearts(v){hearts=v},set jIdx(v){jIdx=v},setupJump,set st(v){st=v},step,launch,launchBar,goSpot,startFree,ch,get st(){return st},get spot(){return spot},get lvl(){return lvl},get jIdx(){return jIdx},startLevel,press,holds,W,get hearts(){return hearts},get score(){return lvlScore},genLevel,S,MAPS,get mode(){return mode},get CR(){return CR},catchBar,rodHit,set paused(v){paused=v},snap(){camSnap=true},CRASHLOG,get rec(){return rec},get lastRec(){return lastRec},get replay(){return replay},startReplay,VJ,shoe,get CB(){return CB},get curMap(){return curMap},get world(){return world}};
+window.__g={bodySfx,set AC(v){AC=v;BUS=null;SCR=null},get AIR_F(){return airF()},CCAM,get stT(){return stT},bloodFrame,bloodClear,btx,decal,bFace,get decals(){return decals},DBG,anim,rp,rq,RN,STK,ragIter,ragStep,bodyFrame,RU,RF,RL,cam,drawBody,Wd,render(){R.render(scene,cam)},set hearts(v){hearts=v},set jIdx(v){jIdx=v},setupJump,set st(v){st=v},step,launch,launchBar,goSpot,startFree,ch,get st(){return st},get spot(){return spot},get lvl(){return lvl},get jIdx(){return jIdx},startLevel,press,holds,W,get hearts(){return hearts},get score(){return lvlScore},genLevel,S,MAPS,get mode(){return mode},get CR(){return CR},catchBar,rodHit,set paused(v){paused=v},snap(){camSnap=true},CRASHLOG,get rec(){return rec},get lastRec(){return lastRec},get replay(){return replay},startReplay,VJ,shoe,get CB(){return CB},get curMap(){return curMap},get world(){return world},get BCH(){return BCH},get replay(){return replay},get lastRec(){return lastRec},get decals2(){return decals}};
 }
 </script>
 </body></html>

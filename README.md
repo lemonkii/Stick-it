@@ -37,7 +37,7 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Lifeguard beach: a dune drop, the gap between two rows of beach huts, the lifeguard tower, and a handstand on the volleyball post
   - Pier: a helter skelter, the pier rail, a rope swing off a gantry, and a diving board off the end
   - Shallows: a floating trampoline, a raft and a swim platform with a tower
-  - Rocks: rock hops, a rock face to wall flip off, the end of a stone jetty, and a high dive off the lighthouse gallery
+  - Rocks: rock hops, a rock face to wall flip off, the end of a stone jetty, and a high dive off the lighthouse gallery. A red cabin boat loops out round the lighthouse every 34 s and runs right through where you come down off the jetty end, coming toward you so you can see it. It's solid: land on it, or clip it with anything, and you bail (and the skipper leans on the horn). Replays show it where it was
   - Cove: a 12 m cliff dive, a rope off a palm on an islet, a ledge beside the waterfall, a leaning palm, and the roof of a stilt hut
   - Water: go in feet first (Pencil, ×1.2) or head first (Rip entry, ×1.4) within about 25° of straight for the bonus. Up to about 50° off is just a splash. Anything flatter is a belly or back flop: a bail, but a harmless one with a slap, a splash and no blood
   - Sand is soft: it forgives a landing about 8° further off upright than hard ground, never cracks bones, and leaves footprints and a puff
