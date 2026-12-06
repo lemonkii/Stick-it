@@ -62,6 +62,21 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Graphics only shows on screens denser than 2x (most phones). The game normally draws at 2x and lets the phone scale it up; Sharp graphics draws every pixel instead, which is crisper and costs battery
 - **Shop**: Upgrades and Outfits sections, with Back pinned to the bottom
 
+## Flips
+
+Two flip buttons. On the ground, tap one to pick what it does from a grid (keys 3 and 4 still step through them). In the air, hold it to flip in that shape; let go to open up and land. The icons are drawn from each flip's own pose.
+
+- **Tuck**, **Pike** (×1.25) and **Layout** (×1.5): the layout is long and slightly arched with the arms swept out to the sides. Not holding at all still counts as a layout.
+- **360 flip**: a full-twisting back tuck. A looser tuck than a plain one with the arms wrapped tight across the chest, the way real twisters do it. Let go mid-twist and the arms stay in until the twist comes round, then open for the landing.
+- **Spinning**: a straight flip that keeps twisting, arms crossed on the chest like going down a waterslide.
+- **Cork** (×1.3): the skier's off-axis spin. Ski stance, slow flip, two twists per flip with the body leaned off the twist axis so it corkscrews. Named like skiers do, by degrees of spin: Cork 720, Double cork 1080, and Misty 720 when you flip forwards.
+- **Rodeo** (×1.3): off-axis flip with half twists, so a Rodeo 540 lands switch (facing the other way). One hand grabs its own shin, the other arm out.
+- **Mute grab** (×1.4): tucked, reaching across to grab the opposite shin, free arm out for style.
+- **Daffy** (×1.3): legs split front and back, arms swinging opposite, the old-school freestyle shape.
+- **Spread eagle** (×1.3): arms and legs out in a star.
+
+Under the hood a pose is 8 side-on angles plus 6 optional sideways values: how far each hand goes to a target (`IKT`, solved as a two-bone arm), each leg out to the side and each arm out to the side. A flip can also lean the body off its twist axis (`tilt`) for the corks. The flips live in `FLIPS`; the order is what's saved in the two slots, so new ones go on the end.
+
 ## Air time and weight
 
 Settings has a Gravity switch. **Floaty** (the default) travels each arc at 0.9 pace while flips and twists spin in real time, so every jump follows the same path and lands in the same place but hangs about 11% longer. **OG** is the original 1.0 pace. Trampoline bounces, wall kicks and bar releases follow the same setting.
