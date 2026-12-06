@@ -23,10 +23,10 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
 - **City**: up on the roofs of a big city, 28 spots in 7 parts that each face their own way, like the beach. Day, dusk or night, picked on the map card. Miss a roof and drop more than about 4 m below it and it's a bail straight away, so you never watch yourself fall to the street (except off the Big Drop, where that's the point)
   - Old town: brick tenements with a water tower, a pigeon loft, a washing line to swing off, a chimney handstand, a stairwell and a cornice. A cat naps on the roof, and the roof garden has string lights after dark
   - Billboards: a catwalk under a giant floodlit ad, a scaffold bar, the top of a neon FIZZ sign, a big LED screen that cycles ads, and an air con unit with spinning fans
-  - Building site: a tower going up, with a crane hook to swing off (a 15 m cable: hold to pump, let go to fly onto the site office), the top I-beam, a hoist cage that rides up and down the mast, and a load of steel the crane carries back and forth. Both moving ones carry you with them
+  - Building site: a tower going up, with a crane hook to swing off (a 15 m cable: hold to pump, let go to fly onto the site office), the top I-beam, a hoist cage that rides up and down the mast, and a load of steel the crane carries back and forth. Both moving ones carry you with them, and so they do if you bail on them
   - Zipline: from the top deck of the building site to the hotel. Hold to ride, let go to fly. Let go over the last stretch to land on the hotel deck, or hang on to the end and the stop throws you into the pool. Scores ×1.15
   - Hotel: a rooftop pool with a lift tower and a diving board to dive off, and a bar under a pergola: empty by day, packed with a DJ at night
-  - Skyscrapers: window cleaners' cradle going up and down, a glass crown, a helicopter hovering over a helipad (stand on its skid or hang under it, both drift as it hovers), the spire platform of the tallest tower and its roof
+  - Skyscrapers: window cleaners' cradle going up and down, a glass crown, a helicopter hovering over a helipad (stand on its skid or hang under it; it drifts, banks and slowly climbs and sinks about 1.5 m. Its body sits behind the line you play on and the skids reach forward past the nose, so you swing off their front ends without hitting it, and once you let go you can't catch it again on the same jump), the spire platform of the tallest tower and its roof
   - The Big Drop: off the top of the tallest tower to the plaza 150 m below. Plenty of air for flips. Land on your feet or it's a splat
   - Things to mess up: pigeons scatter, pots break, parasols and chairs go over, glasses fly off the bar tables, the pool floats rock, the cat bolts
   - Old saves from the earlier city start on the Roof gap
@@ -43,7 +43,7 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Shallows: a floating trampoline, a raft and a swim platform with a tower
   - Rocks: rock hops, a rock face to wall flip off, the end of a stone jetty, and a high dive off the lighthouse gallery. A red cabin boat loops out round the lighthouse every 34 s and runs right through where you come down off the jetty end, coming toward you so you can see it. It's solid: land on it, or clip it with anything, and you bail (and the skipper leans on the horn). Replays show it where it was
   - Cove: a 12 m cliff dive, a rope off a palm on an islet, a ledge beside the waterfall, a leaning palm, and the roof of a stilt hut
-  - Water: go in feet first (×1.2) or head first (×1.4) within about 25° of straight for the bonus. A clean entry shows no text: you hear the chime and the crowd cheers. Up to about 50° off is just a splash. Anything flatter is a belly or back flop: a bail, but a harmless one with a slap, a splash and no blood
+  - Water: go in feet first (×1.2) or head first (×1.4) within about 25° of straight for the bonus. Dives show no text: a clean entry gets the chime and a cheer. Up to about 50° off is just a splash. Anything flatter is a belly or back flop: a bail, but a harmless one with a slap, a splash and no blood
   - Sand is soft: it forgives a landing about 8° further off upright than hard ground, never cracks bones, and leaves footprints and a puff
   - Rope swings: hold to pump, let go to fly. They top out at about 9.5 m/s at the bottom of the swing and score ×1.15. Swing back into the take-off and you bump off it, or push off it with your feet
   - Floating trampoline: bounces like the gym ones; push off it and you're into the sea
@@ -84,6 +84,8 @@ If your feet or knees are at the face of a wall when you hit it (within about 35
 Settings has a Classic camera switch for free play. It sits close, high and a little behind you, looking down over your shoulder into the drop, and follows you all the way down on long falls. It uses a longer lens from a bit further back so you stay big on screen without the camera ending up inside the buildings in front of you. Swings are framed on the bar so a giant swing stays in shot. Replays keep their own camera.
 
 Both cameras keep up on fast falls like the Big Drop: above jumping speed they aim ahead of you by exactly how far they would otherwise trail, look a little further along your path and pull back, so you stay in shot and can see the street coming. Ordinary jumps frame the same as before. Both replay cameras do the same.
+
+The camera's near clip plane sits a tenth of the way to what it's looking at (0.1 to 1 m), not a fixed 10 cm, so there's enough depth precision that roads, road paint and roofs a few hundred metres below don't flicker through each other.
 
 ## Bails
 
