@@ -114,7 +114,7 @@ The City plays real recordings, fetched the first time you open it (about 1.2 MB
 - **Traffic:** two looped beds, a busy street and a distant skyline roar (a night-time rooftop recording after dark). The street bed is loud and bright near street level and fades to a dull rumble as you climb, while the skyline grows with height. Each bed plays twice, half a loop apart and panned apart, so it sounds wide. The files carry 0.3 s of wrap-round on each side so the loop points never land in decoder padding.
 - **Horns:** a dozen real car horns, picked at random (never the same one twice in a row), nudged in pitch so they sound like different cars, quieter, duller and more echoey the higher you are. Sometimes a second driver answers.
 - **Sirens** every minute or two (more often at night), drifting across left to right, and a **bus** braking and hissing its air brakes.
-- Horns, sirens and the bus go through a short street echo with a few slaps off the buildings opposite.
+- Horns, sirens and the bus go through a short street echo with a few slaps off the buildings opposite. Their overall level is `CSV` in `index.html`.
 - `sounds/city-sfx.mp3` is one sheet of clips; their start times and lengths are in `CSX` in `index.html`. The beds' loop lengths and loudness matches are in `CSF`.
 
 All the recordings are CC0 (public domain) from Freesound, cut, looped and levelled for the game:

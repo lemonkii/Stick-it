@@ -2415,6 +2415,8 @@ function cityFrame(dt){if(!BCH||!BCH.city)return;const gdt=replay||paused?dt:dt*
    fetched the first time you go to the City, and only the beds that time of day needs; until they arrive, or if they never do, the synth hum and beep stand in */
 const CSF={street:[37,1.66],skyline:[43,.72],night:[45,.5]},CSP=.3,
  CSX={h0:[.35,.652],h1:[1.352,.74],h2:[2.442,.392],h3:[3.184,.692],h4:[4.226,.622],h5:[5.198,1.932],h6:[7.48,.832],h7:[8.662,2.4],h8:[11.412,1.6],h9:[13.362,.85],h10:[14.562,.75],h11:[15.662,.512],bus:[16.524,6.6],sirA:[23.474,18.5],sirB:[42.324,20.7]};
+/* overall level of the horns, sirens and bus (the beds have their own levels in citySound) */
+const CSV=.6;
 let CSB={},CVB=null,lastH='';
 function cityBufs(){const a=AC;if(!a||!BCH)return;for(const k of ['sfx','street',BCH.K==='night'?'night':'skyline']){if(k in CSB)continue;CSB[k]=null;
   fetch('sounds/city-'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>{const p=a.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)})).then(b=>{CSB[k]=b}).catch(()=>{})}}
@@ -2424,7 +2426,7 @@ function cityVerb(){if(CVB)return CVB;const a=AC,r=a.sampleRate,n=r*1.6|0,ir=a.c
  const f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=2400;g.gain.value=.6;CVB=a.createConvolver();CVB.buffer=ir;CVB.connect(f).connect(g).connect(BUS);return CVB}
 /* one clip off the sheet: level, pitch, a lowpass for distance, where it sits left to right (and where it drifts to), how much echo */
 function cityOne(nm,o){const b=CSB.sfx,x=CSX[nm];if(!b||!x||!bus())return false;const a=AC,t=a.currentTime+(o.d||0),r=o.r||1,e=(x[1]+.09)/r,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
- s.buffer=b;s.playbackRate.value=r;f.type='lowpass';f.frequency.value=o.lp||18000;f.Q.value=.5;g.gain.setValueAtTime(o.v,t);g.gain.setValueAtTime(o.v,t+e-.06);g.gain.linearRampToValueAtTime(0,t+e);
+ s.buffer=b;s.playbackRate.value=r;f.type='lowpass';f.frequency.value=o.lp||18000;f.Q.value=.5;const v=o.v*CSV;g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+e-.06);g.gain.linearRampToValueAtTime(0,t+e);
  let n=s.connect(f).connect(g);if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.setValueAtTime(o.pan||0,t);if(o.pan2!=null)p.pan.linearRampToValueAtTime(o.pan2,t+e);n=n.connect(p)}
  n.connect(BUS);if(o.wet){const w=a.createGain();w.gain.value=o.wet;n.connect(w).connect(cityVerb())}s.start(t,Math.max(0,x[0]-.03));s.stop(t+e+.02);return true}
 /* the sound of the place: traffic from the streets (close and busy when you're down near it, a distant roar of the whole city up high, quieter after dark),
