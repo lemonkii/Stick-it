@@ -115,7 +115,7 @@ Hit something hard and you bleed: splats where you hit (walls get drips), a pool
 
 The body and game sounds are synthesised in the page with WebAudio. Only the City's street sound is recorded (below). Landing, wall kicks, bar grabs, trampoline boings, the foam pit and the UI sounds are unchanged. The rest go through one compressor so a pile-up of hits can't clip.
 
-- **Jump:** a soft push-off thump and a breath of air. Letting go of a bar plays a hand slip instead of the push-off, and a trampoline bounce only plays the air.
+- **Jump:** a low push-off thump and a soft breath of air that falls in pitch. No shoe squeak and nothing much above 1 kHz, so it's deep rather than shrill, but it stays centred round 300-400 Hz where a phone speaker can still play it. Letting go of a bar plays a soft hand slip instead of the push-off, and a trampoline bounce only plays the air.
 - **Flip:** a short low swish per rotation.
 - **Bails** come from the ragdoll itself. Every limb that hits something at speed adds to the impact, and how loud and heavy it sounds depends on how much energy went in, so a flop from standing height is a dull slap and a rooftop drop is a proper thud. Hits within 70 ms merge into one.
 - **Surfaces** sound different. Concrete and asphalt have grit, gym floors and planks knock like wood, steel decks, cages, grates, signs and city bars ring like metal, the water tower and the hotel deck knock like wood, mats and the vault horse are muffled, and the trampoline bed twangs. Gym bars count as wood. Sand lands with a dull shff, piers, huts and boardwalks knock like wood, and the sea plays under the beach.
@@ -130,7 +130,7 @@ The City plays real recordings, fetched the first time you open it (about 1.2 MB
 - **Traffic:** two looped beds, a busy street and a distant skyline roar (a night-time rooftop recording after dark). The street bed is loud and bright near street level and fades to a dull rumble as you climb, while the skyline grows with height. Each bed plays twice, half a loop apart and panned apart, so it sounds wide. The files carry 0.3 s of wrap-round on each side so the loop points never land in decoder padding.
 - **Horns:** a dozen real car horns, picked at random (never the same one twice in a row), nudged in pitch so they sound like different cars, quieter, duller and more echoey the higher you are. Sometimes a second driver answers.
 - **Sirens** every minute or two (more often at night), drifting across left to right, and a **bus** braking and hissing its air brakes.
-- Horns, sirens and the bus go through a short street echo with a few slaps off the buildings opposite. Their overall level is `CSV` in `index.html`.
+- Horns, sirens and the bus go through a short street echo with a few slaps off the buildings opposite. Their overall level is `CSV` in `index.html`. The background (the traffic beds, the wind, and the fallback hum) is at half level, `CBV`.
 - `sounds/city-sfx.mp3` is one sheet of clips; their start times and lengths are in `CSX` in `index.html`. The beds' loop lengths and loudness matches are in `CSF`.
 
 All the recordings are CC0 (public domain) from Freesound, cut, looped and levelled for the game:

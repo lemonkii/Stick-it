@@ -244,11 +244,12 @@ const MAT={mat:'soft',pad:'soft',rim:'soft',horse:'soft',foam:'soft',floor:'wood
 const matOf=b=>b.tramp?'tramp':b.foam?'soft':MAT[b.k]||'hard';
 let SCR=null;
 const bodySfx={
- /* push off: a shoe scuff, the thump of the legs driving and a breath of air. off a bar just the air and a hand slipping off; off a bed just the air */
- jump(from){if(!bus())return;const t=AC.currentTime,p=R1(.94,1.06);
-  if(from==='charge'){sNoise({t,dur:.04,vol:.09,f:2300*p,q:.9,at:.003});sTone({t,f:125*p,f2:64,dur:.1,vol:.14,at:.004});sNoise({t,dur:.07,vol:.45,f:420*p,q:1.2,at:.004})}
-  else if(from==='swing')sNoise({t,dur:.04,vol:.08,f:3200*p,q:1.5,at:.002});
-  sNoise({t:t+.01,dur:.32,vol:.2,f:380*p,f2:900*p,q:.7,at:.07})},
+ /* push off: a low thump of the legs driving and a soft breath of air that falls away. kept low and clean: no shoe squeak, and the air drops in pitch
+    instead of rising, which was the shrill part. still centred round 300-400 Hz, not lower, or a phone speaker loses it. off a bar just the air and a soft hand slip; off a bed just the air */
+ jump(from){if(!bus())return;const t=AC.currentTime,p=R1(.95,1.05);
+  if(from==='charge'){sTone({t,f:100*p,f2:52,dur:.13,vol:.18,at:.004});sNoise({t,dur:.08,vol:.4,f:330*p,q:1,at:.004})}
+  else if(from==='swing')sNoise({t,dur:.05,vol:.04,f:850*p,q:1.1,at:.003});
+  sNoise({t:t+.01,dur:.28,vol:.3,f:700*p,f2:330*p,q:.9,at:.05,brown:1})},
  /* each full turn: a soft cloth whoosh, not a whistle */
  flip(){if(!bus())return;const t=AC.currentTime,p=R1(.9,1.1);sNoise({t,dur:.22,vol:.2,f:340*p,f2:720*p,q:1,at:.06});sNoise({t:t+.02,dur:.14,vol:.04,f:1800*p,q:1.2,at:.04})},
  /* one moment of impact. k 0..1 how hard, m the surface */
@@ -2460,7 +2461,7 @@ function cityFrame(dt){if(!BCH||!BCH.city)return;const gdt=replay||paused?dt:dt*
 const CSF={street:[37,1.66],skyline:[43,.72],night:[45,.5]},CSP=.3,
  CSX={h0:[.35,.652],h1:[1.352,.74],h2:[2.442,.392],h3:[3.184,.692],h4:[4.226,.622],h5:[5.198,1.932],h6:[7.48,.832],h7:[8.662,2.4],h8:[11.412,1.6],h9:[13.362,.85],h10:[14.562,.75],h11:[15.662,.512],bus:[16.524,6.6],sirA:[23.474,18.5],sirB:[42.324,20.7]};
 /* overall level of the horns, sirens and bus (the beds have their own levels in citySound) */
-const CSV=.6;
+const CSV=.6,CBV=.5;
 let CSB={},CVB=null,lastH='';
 function cityBufs(){const a=AC;if(!a||!BCH)return;for(const k of ['sfx','street',BCH.K==='night'?'night':'skyline']){if(k in CSB)continue;CSB[k]=null;
   fetch('sounds/city-'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>{const p=a.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)})).then(b=>{CSB[k]=b}).catch(()=>{})}}
@@ -2490,11 +2491,11 @@ function citySound(on){const a=AC;
   for(const k of ['street',bk])for(const [pan,off] of [[-.55,0],[.55,.5]]){const [L,nr]=CSF[k],s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=CSB[k];s.loop=true;s.loopStart=CSP;s.loopEnd=CSP+L;
    f.type='lowpass';f.frequency.value=9000;g.gain.value=0;let n=s.connect(f).connect(g);if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;n=n.connect(p)}n.connect(BUS);s.start(t,CSP+off*L);CTS.beds.push({k,s,f,g,nr})}}
  if(CTS.beds){const near=clamp(1-y/45,0,1),dk=BCH.K==='dusk'?.85:ngt?.4:1;
-  for(const n of CTS.beds){const v=n.k==='street'?(.04+.36*near**1.5)*dk:n.k==='night'?.2+.05*near:.2+.06*hi;n.g.gain.setTargetAtTime(v*n.nr*.95,t,.6);
+  for(const n of CTS.beds){const v=n.k==='street'?(.04+.36*near**1.5)*dk:n.k==='night'?.2+.05*near:.2+.06*hi;n.g.gain.setTargetAtTime(v*n.nr*.95*CBV,t,.6);
    n.f.frequency.setTargetAtTime(n.k==='street'?1400+8500*near*near:3500+4000*hi,t,.6)}
   CTS.hum.g.gain.setTargetAtTime(0,t,.6)}
- else CTS.hum.g.gain.setTargetAtTime(.05*(1-hi*.6),t,.4);
- CTS.wind.g.gain.setTargetAtTime(.012+.06*hi,t,.4);
+ else CTS.hum.g.gain.setTargetAtTime(.05*(1-hi*.6)*CBV,t,.4);
+ CTS.wind.g.gain.setTargetAtTime((.012+.06*hi)*CBV,t,.4);
  const H=BCH.heli;let dh=1e9;if(H){H.g.getWorldPosition(_cB);world.worldToLocal(_cB);dh=_cB.distanceTo(P)}CTS.rot.g.gain.setTargetAtTime(.3*clamp(1-dh/110,0,1)**2,t,.3);
  const dm=BCH.barW?BCH.barW.distanceTo(P):1e9,mv=BCH.K==='night'?.5*clamp(1-dm/80,0,1)**1.5:0;CTS.mus.gain.setTargetAtTime(mv,t,.4);
  if(mv>.003){const bt=60/118;while(CTS.nb<t+.2){const n=CTS.n++,q=CTS.nb,root=[110,87.31,130.81,98][Math.floor(n/8)%4];CTS.nb+=bt/2;
