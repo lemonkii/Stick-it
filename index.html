@@ -317,9 +317,13 @@ const key=new THREE.DirectionalLight(0xffd6b8,1.05);key.castShadow=true;key.shad
 Object.assign(key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:80});key.shadow.bias=-.0008;scene.add(key,key.target);
 /* the shadow follows you, so slide it only in whole shadow-map texels: its grid stays fixed to the world and edges don't crawl as you move.
    SHX/SHY are the shadow camera's right and up, the light sits straight back along its view */
-const KEYO=new V3(-9,16,11),SHX=new V3(),SHY=new V3();{const z=KEYO.clone().normalize();SHX.crossVectors(new V3(0,1,0),z).normalize();SHY.crossVectors(z,SHX)}
+/* shadows fade out toward the edge of the shadow map and the end of its depth, so there's never a hard line where they stop */
+THREE.ShaderChunk.shadowmap_pars_fragment=THREE.ShaderChunk.shadowmap_pars_fragment.replace('float getShadow(','float getShadow0(').replace('vec2 cubeToUV(',
+ 'float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord ) {\n\t\tvec3 c = shadowCoord.xyz / shadowCoord.w; vec2 q = abs( c.xy - 0.5 ) * 2.0;\n'+
+ '\t\treturn mix( getShadow0( shadowMap, shadowMapSize, shadowBias, shadowRadius, shadowCoord ), 1.0, max( smoothstep( 0.7, 1.0, max( q.x, q.y ) ), smoothstep( 0.85, 1.0, c.z ) ) );\n\t}\n\tvec2 cubeToUV(');
+const KEYO=new V3(-9,16,11),SHX=new V3(),SHY=new V3();let KD=1;{const z=KEYO.clone().normalize();SHX.crossVectors(new V3(0,1,0),z).normalize();SHY.crossVectors(z,SHX)}
 function keyFollow(p){const tx=(key.shadow.camera.right-key.shadow.camera.left)/key.shadow.mapSize.x,a=p.dot(SHX),b=p.dot(SHY);
- key.target.position.copy(p).addScaledVector(SHX,Math.round(a/tx)*tx-a).addScaledVector(SHY,Math.round(b/tx)*tx-b);key.position.copy(key.target.position).add(KEYO)}
+ key.target.position.copy(p).addScaledVector(SHX,Math.round(a/tx)*tx-a).addScaledVector(SHY,Math.round(b/tx)*tx-b);key.position.copy(key.target.position).addScaledVector(KEYO,KD)}
 const rim=new THREE.DirectionalLight(0xff8a7a,.55);rim.position.set(10,8,-20);scene.add(rim);
 /* turned round (RV), the lights turn with the world so it's lit the same and the camera still has the sun over its shoulder */
 function keyRV(){const k=RV?-1:1;KEYO.set(-9*k,16,11*k);rim.position.set(10*k,8,-20*k);const z=KEYO.clone().normalize();SHX.crossVectors(new V3(0,1,0),z).normalize();SHY.crossVectors(z,SHX)}
@@ -614,6 +618,8 @@ function genLevel(n){const r=rng(n*9973+17),rr=(a,b)=>a+(b-a)*r();const nj=n===1
    yaw = which way its jumps go. the street grid: blocks 50 m square on a 64 m pitch, centred on multiples of 64, some joined into long blocks.
    imp = boxes and water borrowed from another part (a = which, k = only these kinds), so the zipline can land you on the hotel roof.
    id = a box or bar that moves (see CMOV); a spot's mb is the moving box it stands on, mr the moving bar it stands on or hangs from */
+/* the two buildings under the middle of the zipline (world x0,x1,z0,z1, style, height): drawn with the background but fixed, so the zipline part can have their roofs to land on */
+const ZIPB=[[104.4,126.4,-24,23.5,'b',46],[129.5,152,-23.8,23.6,'o',20.5]];
 const CITY=[
  {a:'Old town',o:[-160,86],yaw:0,
   b:[{x0:-57,x1:-24,top:27,k:'roof',z:[-47,3]},{x0:-38,x1:-32.1,top:32.6,bot:32.3,k:'deck',z:[-4.6,1.3]},{x0:-36.8,x1:-33.3,top:37.6,bot:32.6,k:'tank',z:[-4.15,-.65]},
@@ -638,7 +644,7 @@ const CITY=[
   spots:[{n:'Crane hook',t:'rope',x:18.6,y:84,px:26.6,py:99.3,L:14.8},{n:'Top beam',t:'rail',x:18.6,y:87},{n:'Hoist cage',t:'edge',x:22.15,y:60,mb:'hoist',lbl:'ride it up'},
    {n:'Crane load',t:'edge',x:31,y:64.6,mb:'load',lbl:'moving'},{n:'Site office',t:'edge',x:52,y:56}]},
  {a:'Zipline',o:[86,0],yaw:0,imp:[{a:2,k:['steel']},{a:4}],
-  b:[],
+  b:ZIPB.map(([x0,x1,z0,z1,,h])=>({x0:x0-86,x1:x1-86,top:h,k:'roof',z:[z0,z1]})),
   spots:[{n:'Zipline',t:'zip',x:0,y:84,zx0:1.4,zy0:87.8,zx1:106,zy1:65.2,lbl:'zipline to the hotel'}]},
  {a:'Hotel',o:[205,8],yaw:PI/2,
   b:[{x0:-14,x1:4,top:58,k:'deck',z:[-35,9]},{x0:22,x1:30,top:58,k:'deck',z:[-35,9]},{x0:4,x1:22,top:58,k:'deck',z:[-35,-3.5]},{x0:4,x1:22,top:58,k:'deck',z:[3.5,9]},
@@ -779,7 +785,10 @@ function buildWorld(lv){newWorld();CB=lv.b;FOAMB=[];const r=rng(lv.n*31+5);
   if(j.type==='bar')addBar(j.bx,j.by,lv.b[j.from].top)});
  addBackdrop(r,-16,lv.b[lv.b.length-1].x1,true);
  rodClear();ghost=new THREE.Mesh(new THREE.BoxGeometry(.06,.04,2.4),new THREE.MeshBasicMaterial({color:0xff3d7f}));ghost.visible=false;world.add(ghost)}
-function buildMap(m){ROPE.material.color.set(0xc9a66b);RPR=.028;if(m.kind==='gym'){buildGym(m);CR.forEach(c=>c.mat='wood')}else if(m.kind==='beach')buildBeach(m);else if(m.kind==='city')buildCity(m);warmGL()}
+/* the city is big and you're often high above the roof under you: a wider shadow (44 m, not 28), the light further back so the crane and the
+   helicopter overhead still cast, deep enough to reach the street from the top of the towers */
+function shadowFor(m){const c=m.kind==='city',h=c?22:14;KD=c?3:1;Object.assign(key.shadow.camera,{left:-h,right:h,top:h,bottom:-h,far:c?220:80});key.shadow.bias=c?-.0003:-.0008;key.shadow.camera.updateProjectionMatrix()}
+function buildMap(m){shadowFor(m);ROPE.material.color.set(0xc9a66b);RPR=.028;if(m.kind==='gym'){buildGym(m);CR.forEach(c=>c.mat='wood')}else if(m.kind==='beach')buildBeach(m);else if(m.kind==='city')buildCity(m);warmGL()}
 /* compile every shader and upload every mesh and texture the map uses now, while it loads. left to themselves they happen the first time
    each thing comes into view, and on a phone that's a visible hitch (the big board at the Catwalk was the worst) */
 function warmGL(){try{world.updateMatrixWorld(true);R.compile(scene,cam);
@@ -1830,10 +1839,11 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    let h,s;if(dtw<250){h=lerp(185,55,dtw/250)*R2(.45,1.1);s='g'}else{h=R2(16,58);s=r()<.55?'o':'b'}lots.push([lx0+R2(0,1.5),lx1-R2(0,1.5),lz0+R2(0,1.5),lz1-R2(0,1.5),s,Math.min(h,cap||1e9)])}};
  for(let i=-13;i<=15;i++)for(let j=-14;j<=10;j++){const cx=64*i,cz=64*j,x0=cx-25,x1=cx+25,z0=cz-25,z1=cz+25;
   if(Math.hypot(cx-60,cz-40)>820)continue;if(!inJ(cx,cz))slab(x0,x1,z0,z1);
-  if(HERO.some(h=>cx>h[0]&&cx<h[1]&&cz>h[2]&&cz<h[3]))continue;const lo=LOW.find(h=>cx>h[0]&&cx<h[1]&&cz>h[2]&&cz<h[3]);fill(x0,x1,z0,z1,lo?lo[4]:0)}
+  if(HERO.some(h=>cx>h[0]&&cx<h[1]&&cz>h[2]&&cz<h[3]))continue;const lo=LOW.find(h=>cx>h[0]&&cx<h[1]&&cz>h[2]&&cz<h[3]);
+  if(lo){/* same random numbers used, then the fixed pair in place of what it made */const n=lots.length;fill(x0,x1,z0,z1,lo[4]);lots.length=n;for(const l of ZIPB)lots.push([...l,0,1])}else fill(x0,x1,z0,z1,0)}
  /* what's left of the hero blocks */
  fill(-58,-40,-24,32,0);fill(-58,-40,33,88,0);fill(232,250,-118,-104,0);fill(251,300,-118,-104,0);fill(301,344,-118,-104,0);
- for(const [x0,x1,z0,z1,s,h,far] of lots){if(x1-x0<3||z1-z0<3)continue;const mt=s==='g'?pick(M.gls):s==='b'?pick(M.brk):pick(M.off),t=s==='g'?16:s==='b'?12:14,cx=(x0+x1)/2,cz=(z0+z1)/2;
+ for(const [x0,x1,z0,z1,s,h,far,zip] of lots){/* on the zipline pair, roof things keep 4 m clear of the line you land along */const zz=z=>zip&&Math.abs(z)<4?(z<0?-4:4)+z*.5:z;if(x1-x0<3||z1-z0<3)continue;const mt=s==='g'?pick(M.gls):s==='b'?pick(M.brk):pick(M.off),t=s==='g'?16:s==='b'?12:14,cx=(x0+x1)/2,cz=(z0+z1)/2;
   if(far){bld(x0,x1,z0,z1,h,mt,t,{B:BG,par:-1,roof:M.memb});continue}
   if(s==='g'&&h>60&&x1-x0>16&&z1-z0>16){/* a tower on a podium, a crown, sometimes a mast */const pod=R2(10,18),ins=R2(2,4);bld(x0,x1,z0,z1,pod,pick(M.off),14,{B:BG,par:.6});
    const tx0=x0+ins,tx1=x1-ins,tz0=z0+ins,tz1=z1-ins;bld(tx0,tx1,tz0,tz1,h,mt,t,{B:BG,y0:pod,par:1.2,roof:M.memb,cop:M.cope2});
@@ -1845,13 +1855,13 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     if(bA&&q3()<.45){const fx=Math.sin(bA.yaw),fz=Math.cos(bA.yaw),ax=Math.abs(fx)>Math.abs(fz),sg=ax?Math.sign(fx):Math.sign(fz),fw=ax?tz1-tz0:tx1-tx0,w=Math.min(fw-3,32),hh=w/2,i=q3()*16|0;
      if(w>12&&h-pod>hh+10){const yc=clamp(h*Q(.55,.72),pod+hh/2+4,h-hh/2-3),ry=ax?sg*PI/2:sg>0?0:PI,px=ax?(sg>0?tx1:tx0)+sg*.14:cx,pz=ax?cz:(sg>0?tz1:tz0)+sg*.14;
       BG.add(new THREE.BoxGeometry(w+.6,hh+.6,.12),M.iron,px-(ax?sg*.06:0),yc,pz-(ax?0:sg*.06),{ry});BG.add(adG(w,hh,i),M.ad2,px,yc,pz,{ry})}}}}
-  else{bld(x0,x1,z0,z1,h,mt,t,{B:BG,par:s==='b'?R2(.6,1.2):.7,roof:s==='b'?M.tar:pick([M.gravel,M.memb])});
+  else{bld(x0,x1,z0,z1,h,mt,t,{B:BG,par:(v=>zip?.3:v)(s==='b'?R2(.6,1.2):.7),roof:s==='b'?M.tar:pick([M.gravel,M.memb])});
    const near=Math.hypot(cx-60,cz-40)<380;if(!near)continue;
-   if(q3()<.16&&x1-x0>13&&z1-z0>13&&h<72){const sd=q3()*4|0,ry=sd*PI/2,w=Math.min(12,(sd%2?z1-z0:x1-x0)-6),i=q3()*16|0,px=sd===1?x1-3.5:sd===3?x0+3.5:cx,pz=sd===0?z1-3.5:sd===2?z0+3.5:cz;adB(px,h,pz,w,w*.42,i,ry,{B:BG,lift:Q(1.5,4)})}
-   for(let k=0,n=1+(r()*3|0);k<n;k++)acU(lerp(x0+2,x1-2,r()),h,lerp(z0+2,z1-2,r()),R2(1,2.4),R2(1,2.4),R2(.7,1.5),BG);
-   if(r()<.5)housing(lerp(x0+3,x1-3,r()),h,lerp(z0+3,z1-3,r()),R2(2.4,3.4),R2(2.4,3.4),2.6,s==='b'?pick(M.brk):M.conc,0,BG);
-   if(s==='b'&&r()<.6)chim(lerp(x0+1,x1-1,r()),h,lerp(z0+1,z1-1,r()),R2(.6,1.4),.6,R2(1,2),pick(M.brk),BG);
-   if(r()<.2&&x1-x0>6)tankS(lerp(x0+3,x1-3,r()),h,lerp(z0+3,z1-3,r()),R2(1.4,2),R2(3,4),BG);if(r()<.3)antenna(lerp(x0+1,x1-1,r()),h,lerp(z0+1,z1-1,r()),R2(2,5),BG);if(r()<.25)dish(lerp(x0+1,x1-1,r()),h,lerp(z0+1,z1-1,r()),r()*TAU,BG)}}
+   if(q3()<.16&&x1-x0>13&&z1-z0>13&&h<72){const sd=q3()*4|0,ry=sd*PI/2,w=Math.min(12,(sd%2?z1-z0:x1-x0)-6),i=q3()*16|0,px=sd===1?x1-3.5:sd===3?x0+3.5:cx,pz=sd===0?z1-3.5:sd===2?z0+3.5:zip?cz-10:cz;adB(px,h,pz,w,w*.42,i,ry,{B:BG,lift:Q(1.5,4)})}
+   for(let k=0,n=1+(r()*3|0);k<n;k++)acU(lerp(x0+2,x1-2,r()),h,zz(lerp(z0+2,z1-2,r())),R2(1,2.4),R2(1,2.4),R2(.7,1.5),BG);
+   if(r()<.5)housing(lerp(x0+3,x1-3,r()),h,zz(lerp(z0+3,z1-3,r())),R2(2.4,3.4),R2(2.4,3.4),2.6,s==='b'?pick(M.brk):M.conc,0,BG);
+   if(s==='b'&&r()<.6)chim(lerp(x0+1,x1-1,r()),h,zz(lerp(z0+1,z1-1,r())),R2(.6,1.4),.6,R2(1,2),pick(M.brk),BG);
+   if(r()<.2&&x1-x0>6)tankS(lerp(x0+3,x1-3,r()),h,zz(lerp(z0+3,z1-3,r())),R2(1.4,2),R2(3,4),BG);if(r()<.3)antenna(lerp(x0+1,x1-1,r()),h,zz(lerp(z0+1,z1-1,r())),R2(2,5),BG);if(r()<.25)dish(lerp(x0+1,x1-1,r()),h,zz(lerp(z0+1,z1-1,r())),r()*TAU,BG)}}
  /* street lights along every street near the parts, and trees on the wide ones */
  {const L=[];for(let i=GX0;i<GX1;i++)for(let z=64*GZ0;z<64*GZ1;z+=32){const x=64*i+32;if(Math.hypot(x-60,z+20)>520||inJ(x,z))continue;L.push([x-7.6,z,PI/2],[x+7.6,z+16,-PI/2])}
   for(let j=GZ0;j<GZ1;j++)for(let x=64*GX0;x<64*GX1;x+=32){const z=64*j+32;if(Math.hypot(x-60,z+20)>520||inJ(x,z))continue;L.push([x+8,z-7.6,0],[x+24,z+7.6,PI])}
@@ -2191,7 +2201,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    add(new THREE.BoxGeometry(.4,.55,.3),M.hazard,0,3.45,0);add(new THREE.CylinderGeometry(.015,.015,7.6,5),M.iron,0,7.5,0);add(new THREE.BoxGeometry(1.1,.45,1.3),M.iron,0,11.5,0);
    g.position.set(29,64.15,0);AG[2].add(g);ld={g}}
   BCH.dyn=[
-   {f:(t,o)=>o.set(0,26*pp(t+3,40,.12),0),bx:[byId('hoist')],cr:[],g:H.g,gx:20.45,gy:60,gz:0},
+   {f:(t,o)=>o.set(0,18*pp(t+3,40,.12),0),bx:[byId('hoist')],cr:[],g:H.g,gx:20.45,gy:60,gz:0},
    {f:(t,o)=>o.set(7*pp(t,30,.15),0,0),bx:[byId('load')],cr:[],g:ld.g,gx:29,gy:64.15,gz:0},
    {f:(t,o)=>o.set(0,10*pp(t+11,52,.1),0),bx:[byId('cradle')],cr:[],g:C.g,gx:-10.925,gy:127.6,gz:0,upd:(t,d)=>{for(const c of C.cab){const y0=127.6+d.oy+1.1,y1=144.45;areaW(A5,_v.set(-10.925,(y0+y1)/2,c.userData.z),c.position);c.scale.set(.02,y1-y0,.02)}}},
    {f:(t,o)=>o.set(.8*Math.sin(.55*t)+.25*Math.sin(1.3*t),1.5*Math.sin(.4*t+1)+.14*Math.sin(2.1*t)+.08*Math.sin(.83*t),0),bx:[byId('heli')],cr:[rodId('skidL'),rodId('skidR')],g:Hl.g,gx:Hl.hc.x,gy:Hl.hc.y,gz:Hl.hc.z,
@@ -2267,7 +2277,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  for(const [x,z] of [[20.7,-9.5],[20.8,-11.4],[20.1,-7.4]]){tipper(htab,x,58,z,0);const tb=BCH.umbs[BCH.umbs.length-1];tb.h=1.1;for(let k=0;k<(ngt?2:0)+1;k++){const w=WP(A4,x+R2(-.15,.15),59.08,z+R2(-.15,.15)),gm=new THREE.Mesh(new THREE.CylinderGeometry(.04,.03,.12,8),M.glassP);gm.position.copy(w);gm.position.y+=.06;world.add(gm);BCH.props.push({k:'glass',g:gm,p:w,s:.4,tab:tb})}}
  const parasol=g=>{const po=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.4,6),M.white);po.position.y=1.2;const ca=new THREE.Mesh(new THREE.ConeGeometry(1.4,.45,8,1,true),pick([BMs.sR,BMs.sB,BMs.sY,BMs.sG]));ca.position.y=2.2;const b=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.08,10),M.dconc);g.add(po,ca,b)};
  for(const [x,z] of [[7.5,-7.4],[10.5,7.4],[19.5,7.4]])tipper(parasol,x,58,z,0);
- frame(A2);for(const [x,z] of [[14,1.7],[3.3,-1.3],[16.8,-2.2]])tipper(cone,x,84,z,R2(0,TAU));frame(A5);for(const [x,z] of [[66,1.4],[80,-3.8],[98,1.2]])tipper(cone,x,.16,z,R2(0,TAU));
+ frame(A2);for(const [x,z] of [[13.6,-1.7],[3.3,-1.3],[16.8,-2.2]])tipper(cone,x,84,z,R2(0,TAU));frame(A5);for(const [x,z] of [[66,1.4],[80,-3.8],[98,1.2]])tipper(cone,x,.16,z,R2(0,TAU));
  for(const u of BCH.umbs)u.h=u.h||1.2;
  /* floats in the pool: rings and a lilo, drifting about */
  {BCH.floats=[];const mk=(geo,c)=>{const o=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:.45}));o.castShadow=true;world.add(o);return o};
@@ -2787,7 +2797,7 @@ const kickWall=b=>ch.kickCD<=0&&stT>=.08&&b.top-(b.bot===undefined?-99:b.bot)>=1
 /* which side of box b joint i came in from: 1 = from the left (smaller x), -1 = from the right, 0 = from above or below */
 const sideOf=(b,i)=>Wp[i].x<=b.x0?1:Wp[i].x>=b.x1?-1:0;
 /* a foot or shin into the side of a wall is a kick, whatever way up you are: leaning back, straight up in a spin, or upside down */
-function canKick(b,i){return kickWall(b)&&W[i].y<=b.top-.2&&sideOf(b,i)!==0}
+function canKick(b,i){return kickWall(b)&&W[i].y<=b.top-(i>=13?.03:.2)&&sideOf(b,i)!==0}
 /* joint j is at the face of the wall that side s looks at: within 35 cm of it, below its top */
 function atFace(b,j,s){const p=W[j],z=b.z||ZD,d=s>0?b.x0-p.x:p.x-b.x1;return d<.35&&p.y<b.top-.2&&(b.bot===undefined||p.y>b.bot)&&p.z>z[0]&&p.z<z[1]}
 function wallKick(b,i){const side=Wp[i].x<=b.x0?1:-1,pen=side>0?W[i].x-b.x0+.04:W[i].x-b.x1-.04;ch.P.x-=pen;for(const w of W)w.x-=pen;
@@ -2813,8 +2823,12 @@ function catchBar(c){const P=ch.P,al=Math.atan2(P.x-c.x,-(P.y-c.y)),ft=FLIPS[ch.
  if(bad){ch.bar=bar0;crash();return}
  ch.preH+=Math.round(Math.abs(ch.th-ch.base)/TAU)*2;ch.catches++;ch.lastFlip=0;ch.ph=ph;ch.tw=false;ch.al=al;ch.av=clamp(vt/.88*.9+.15*w,-10,10);ch.ex=Math.max(0,.5*ch.av*ch.av+G*(1-Math.cos(al))-G*(1-Math.cos(mode==='level'?2.4:2.3)));
  ch.cb=0;ch.kp=0;ch.wd=0;holds.clear();ch.hold=false;ch.h=0;st='swing';stT=0;sfx.grab();if(mode==='level')hint('Caught it. Hold to swing, let go to fly')}
-/* how far you can fall before it counts as a bail. in the city that is 4 m below the lowest roof near you, not the street at the far end */
-function lowAt(x){let m=1e9;if(mode==='free')for(const b of CB.concat(WATER))if(b.x1>x-6&&b.x0<x+6)m=Math.min(m,b.top);return m<1e9?m:Math.min(...CB.map(b=>b.top))}
+/* how far you can fall before it counts as a bail. in the city that is 4 m below the lowest roof near you, not the street at the far end.
+   over a wide street with nothing near, it's the next roof the way you're going (the zipline crosses streets: miss the hotel and you're
+   out at its deck height, not down at the low roof you've already passed) */
+function lowAt(x){let m=1e9;if(mode==='free'){const L=CB.concat(WATER);for(const b of L)if(b.x1>x-6&&b.x0<x+6)m=Math.min(m,b.top);
+  if(m===1e9){const s=ch.v.x>=0?1:-1;let d=1e9;for(const b of L){const g=s>0?b.x0-x:x-b.x1;if(g>=0&&(g<d-.01||(g<d+.01&&b.top<m))){d=g;m=b.top}}}}
+ return m<1e9?m:Math.min(...CB.map(b=>b.top))}
 function collide(){let foot=null,hit=false,kick=null,nf=0;const hs=[];
  for(const b of FOAMB)for(let i=0;i<15;i++)if(inside(W[i],b,.15)){foamIn(b);return}
  for(const b of WATER){const z=b.z||ZD;for(let i=0;i<15;i++){const p=W[i];if(p.y<b.top&&p.x>b.x0&&p.x<b.x1&&p.z>z[0]&&p.z<z[1]){waterIn(b,i);return}}}
@@ -2829,10 +2843,16 @@ function collide(){let foot=null,hit=false,kick=null,nf=0;const hs=[];
  if(hit&&!foot&&hs.length){const w=kick?kick[0]:hs[0][0],s=kick?sideOf(w,kick[1]):sideOf(w,hs[0][1]);
   if(s&&kickWall(w)&&hs.every(([b,i])=>b===w&&sideOf(b,i)===s&&W[i].y<b.top-.2)&&(kick||[13,14,11,12].some(j=>atFace(w,j,s)))){
    let d=kick?kick[1]:hs[0][1],pm=-1;for(const [,i] of kick?hs.concat([kick]):hs){const pen=s>0?W[i].x-w.x0:w.x1-W[i].x;if(pen>pm){pm=pen;d=i}}kick=[w,d];hit=false}}
+ /* hips, knees or feet catching the top corner of a wall you can kick, mid flip (often upside down with the legs already over the top):
+    that's a kick off the corner too, as long as nothing from the chest up is touching. the head or neck into it is still a bail */
+ if(hit&&!kick&&hs.length){const w=hs[0][0];
+  const up=Math.max(W[13].y,W[14].y)>w.top-.3;/* legs up at the top: the hips can be a metre down the face */
+  if(kickWall(w)&&(!foot||foot===w)&&hs.every(([b,i])=>b===w&&(i===2||i>=9)&&sideOf(b,i)!==0&&W[i].y>b.top-(up?1.1:.45))){
+   let d=hs[0][1],pm=-1;for(const [b,i] of hs){const pen=sideOf(b,i)>0?W[i].x-b.x0:b.x1-W[i].x;if(pen>pm){pm=pen;d=i}}kick=[w,d];hit=false;foot=null}}
  /* not a bail either: a foot or hand swinging back into the wall you've just kicked off, or a hand or elbow brushing a wall on the way to it.
     you're pushed back out of it, and a hand on the wall takes some of your speed into it, so the feet can still get there for the kick */
  if(hit&&!foot&&!kick&&hs.length){const w=hs[0][0],s=sideOf(w,hs[0][1]);
-  if(s&&w.top-(w.bot===undefined?-99:w.bot)>=1.2&&!w.boat&&!w.tramp&&hs.every(([b,i])=>b===w&&sideOf(b,i)===s&&W[i].y<b.top-.2)&&((ch.kickB===w&&ch.kickCD>0)||hs.every(([,i])=>i>=5&&i<=8))){
+  if(s&&w.top-(w.bot===undefined?-99:w.bot)>=1.2&&!w.boat&&!w.tramp&&hs.every(([b,i])=>b===w&&sideOf(b,i)===s&&W[i].y<b.top-(ch.kickB===w&&ch.kickCD>0?.03:.2))&&((ch.kickB===w&&ch.kickCD>0)||hs.every(([,i])=>i>=5&&i<=8))){
    let pm=0;for(const [,i] of hs)pm=Math.max(pm,(s>0?W[i].x-w.x0:w.x1-W[i].x)+.02);const dx=-s*pm;ch.P.x+=dx;for(const q of W)q.x+=dx;if(Math.sign(ch.v.x)===s)ch.v.x*=.6;hit=false}}
  const lowest=lowAt(ch.P.x);if(hit&&stT<.12&&(ch.v.y>0||ch.rel))hit=false;
  if(hit){if(hit.endsWith('boat'))boatHit();ch.why=hit;crash()}else if(foot)land(foot,nf);else if(kick)wallKick(kick[0],kick[1]);else if(ch.P.y<lowest-4)crash()}
@@ -3247,7 +3267,9 @@ function updCam(dt){let sp=3.2;
  /* the near plane sits a tenth of the way to what we're looking at (never closer than you are). depth precision far off goes with it,
     so roads and roofs a few hundred metres away don't flicker */
  {const nr=clamp(camP.distanceTo(camL)*.1,.1,1);if(Math.abs(nr-cam.near)>.02){cam.near=nr;cam.updateProjectionMatrix()}}ckV+=(-180*ckY-16*ckV)*dt;ckY+=ckV*dt;if(!DBG.cam){cam.position.copy(camP);cam.position.y+=ckY;cam.lookAt(_ck.copy(camL).setY(camL.y+ckY*.8))}sky.position.copy(camP);
- keyFollow(Wd[2])}
+ keyFollow(shAim())}
+/* in the city the shadow is centred halfway between you and the roof under you, so the roof you're about to land on has its shadows */
+const _sa=new V3();function shAim(){_sa.copy(Wd[2]);if(KD>1&&mode==='free'){const x=ch.P.x,y=Wd[2].y;let f=-1e9;for(const b of CB)if(b.x0<x&&b.x1>x&&b.top<=y+.3&&b.top>f)f=b.top;if(f<-1e8)f=lowAt(x);_sa.y-=clamp(y-f,0,90)*.5}return _sa}
 
 /* ---------- ui visibility ---------- */
 let uiKey='',slotOn=[false,1];function ui(){const inGame=$('#menu').hidden,cardOpen=!$('#cardWrap').hidden||!$('#setWrap').hidden,k=[mode,st,!!replay,!!lastRec,cardOpen,inGame,S.inf,spot&&spot.t].join();if(k===uiKey)return;uiKey=k;
