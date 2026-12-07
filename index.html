@@ -784,9 +784,68 @@ const STREETS=[
    {x0:91,x1:92,top:.55,k:'crate',z:[-.5,.5],v:'crate'},{x0:92,x1:93,top:1.05,k:'crate',z:[-.5,.5],v:'crate'},
    {x0:108,x1:116,top:3.6,bot:3.35,k:'glass',z:[-4.5,4.5],v:'market'}],
   spots:[{n:'Fruit stall',t:'tramp',x:9.5,y:2.45,lbl:'bounce along the stalls'},{n:'Crates',t:'edge',x:26,y:1.55},{n:'Food truck',t:'edge',x:51,y:2.9},
-   {n:'Market cross',t:'hand',x:60,y:4.6},{n:'Stall roofs',t:'tramp',x:71.5,y:2.45,lbl:'bounce along the stalls'},{n:'Covered market',t:'edge',x:116,y:3.6}]}];
+   {n:'Market cross',t:'hand',x:60,y:4.6},{n:'Stall roofs',t:'tramp',x:71.5,y:2.45,lbl:'bounce along the stalls'},{n:'Covered market',t:'edge',x:116,y:3.6}]},
+ /* drop 2. the canal: the street between the second and third rows of blocks is water from the old town's junction to the building site, in a
+   cutting 13 m wide with three road bridges over it at the junctions, a footbridge, a lock and its boats. you run along the middle of it */
+ {a:'Canal & bridges',o:[-103,-32],yaw:0,gy:-5.8,
+  b:[{x0:-64,x1:-50,top:.09,k:'road',z:[-8,8],v:'canal'},{x0:-50.45,x1:-50,top:1.2,k:'stone',z:[-8,8]},
+   {x0:-45,x1:-33,top:-.9,bot:-3.6,k:'wood',z:[-1.05,1.05],v:'nboat',c:0x2a5a3a},{x0:-46.4,x1:-45,top:-2.05,bot:-3.6,k:'wood',z:[-1.05,1.05]},{x0:-33,x1:-31.6,top:-2.05,bot:-3.6,k:'wood',z:[-1.05,1.05]},
+   {x0:-24,x1:-21,top:.35,bot:-.1,k:'metal',z:[-7,7],v:'fbridge'},{x0:-24,x1:-23.65,top:1.3,bot:.35,k:'metal',z:[-7,7]},{x0:-21.35,x1:-21,top:1.3,bot:.35,k:'metal',z:[-7,7]},
+   ...[0,64,128].flatMap(a=>[{x0:a,x1:a+14,top:.09,bot:-.6,k:'road',z:[-8,8],v:'rbridge'},{x0:a,x1:a+.45,top:1.25,k:'stone',z:[-8,8]},{x0:a+13.55,x1:a+14,top:1.25,k:'stone',z:[-8,8]}]),
+   {x0:16,x1:28,top:-.9,bot:-3.6,k:'wood',z:[-1.05,1.05],id:'nb'},{x0:14.6,x1:16,top:-2.05,bot:-3.6,k:'wood',z:[-1.05,1.05],id:'nb'},{x0:28,x1:29.4,top:-2.05,bot:-3.6,k:'wood',z:[-1.05,1.05],id:'nb'},
+   {x0:96,x1:96.6,top:.3,k:'wood',z:[-3.6,3.6],v:'lockgate'},{x0:117.4,x1:118,top:.3,k:'wood',z:[-3.6,3.6],v:'lockgate'},
+   {x0:101,x1:113,top:-1.4,bot:-4.1,k:'wood',z:[-1.05,1.05],v:'nboat',c:0x6a1d2a},{x0:99.6,x1:101,top:-2.55,bot:-4.1,k:'wood',z:[-1.05,1.05]},{x0:113,x1:114.4,top:-2.55,bot:-4.1,k:'wood',z:[-1.05,1.05]},
+   {x0:142,x1:150,top:.16,k:'pave',z:[-8,8]}],
+  water:[{x0:-50,x1:96.3,top:-2.6,bot:-4.8,z:[-6.5,6.5]},{x0:96.3,x1:117.7,top:-3.1,bot:-5.3,z:[-3.6,3.6]},{x0:117.7,x1:142,top:-3.6,bot:-5.8,z:[-6.5,6.5]}],
+  spots:[{n:'Canal tunnel',t:'edge',x:-50,y:1.2,lbl:'over the canal'},{n:'Moored boat',t:'edge',x:-33,y:-.9},{n:'Footbridge',t:'edge',x:-21,y:1.3},
+   {n:'Bridge parapet',t:'edge',x:14,y:1.25,lbl:'dive in, or catch the boat'},{n:'Narrowboat',t:'edge',x:28,y:-.9,mb:'nb',lbl:'moving'},{n:'Water main',t:'bar',x:39,y:.8,bx:39,by:3.2},
+   {n:'Canal bridge',t:'edge',x:78,y:1.25},{n:'Lock gate',t:'edge',x:96.6,y:.3},{n:'Lock boat',t:'edge',x:113,y:-1.4}]},
+ /* the shopping centre, a block to itself: three floors of shops round a glass-roofed atrium, bridges across it, a glass lift, a fountain to dive in.
+   in off the street through the west doors and out the east ones */
+ {a:'Shopping centre',o:[-39,-62],yaw:0,gy:-1.6,
+  b:[{x0:-1.5,x1:.5,top:.16,k:'pave',z:[-8,8]},{x0:.5,x1:13.5,top:.03,k:'road',z:[-8,8]},{x0:13.5,x1:32.6,top:.16,k:'tile',z:[-25,21],v:'mall'},{x0:43.4,x1:64.5,top:.16,k:'tile',z:[-25,21]},
+   {x0:64.5,x1:77.5,top:.03,k:'road',z:[-8,8]},{x0:77.5,x1:80,top:.16,k:'pave',z:[-8,8]},
+   {x0:16,x1:16.4,top:15.5,bot:3.3,k:'glass',z:[-25,21]},{x0:61.6,x1:62,top:15.5,bot:3.3,k:'glass',z:[-25,21]},
+   {x0:13.6,x1:16,top:4.4,bot:4.15,k:'glass',z:[-5,5],v:'mcanopy'},{x0:62,x1:64.4,top:4.4,bot:4.15,k:'glass',z:[-5,5],v:'mcanopy'},
+   {x0:19.5,x1:22,top:.95,k:'stone',z:[-1.2,1.2],v:'mplant'},
+   {x0:24,x1:26,top:2.86,bot:.2,k:'glass',z:[-1,1],id:'lift'},
+   {x0:26,x1:32,top:10.16,bot:9.66,k:'tile',z:[-7,9],v:'mbridge'},{x0:31.6,x1:32,top:11.26,bot:10.16,k:'glass',z:[-7,9]},
+   {x0:32.6,x1:33,top:.75,k:'stone',z:[-4,4],v:'fountain'},{x0:43,x1:43.4,top:.75,k:'stone',z:[-4,4]},
+   {x0:44,x1:50,top:5.16,bot:4.66,k:'tile',z:[-7,9],v:'mbridge'},{x0:44,x1:44.3,top:6.26,bot:5.16,k:'glass',z:[-7,9]},
+   ...Array.from({length:9},(_,k)=>({x0:50+k*.8,x1:50.8+k*.8,top:4.66-k*.5,k:'metal',z:[-.55,.55]})),{x0:50,x1:57.2,top:.16,k:'metal',z:[-.55,.55],v:'escal'},
+   {x0:58.8,x1:60,top:.75,k:'wood',z:[-.6,.6],v:'ftable'}],
+  water:[{x0:33,x1:43,top:.6,bot:-1.6,z:[-4,4]}],
+  spots:[{n:'Planter',t:'edge',x:22,y:.95},{n:'Glass lift',t:'edge',x:26,y:2.86,mb:'lift',lbl:'going up'},{n:'Top bridge',t:'edge',x:32,y:11.26,lbl:'10 m over the fountain'},
+   {n:'Hanging sculpture',t:'bar',x:38,y:5.2,bx:38,by:7.6},{n:'Fountain',t:'edge',x:33,y:.75},{n:'Escalator',t:'edge',x:50,y:5.16,lbl:'down the escalator'}]},
+ /* the multi-storey car park next door: up the stair tower, along the parked cars on the roof, off the end into the street. the barrier's bar at the way out */
+ {a:'Car park',o:[-103,-46],yaw:0,
+  b:[{x0:-1.5,x1:.5,top:.16,k:'pave',z:[-8,8]},{x0:.5,x1:13.5,top:.03,k:'road',z:[-8,8]},{x0:13.5,x1:64.5,top:.16,k:'conc',z:[-8,8]},
+   {x0:16,x1:21,top:13,k:'brick',z:[-6,3.5],v:'cpark'},
+   {x0:21,x1:62,top:3.4,bot:3.1,k:'conc',z:[-40,3.5]},{x0:21,x1:62,top:6.65,bot:6.35,k:'conc',z:[-40,3.5]},{x0:21,x1:62,top:9.9,bot:9.6,k:'conc',z:[-40,3.5]},
+   {x0:61.6,x1:62,top:11,bot:9.9,k:'conc',z:[-40,3.5]},{x0:61.6,x1:62,top:4.5,bot:3.4,k:'conc',z:[-40,3.5]},{x0:61.6,x1:62,top:7.75,bot:6.65,k:'conc',z:[-40,3.5]},{x0:64.5,x1:77.5,top:.03,k:'road',z:[-8,8]},{x0:77.5,x1:80,top:.16,k:'pave',z:[-8,8]},
+   ...[[24.4,0],[27.2,1],[33.4,2],[36.4,3],[42.6,4],[45.4,5],[51.8,6],[54.6,7]].map(([x,i])=>({x0:x,x1:x+(i===2?2:1.8),top:9.9+(i===2?2.25:1.42),k:'metal',z:[-1.4,3.1],v:'rcar',i}))],
+  spots:[{n:'Stair tower wall',t:'flat',x:14.2,y:.16,w:1,lbl:'wall flip'},{n:'Stair tower',t:'edge',x:21,y:13},{n:'Car roofs',t:'edge',x:29,y:11.32,lbl:'car to car'},
+   {n:'Van roof',t:'edge',x:35.4,y:12.15},{n:'Roof edge',t:'edge',x:62,y:11,lbl:'10 m down to the street'},{n:'Height bar',t:'bar',x:63,y:.16,bx:63,by:2.3}]},
+ /* the basketball court behind the canal: the youth club's wall with a hoop on it, the court in its cage, the bleachers and the mural wall */
+ {a:'Basketball court',o:[-39,-12],yaw:0,
+  b:[{x0:-1.5,x1:.5,top:.16,k:'pave',z:[-8,8]},{x0:.5,x1:13.5,top:.03,k:'road',z:[-8,8]},{x0:13.5,x1:64.5,top:.16,k:'pave',z:[-8,8]},
+   {x0:16.5,x1:23,top:4.2,k:'brick',z:[-9,4],v:'club'},{x0:23.5,x1:23.56,top:3.95,bot:2.9,k:'board',z:[-.9,.9]},
+   {x0:52.94,x1:53,top:3.95,bot:2.9,k:'board',z:[-.9,.9]},{x0:53.5,x1:53.6,top:4.2,k:'metal',z:[-9,9],v:'cage'},
+   {x0:54.5,x1:55.5,top:.6,k:'metal',z:[-4,4],v:'bleach'},{x0:55.5,x1:56.5,top:1.05,k:'metal',z:[-4,4]},{x0:56.5,x1:57.5,top:1.5,k:'metal',z:[-4,4]},
+   {x0:61.6,x1:62,top:2.4,k:'brick',z:[-9,9],v:'mural'},{x0:64.5,x1:77.5,top:.03,k:'road',z:[-8,8]},{x0:77.5,x1:80,top:.16,k:'pave',z:[-8,8]}],
+  spots:[{n:'Club wall',t:'flat',x:14.7,y:.16,w:1,lbl:'wall flip'},{n:'Club roof',t:'edge',x:23,y:4.2},{n:'Hoop',t:'bar',x:23.9,y:.65,bx:23.9,by:3.05,lbl:'hang off the rim'},
+   {n:'Far hoop',t:'bar',x:52.5,y:.65,bx:52.5,by:3.05},{n:'Bleachers',t:'edge',x:57.5,y:1.5},{n:'Mural wall',t:'edge',x:62,y:2.4}]},
+ /* the subway: the street a block south of the plaza is a railway cutting between two tunnels, under two road bridges and a footbridge, with a
+   station. trains come through both ways and stop. stand on the track and one will hit you; ride one and get off before a bridge does */
+ {a:'Subway',o:[-103,-160],yaw:0,gy:-5.75,
+  b:[{x0:0,x1:14,top:.09,bot:-1.8,k:'road',z:[-8,8],v:'cutting'},{x0:13.55,x1:14,top:1.2,k:'stone',z:[-8,8]},{x0:192,x1:206,top:.09,bot:-1.8,k:'road',z:[-8,8]},{x0:192,x1:192.45,top:1.2,k:'stone',z:[-8,8]},{x0:-20,x1:226,top:-5.75,k:'stone',z:[-6.5,6.5]},
+   ...[64,128].flatMap(a=>[{x0:a,x1:a+14,top:.09,bot:-1.4,k:'road',z:[-8,8],v:'cbridge'},{x0:a,x1:a+.45,top:1.25,k:'conc',z:[-8,8]},{x0:a+13.55,x1:a+14,top:1.25,k:'conc',z:[-8,8]}]),
+   {x0:112,x1:114.5,top:.3,bot:-.2,k:'metal',z:[-7,7],v:'sfoot'},{x0:112,x1:112.35,top:1.4,bot:.3,k:'metal',z:[-7,7]},{x0:114.15,x1:114.5,top:1.4,bot:.3,k:'metal',z:[-7,7]},
+   ...[0,1,2].map(i=>({x0:79.15+i*16.3,x1:94.65+i*16.3,top:-2.4,bot:-5.6,k:'metal',z:[-1.4,1.4],id:'tr'+i}))],
+  spots:[{n:'Tunnel portal',t:'edge',x:14,y:1.2,lbl:'7 m down to the track'},{n:'Signal gantry',t:'bar',x:40,y:-3.8,bx:40,by:-1.4,lbl:'mind the trains'},{n:'Road bridge',t:'edge',x:78,y:1.25},
+   {n:'Train roof',t:'edge',x:94.65,y:-2.4,mb:'tr0',lbl:'get off before a bridge'},{n:'Station footbridge',t:'edge',x:114.5,y:1.4},{n:'Far bridge',t:'edge',x:142,y:1.25}]}];
 function mkStreets(){const spots=cSpots(STREETS);for(const A of STREETS)A.foam=A.b.filter(b=>b.foam);
- return{n:'Streets',kind:'city',low:1,d:'The same city at ground level, under the same towers. A main street with buses and traffic lights, back alleys and fire escapes, a plaza and park, and a market. Mind the traffic.',
+ return{n:'Streets',kind:'city',low:1,d:'The same city at ground level, under the same towers. A main street with buses and traffic lights, back alleys and fire escapes, a plaza and park, a market, a canal with its bridges and boats, a shopping centre, a car park, a basketball court and a railway cutting with trains. Mind the traffic.',
   seed:7,areas:STREETS,b:[],spots,start:0,dv:1,
   vars:[{k:'day',n:'Day',theme:'cityDay',pic:'maps/streets-day.jpg'},{k:'dusk',n:'Dusk',theme:'cityDusk',pic:'maps/streets-dusk.jpg'},{k:'night',n:'Night',theme:'cityNight',pic:'maps/streets-night.jpg'}]}}
 /* the bars that move: the helicopter's skids. grab = you can catch them */
@@ -1052,7 +1111,7 @@ function Batch(cs=40,pm=false){const M=new Map(),_m=new THREE.Matrix4(),_q=new T
  return{add(geo,mat,x,y,z,o={}){_e.set(o.rx||0,o.ry||0,o.rz||0,o.ord||'XYZ');_q.setFromEuler(_e);_m.compose(_p.set(x,y,z),_q,_s.set(o.sx??1,o.sy??1,o.sz??1));put(geo,mat,o)},
   addM(geo,mat,m,o={}){_m.copy(m);put(geo,mat,o)},
   /* from here on, places are in this part of the beach's own coordinates (the ones its boxes use). frame(null) goes back to the beach's */
-  frame(A){F=A?new THREE.Matrix4().makeRotationY(A.yaw).setPosition(A.o[0],0,A.o[1]):null},
+  frame(A){F=A?new THREE.Matrix4().makeRotationY(A.yaw).setPosition(A.o[0],A.y||0,A.o[1]):null},
   /* a cylinder from a to b */
   bar(mat,ax,ay,az,bx,by,bz,r,o={}){_d.set(bx-ax,by-ay,bz-az);const l=_d.length()||.001;_q.setFromUnitVectors(UP,_d.multiplyScalar(1/l));
    _m.compose(_p.set((ax+bx)/2,(ay+by)/2,(az+bz)/2),_q,_s.set(r,l,r));put(new THREE.CylinderGeometry(1,1,1,o.seg||8,1,!!o.open),mat,o)},
@@ -1719,15 +1778,15 @@ function beachFrame(dt){if(!BCH)return;const gdt=replay||paused?dt:dt*tScale(),t
    painted the first time Streets is built and kept after that: day, dusk and night share it. slot(key,w,h,draw) paints a piece once and gives back
    where it is ([u0,v0,u1,v1]). each piece gets its own random numbers from its key, so it comes out the same whatever order things are built in */
 let STA=null;
-function stAtlas(){if(STA)return STA;const S=2048,P=3,img=new ImageData(S,S),tex=new THREE.Texture(img),map=new Map(),sh=[];let ny=0;tex.anisotropy=4;tex.needsUpdate=true;
+function stAtlas(){if(STA)return STA;const S=2048,SH=3072,P=3,img=new ImageData(S,SH),tex=new THREE.Texture(img),map=new Map(),sh=[];let ny=0;tex.anisotropy=4;tex.needsUpdate=true;
  const slot=(key,w,h,draw)=>{let u=map.get(key);if(u)return u;w=Math.max(4,Math.round(w));h=Math.max(4,Math.round(h));const W=w+2*P,H=h+2*P;
-  let s=null;for(const q of sh)if(q.h>=H&&q.h<=H*1.3+6&&q.x+W<=S&&(!s||q.h<s.h))s=q;if(!s){if(ny+H>S){console.warn('sign sheet full: '+key);return[0,1-1/S,1/S,1]}sh.push(s={y:ny,h:H,x:0});ny+=H}
+  let s=null;for(const q of sh)if(q.h>=H&&q.h<=H*1.3+6&&q.x+W<=S&&(!s||q.h<s.h))s=q;if(!s){if(ny+H>SH){console.warn('sign sheet full: '+key);return[0,1-1/SH,1/S,1]}sh.push(s={y:ny,h:H,x:0});ny+=H}
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',CX);let hs=7;for(let i=0;i<key.length;i++)hs=Math.imul(hs^key.charCodeAt(i),16777619);
   g.lineJoin=g.lineCap='round';draw(g,w,h,rng(hs>>>0));const d=g.getImageData(0,0,w,h).data,D=img.data;
   /* the edges are copied outwards a few pixels, so a piece seen small doesn't bleed its neighbours in */
   for(let y=0;y<H;y++){const yy=Math.min(h-1,Math.max(0,y-P)),o=((s.y+y)*S+s.x)*4;for(let x=0;x<W;x++){const i=(yy*w+Math.min(w-1,Math.max(0,x-P)))*4,j=o+x*4;D[j]=d[i];D[j+1]=d[i+1];D[j+2]=d[i+2];D[j+3]=255}}
-  u=[(s.x+P)/S,1-(s.y+P+h)/S,(s.x+P+w)/S,1-(s.y+P)/S];s.x+=W;map.set(key,u);tex.needsUpdate=true;return u};
- return STA={slot,tex,map,used:()=>ny/S,m:new THREE.MeshStandardMaterial({map:tex,roughness:.62}),l:new THREE.MeshStandardMaterial({map:tex,roughness:.5,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0})}}
+  u=[(s.x+P)/S,1-(s.y+P+h)/SH,(s.x+P+w)/S,1-(s.y+P)/SH];s.x+=W;map.set(key,u);tex.needsUpdate=true;return u};
+ return STA={slot,tex,map,used:()=>ny/SH,m:new THREE.MeshStandardMaterial({map:tex,roughness:.62}),l:new THREE.MeshStandardMaterial({map:tex,roughness:.5,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0})}}
 /* lettering: the typefaces a phone has, falling back to ones everything has */
 const FNT={serif:'"Baskerville","Georgia",serif',sans:'"Avenir Next","Helvetica Neue",Rubik,system-ui,sans-serif',cond:'"Avenir Next Condensed","Arial Narrow",Impact,sans-serif',
  script:'"Snell Roundhand","Brush Script MT","Bradley Hand",cursive',chalk:'"Chalkboard SE","Marker Felt","Comic Sans MS",cursive',geo:'"Futura","Century Gothic","Avenir Next",sans-serif',
@@ -2138,7 +2197,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  const bx=(w,h,d,mt,x,y,z,o)=>B.add(new THREE.BoxGeometry(w,h,d),mt,x,y,z,o),ub=(w,h,d,t,mt,x,y,z,o)=>B.add(ubox(w,h,d,t),mt,x,y,z,o),
   cy=(r0,r1,h,mt,x,y,z,o,sg)=>B.add(new THREE.CylinderGeometry(r0,r1,h,sg||10),mt,x,y,z,o),bar=(mt,ax,ay,az,qx,qy,qz,rr,o)=>B.bar(mt,ax,ay,az,qx,qy,qz,rr,o),
   pc=c=>({c:new THREE.Color(c)}),glows=[],bulbs=[],reds=[],pools=[],neon=[];let FA=null;
- const frame=A=>{FA=A;B.frame(A)},gw=(x,y,z)=>FA?WP(FA,x,y,z):new V3(x,y,z),glow=(x,y,z)=>{const p=gw(x,y,z);glows.push(p.x,p.y,p.z)},bulb=(x,y,z)=>{const p=gw(x,y,z);bulbs.push(p.x,p.y,p.z)},
+ const frame=A=>{FA=A;B.frame(A)},gw=(x,y,z)=>FA?WP(FA,x,y+(FA.y||0),z):new V3(x,y,z),glow=(x,y,z)=>{const p=gw(x,y,z);glows.push(p.x,p.y,p.z)},bulb=(x,y,z)=>{const p=gw(x,y,z);bulbs.push(p.x,p.y,p.z)},
   redL=(x,y,z)=>{const p=gw(x,y,z);reds.push(p.x,p.y,p.z)},
   /* props people can't walk through or be shoved into (see pplBlk): a round one r across, or a box hw by hd, in the frame's own coordinates */
   pbl=[],pb=(x,z,r,top)=>{const w=gw(x,0,z);pbl.push({x:w.x,z:w.z,r,top,bot:-1e9})},
@@ -2237,11 +2296,17 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   bx(2,.35,1.6,M.white,x,y+.18,z-.1,{cast:1});bx(1.9,.12,1.5,M.paint,x,y+.41,z-.1,pc(0xe9e4da));for(const a of [-.5,.5])bx(.5,.14,.3,M.paint,x+a,y+.55,z-.75,pc(0x3dc0d0));occ(x,z,1.9)};
 
  /* ---- the ground: asphalt everywhere, road paint on every street, a raised pavement round every block ---- */
- {const g=uvS(new THREE.PlaneGeometry(2800,2800).rotateX(-PI/2),700,700),a=new THREE.Mesh(g,M.asph);a.position.set(100,0,-100);a.receiveShadow=true;world.add(a)}
+ /* at street level the canal and the railway cutting are holes in it. a shape's y is the world's -z */
+ const DIG=[[-153,38.5,-38.5,-25.5],[-89,89,-166.5,-153.5]];
+ {let g;if(low){const sh=new THREE.Shape();sh.moveTo(-1300,-1300);sh.lineTo(1500,-1300);sh.lineTo(1500,1500);sh.lineTo(-1300,1500);sh.closePath();
+   for(const [x0,x1,z0,z1] of DIG){const h=new THREE.Path();h.moveTo(x0,-z1);h.lineTo(x0,-z0);h.lineTo(x1,-z0);h.lineTo(x1,-z1);h.closePath();sh.holes.push(h)}
+   g=new THREE.ShapeGeometry(sh).rotateX(-PI/2);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*.25,uv.getY(i)*.25)}
+  else g=uvS(new THREE.PlaneGeometry(2800,2800).rotateX(-PI/2),700,700).translate(100,0,-100);const a=new THREE.Mesh(g,M.asph);a.receiveShadow=true;world.add(a)}
  const GX0=-12,GX1=14,GZ0=-12,GZ1=9;
   /* layers 3 cm apart or more: from 150 m up and a few hundred away, any closer and they flicker through each other */
  for(let i=GX0;i<GX1;i++)BG.add(uvS(new THREE.PlaneGeometry(14,64*(GZ1-GZ0)).rotateX(-PI/2),1,64*(GZ1-GZ0)/8),M.road,64*i+32,.03,64*(GZ0+GZ1)/2-32);
- for(let j=GZ0;j<GZ1;j++)BG.add(uvS(new THREE.PlaneGeometry(14,64*(GX1-GX0)).rotateX(-PI/2).rotateY(PI/2),1,64*(GX1-GX0)/8),M.road,64*(GX0+GX1)/2-32,.06,64*j+32);
+ for(let j=GZ0;j<GZ1;j++){const z=64*j+32,a=64*GX0-32,b=64*GX1-32,d=low&&DIG.find(q=>q[2]<z&&q[3]>z);
+  for(const [x0,x1] of d?[[a,d[0]],[d[1],b]]:[[a,b]])BG.add(uvS(new THREE.PlaneGeometry(14,x1-x0).rotateX(-PI/2).rotateY(PI/2),1,(x1-x0)/8),M.road,(x0+x1)/2,.06,z)}
  for(let i=GX0;i<GX1;i++)for(let j=GZ0;j<GZ1;j++)BG.add(uvS(new THREE.PlaneGeometry(14,14).rotateX(-PI/2),3.5,3.5),M.asph,64*i+32,.09,64*j+32);
  /* blocks, some joined into long ones over the street between them */
  /* the last one is the Big Drop's plaza: it runs on over the street beside it, so no cars cross where you land */
@@ -2258,7 +2323,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   const sx=r()<.5?2:1,sz=r()<.5?2:1;for(let a=0;a<sx;a++)for(let b=0;b<sz;b++){const lx0=lerp(x0,x1,a/sx)+(a?.5:0),lx1=lerp(x0,x1,(a+1)/sx)-(a<sx-1?.5:0),lz0=lerp(z0,z1,b/sz)+(b?.5:0),lz1=lerp(z0,z1,(b+1)/sz)-(b<sz-1?.5:0);
    let h,s;if(dtw<250){h=lerp(185,55,dtw/250)*R2(.45,1.1);s='g'}else{h=R2(16,58);s=r()<.55?'o':'b'}lots.push([lx0+R2(0,1.5),lx1-R2(0,1.5),lz0+R2(0,1.5),lz1-R2(0,1.5),s,Math.min(h,cap||1e9)])}};
  for(let i=-13;i<=15;i++)for(let j=-14;j<=10;j++){const cx=64*i,cz=64*j,x0=cx-25,x1=cx+25,z0=cz-25,z1=cz+25;
-  if(Math.hypot(cx-60,cz-40)>820)continue;if(!inJ(cx,cz))slab(x0,x1,z0,z1);
+  if(Math.hypot(cx-60,cz-40)>820)continue;if(!inJ(cx,cz)&&!(low&&cx===0&&cz===-64))slab(x0,x1,z0,z1);
   if(HERO.some(h=>cx>h[0]&&cx<h[1]&&cz>h[2]&&cz<h[3]))continue;const lo=LOW.find(h=>cx>h[0]&&cx<h[1]&&cz>h[2]&&cz<h[3]);
   if(lo){/* same random numbers used, then the fixed pair in place of what it made */const n=lots.length;fill(x0,x1,z0,z1,lo[4]);lots.length=n;for(const l of ZIPB)lots.push([...l,0,1])}else fill(x0,x1,z0,z1,0)}
  /* what's left of the hero blocks */
@@ -2266,7 +2331,8 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  /* at street level the buildings stand back 4 m from every kerb, so there's a pavement to walk on. the old town blocks the back alley runs through
    get a lane between their back-to-back rows, and the block where the park is loses its buildings. no random numbers used here */
  if(low)for(let i=lots.length-1;i>=0;i--){const L=lots[i];if(L[6])continue;const bi=Math.round((L[0]+L[1])/128),bj=Math.round((L[2]+L[3])/128),X=64*bi,Z=64*bj;
-  if(bi===2&&bj===-2){lots.splice(i,1);continue}
+  if(bi===2&&bj===-2||bj===-1&&(bi===0||bi===-1)){lots.splice(i,1);continue}
+  if(bi===0&&bj===0){if(L[3]<=4){lots.splice(i,1);continue}L[2]=Math.max(L[2],4)}
   if(bj===0&&(bi===-3||bi===-2)){if(L[3]<=0){L[3]=-4;L[5]=Math.max(L[5],15)}else L[2]=12}
   L[0]=Math.max(L[0],X-21);L[1]=Math.min(L[1],X+21);L[2]=Math.max(L[2],Z-21);L[3]=Math.min(L[3],Z+21)}
  for(const [x0,x1,z0,z1,s,h,far,zip] of lots){/* on the zipline pair, roof things keep 4 m clear of the line you land along */const zz=z=>zip&&Math.abs(z)<4?(z<0?-4:4)+z*.5:z;if(x1-x0<3||z1-z0<3)continue;const mt=s==='g'?pick(M.gls):s==='b'?pick(M.brk):pick(M.off),t=s==='g'?16:s==='b'?12:14,cx=(x0+x1)/2,cz=(z0+z1)/2;
@@ -2681,6 +2747,11 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  if(ngt)for(const [x,z] of [[18,-24.3],[19.5,-24.3],[22.5,-24.3],[20.2,-26.4],[23.3,-26.4]])PL(A4,x,58.05,z,PI,'sitH',{h:.32,keep:1});
  if(!ngt&&BCH.cook){const [x,z]=BCH.cook;PL(A2,x-.75,50,z,.5,'sitH',{h:.42});PL(A2,x+.75,50,z,-.5,'sitH',{h:.42})}
  /* the streets: people on the pavements, in the park and at the market, all kept off the line you run along */
+ /* drop 2's movers: the narrowboat, the glass lift, the train. made before the people, so the ones riding them can find them; their models come later */
+ if(low){const all=SA.flatMap(A=>A.b),dI=BCH.dynI={},mk=(k,ids,f,o)=>{const d=Object.assign({f,bx:all.filter(b=>ids.includes(b.id)),cr:[],g:null,gx:0,gy:0,gz:0},o);BCH.dyn.push(d);dI[k]=d;return d};
+  mk('nb',['nb'],(t,o)=>o.set(31*pp(t+5,60,.08),.025*Math.sin(t*1.3),0));
+  mk('lift',['lift'],(t,o)=>o.set(0,10*pp(t+4,26,.15),0));
+  BCH.trO=0;BCH.trn=1;BCH.trAi=SA.findIndex(A=>A.b.some(b=>b.id==='tr0'));mk('tr',['tr0','tr1','tr2'],(t,o)=>o.set(TRN.at(t+BCH.trO)-103,0,0),{upd:(t,d)=>{if(d.g)d.g.visible=Math.abs(d.ox)<140}})}
  if(low){const [T0,,T2,T3,T4]=SA,wl=(A,a,b,z,y,n)=>{for(let i=0;i<n;i++)WK(A,a,z,b,z,y)},ST=[8,13,18,28,33,70,75,80,96,101];
   for(const [a,b] of [[-19.4,17.6],[56,82.5],[97.5,146]])wl(T0,a,b,-1.75,.16,day?3:2);for(const [a,b] of [[-30,18.5],[33.5,82.5],[97.5,146]])wl(T0,a,b,16.4,.16,day?3:1);
   for(const x of [45.3,46.5])PL(T0,x,.16,-2.05,0,'sitH',{h:.49});PL(T0,48.4,.16,-1.3,-.3,'stand');PL(T0,-25.4,.16,-.75,.4,'stand');PL(T0,81.6,.16,-1.4,-.5,'stand');
@@ -2690,9 +2761,21 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   for(const [x,z,r] of [[71.2,-3.2,2.6],[72.1,-2.6,-.6],[78.6,-2.4,.2]])PL(T3,x,1.62,z,r,'stand');
   for(const x of ST)PL(T4,x+1.5,.11,-1.6,0,'stand',{keep:rq()<.7});for(let i=0;i<(day?7:4);i++)PL(T4,pq(ST)+.7+rq()*1.6,.11,1.8+rq()*.4,PI+rq()*.6-.3,'stand');
   PL(T4,47,.11,1.75,PI,'stand');PL(T4,48.3,.11,2.25,PI+.3,'stand');wl(T4,1,54,-3.3,.11,day?3:2);wl(T4,66,107,-3.3,.11,day?3:2);for(const x of [109.5,112,114.5])PL(T4,x,.11,-2.6+rq(),rq()*TAU,'stand')}
+ /* drop 2's people: the towpath, the boats and the lock; the shopping centre's three floors, the lift, the food court; the car park roof;
+    the court and its bleachers; the station platform */
+ if(low){const [,,,,,C5,C6,C7,C8,C9]=SA,w2=(A,a,b,z,y,n)=>{for(let i=0;i<n;i++)WK(A,a,z,b,z,y)},nd=day?1:0;
+  for(const [a,b,z] of [[-48,-2,-8.6],[16,62,-8.6],[80,126,-7.4]])w2(C5,a,b,z,.16,1+nd);
+  PL(C5,15.2,-2.05,.6,PI/2,'stand',{mvId:'nb',keep:1});PL(C5,-40,-.9,.55,PI*.9,'sit');PL(C5,94.6,.165,-5.4,.4,'stand');if(day)PL(C5,30,.16,-7.5,PI,'stand',{kid:1});
+  w2(C6,18,60,-8.7,.185,2+nd);w2(C6,18,60,-8.5,5.16,1+nd);w2(C6,18,60,-8.5,10.16,1+nd);
+  PL(C6,25,.32,.45,0,'stand',{mvId:'lift',keep:1});PL(C6,35.5,.16,-4.3,PI,'sitH',{h:.59});PL(C6,40.2,.16,-4.3,PI,'sitH',{h:.59});
+  PL(C6,58.45,.185,3,PI/2,'sitH',{h:.78});PL(C6,60.35,.185,-3,-PI/2,'sitH',{h:.78});PL(C6,58,.185,-6.5,0,'stand');PL(C6,53.5,.185,-4.6,PI,'stand');
+  WK(C7,22,-4.6,60,-4.6,9.9);w2(C7,23,60,-16,.16,1);if(day)PL(C7,48,9.9,-1.6,0,'stand');
+  for(const [x,z,r,k] of [[30,4.5,-.6,0],[33,-4,2.5,1],[45,5,.3,0],[47,-3.2,2.9,0]])if(day||!k)PL(C8,x,.185,z,r,'stand',{kid:k});
+  for(const [x,y,z] of [[55.2,.16,2.6],[56.2,.6,-2.8],[57.1,1.05,3.1],[56.1,.6,3.4]])PL(C8,x,y,z,-PI/2,'sitH',{h:.44});w2(C8,15,60,-12.6,.16,1+nd);
+  for(const x of [86,93.5,97,104.5,111,120])if(day||x<100)PL(C9,x,-4.9,-3.2+rq()*.3,rq()*.8-.4,'stand',{keep:rq()<.6});PL(C9,99,-4.9,-5.95,0,'sitH',{h:.48});PL(C9,113.2,.3,-3,PI/2,'stand')}
  pplBlk(low?AREAS.concat(SA):AREAS,pbl,lots);
  pplInit(world);for(const p of BCH.ppl){if(p.pool){p.R=Math.min(p.R,2.4);p.cx=clamp(p.cx,201.5+2.5,208.5-2.5);p.cz=clamp(p.cz,-14+2.5,4-2.5)}
-  if(p.mvId){const d=BCH.dyn.find(d=>d.bx.some(b=>b&&b.id===p.mvId));if(d){p.mv=d;p.A=AREAS.find(A=>A.b.includes(d.bx[0]));p.bx0=p.x;p.bz0=p.z;p.by0=p.y}}}
+  if(p.mvId){const d=BCH.dyn.find(d=>d.bx.some(b=>b&&b.id===p.mvId));if(d){p.mv=d;p.A=AREAS.concat(SA).find(A=>A.b.includes(d.bx[0]));p.bx0=p.x;p.bz0=p.z;p.by0=p.y}}}
 
  /* ---- pigeons: on ledges, the loft, the letters, the plaza; a few always up ---- */
  BCH.pig=1;
@@ -2730,7 +2813,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  /* ---- traffic: cars along every street near the parts, two lanes each way, gone where a street runs under a joined block. at street level
    it's the real thing instead: junctions, lights and cars that can hit you (tvBuild) ---- */
  if(low&&SA[1].b.some(b=>b.id==='bus'))BCH.bus=busBuild(SA[1],SG[1],1,day);
- if(low)BCH.tv=tvBuild(rng(m.seed*31+7),(x,z)=>inJ(x,z)||(z===32&&x>-224&&x<-96)||(x===-160&&z>-32&&z<32),L=>L.dx===1&&L.b.z===-96&&L.b.x>=96&&L.b.x<=288,day,BMs);
+ if(low)BCH.tv=tvBuild(rng(m.seed*31+7),(x,z)=>inJ(x,z)||(z===32&&x>-224&&x<-96)||(x===-160&&z>-32&&z<32)||(z===-32&&x>-170&&x<40)||(z===-160&&x>-96&&x<96),L=>L.dx===1&&L.b.z===-96&&L.b.x>=96&&L.b.x<=288,day,BMs);
  else{const lanes=[];for(let i=-6;i<=8;i++){const x=64*i+32;for(const [o,d] of [[-2.2,1],[2.2,-1]])lanes.push({x0:x+o,z0:d>0?-420:380,dx:0,dz:d,L:800})}
   for(let j=-6;j<=5;j++){const z=64*j+32;for(const [o,d] of [[-2.2,-1],[2.2,1]])lanes.push({x0:d>0?-460:600,z0:z+o,dx:d,dz:0,L:1060})}
   if(!M.car){const L2=[[new THREE.BoxGeometry(1.8,.62,4.3).translate(0,.55,0),0xffffff],[new THREE.BoxGeometry(1.62,.55,2.2).translate(0,1.12,-.2),0x1e2630],[new THREE.BoxGeometry(1.84,.12,.1).translate(0,.62,2.16),0xdddddd]];
@@ -3021,6 +3104,331 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   if(!ngt){for(const [A,x,y,z] of [[SA[0],63.5,.16,-2.4],[SA[0],64.4,.16,-2.1],[SA[0],-16,.16,-2.6],[SA[3],44,.17,2.4],[SA[3],44.9,.17,2.9],[SA[3],90,.16,-3],[SA[4],57.5,.45,4.2],[SA[4],58.6,.45,4.4],[SA[4],62,.45,4.3],[SA[4],30,.11,-3.8]])GLL(A,x,y,z)}
   /* every box with a v gets drawn */
   [S0,S2,S3,S4].forEach(A=>{frame(A);for(const b of A.b)if(b.v){const f=V[b.v];if(f)f(b)}});
+  {  /* ======== drop 2: the canal, the shopping centre, the car park, the court and the subway. same helpers, their own bits ======== */
+  const [S5,S6,S7,S8,S9]=SA.slice(5),[G5,G6,G7,G8,G9]=SG.slice(5),
+   bz=(x0,x1,y0,y1,z0,z1,mt,o)=>bx(x1-x0,y1-y0,z1-z0,mt,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,o),
+   pl=(x0,x1,z0,z1,y,mt,t=4,o)=>B.add(uvS(new THREE.PlaneGeometry(x1-x0,z1-z0).rotateX(-PI/2),(x1-x0)/t,(z1-z0)/t),mt,(x0+x1)/2,y,(z0+z1)/2,o),
+   uvK=(g,k)=>{const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*k,u.getY(i)*k);return g},
+   MC={},mc=c=>MC[c]||(MC[c]=new THREE.MeshStandardMaterial({color:c,roughness:.6})),
+   gadd=G=>(geo,mt,x,y,z,o={})=>{const m=new THREE.Mesh(geo,mt);m.position.set(x,y,z);m.rotation.set(o.rx||0,o.ry||0,o.rz||0);m.castShadow=!!o.cast;m.receiveShadow=true;G.add(m);return m},
+   soff=new THREE.MeshStandardMaterial({color:0x4e4038,roughness:.95,side:THREE.DoubleSide}),dark=new THREE.MeshBasicMaterial({color:0x050607}),
+   tunM=new THREE.MeshStandardMaterial({color:0x1a1b1e,roughness:1,side:THREE.BackSide}),
+   wtrM=new THREE.MeshStandardMaterial({color:day?0x6a8a78:dusk?0x5a625c:0x34505a,roughness:.15,metalness:.3,transparent:true,opacity:.9,depthWrite:false,
+    map:cTex(128,128,(g,w,h)=>{g.fillStyle='#8a8a8a';g.fillRect(0,0,w,h);for(let i=0;i<110;i++){const v=sr()<.5?255:0;g.strokeStyle=`rgba(${v},${v},${v},${.04+sr()*.09})`;g.lineWidth=1+sr()*1.5;const x=sr()*w,y=sr()*h,l=8+sr()*30;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l/2,y+(sr()-.5)*5,x+l,y);g.stroke()}})}),
+   /* a brick arch under a road: its faces (both, or only the west or east one) with a ring of stone round each, and the soffit between. hw is half the span,
+      from the springing at yw to the crown at yc; yt the face's top */
+   arch=(xa,xb,yw,yc,hw,yt,only=0,mt=M.brkP[0])=>{const r=yc-yw,R=(hw*hw+r*r)/(2*r),vc=yc-R,N=20,P2=[];for(let i=0;i<=N;i++){const u=-hw+2*hw*i/N;P2.push([u,vc+Math.sqrt(R*R-u*u)])}
+    const face=new THREE.Shape();face.moveTo(-hw-.45,yw-2.3);face.lineTo(-hw,yw-2.3);for(const [u,v] of P2)face.lineTo(u,v);face.lineTo(hw,yw-2.3);face.lineTo(hw+.45,yw-2.3);face.lineTo(hw+.45,yt);face.lineTo(-hw-.45,yt);face.closePath();
+    const ring=new THREE.Shape(),O=P2.map(([u,v])=>{const l=Math.hypot(u,v-vc);return [u+u/l*.4,v+(v-vc)/l*.4]});ring.moveTo(P2[0][0],P2[0][1]);for(const p of P2)ring.lineTo(p[0],p[1]);for(let i=O.length-1;i>=0;i--)ring.lineTo(O[i][0],O[i][1]);ring.closePath();
+    for(const [x,d] of [[xa,1],[xb,-1]]){if(only&&only!==(d>0?1:2))continue;B.add(uvK(new THREE.ExtrudeGeometry(face,{depth:.6,bevelEnabled:false}),1/3).rotateY(PI/2),mt,d>0?x:x-.6,0,0,{cast:1});
+     B.add(new THREE.ExtrudeGeometry(ring,{depth:.64,bevelEnabled:false}).rotateY(PI/2),M.cope,d>0?x-.02:x-.62,0,0)}
+    const be=Math.acos(hw/R);B.add(new THREE.CylinderGeometry(R,R,xb-xa-1.1,24,1,true,PI+be,PI-2*be).rotateZ(-PI/2),soff,(xa+xb)/2,vc,0);return{R,vc}},
+   /* the dark of a tunnel past an arch: the opening's shape, black, facing the way you look into it */
+   hole=(x,yw,yc,hw,ry)=>{const r=yc-yw,R=(hw*hw+r*r)/(2*r),vc=yc-R,sh=new THREE.Shape();sh.moveTo(-hw-.1,yw-.7);for(let i=0;i<=20;i++){const u=-hw+2*hw*i/20;sh.lineTo(u,vc+Math.sqrt(R*R-u*u)+.05)}sh.lineTo(hw+.1,yw-.7);sh.closePath();
+    B.add(new THREE.ShapeGeometry(sh),dark,x,0,0,{ry})},
+   /* a narrowboat: black hull with a pointed bow (to +x), the cabin in its colour with windows and its name, a tiller, a chimney, a few things on the roof
+      off the middle. top is the cabin roof; the water line 1.7 under it */
+   NBW=day?null:new THREE.MeshBasicMaterial({color:dusk?0xb89058:0xf0c070}),
+   nbG=(add,cx,top,col,nm,tagQ)=>{const wl=top-1.7,gl=wl+.55,L=14.8,H=new THREE.BoxGeometry(L,1.15,2.1,12,1,1),p=H.attributes.position;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),t=clamp((x-(L/2-2.6))/2.6,0,1),t2=clamp((-L/2+.9-x)/.9,0,1);p.setZ(i,p.getZ(i)*(1-.94*t*t)*(1-.3*t2))}H.computeVertexNormals();
+    add(H,mc(0x1c1c20),cx,wl-.03,0,{cast:1});add(new THREE.BoxGeometry(12.6,.16,2.13),mc(col),cx-.3,gl-.07,0);
+    add(new THREE.BoxGeometry(12,1.16,1.9),mc(col),cx,gl+.57,0,{cast:1});add(new THREE.BoxGeometry(12.08,.05,1.96),mc(0x9a948a),cx,top-.025,0);
+    add(new THREE.BoxGeometry(12.04,.1,1.94),mc(0xe8d9a8),cx,gl+1.02,0);
+    for(const x of [-5.2,-3.8,-2.4,2.2,3.6,5])for(const s of [-1,1])add(new THREE.BoxGeometry(.62,.36,.02),NBW||mc(0x1a2028),cx+x,gl+.66,s*.955);
+    for(const s of [-1,1])add(new THREE.BoxGeometry(.06,.9,.02),mc(0x1c1c20),cx-5.95,gl+.5,s*.955);
+    add(new THREE.CylinderGeometry(.06,.07,.42,8),mc(0x1c1c20),cx+4.4,top+.21,.62);add(new THREE.CylinderGeometry(.09,.09,.05,8),mc(0xc8a040),cx+4.4,top+.43,.62);
+    add(new THREE.BoxGeometry(1.1,.2,.32),mc(0x6a4a2a),cx-1.8,top+.1,-.6);for(let i=0;i<4;i++)add(new THREE.SphereGeometry(.13,6,5),mc(i%2?0x4f7f36:0xff6a8a),cx-2.2+i*.27,top+.28,-.6);
+    add(new THREE.CylinderGeometry(.3,.3,.08,10),mc(0xe8d9a8),cx+1.5,top+.04,.6);
+    add(new THREE.CylinderGeometry(.03,.03,1.1,6),mc(0x8a6a3a),cx-7.05,gl+.5,.35,{rz:-.9});add(new THREE.BoxGeometry(.5,.9,.06),mc(0x1c1c20),cx-7.55,wl-.2,0);
+    for(const s of [-1,1])add(new THREE.CylinderGeometry(.13,.13,.4,8),mc(0x2a2a2e),cx+6.6,wl+.15,s*.5,{rx:PI/2});
+    if(tagQ)for(const s of [-1,1])add(quad(2.6,.34,tagQ),ATM,cx-.2,gl+.62,s*.962,{ry:s>0?0:PI})},
+   nbTag=nm=>AT.slot('NB|'+nm,224,30,(g,W,H)=>{g.fillStyle='#e8d9a8';g.fillRect(0,0,W,H);sTxt(g,nm,W/2,H/2+1,W*.92,H*.78,'bold','serif','#6a1d2a')});
+  /* ---- Canal & bridges ---- */
+  frame(S5);
+  {const BR=[[0,14,-2.6],[64,78,-2.6],[128,141.5,-3.6]];
+   /* the walls: full height between the bridges, under them down to below the road; a stone coping and the north bank's railings where it's open */
+   const OPEN=[[-50,0],[14,64],[78,128]];
+   for(const s of [-1,1]){for(const [a,q] of OPEN){ub(q-a,6.1,.6,3,M.brkP[0],(a+q)/2,-5.95+3.05,s*6.78,{cast:1});bx(q-a,.1,.5,M.cope,(a+q)/2,.21,s*6.7)}
+    for(const [a,q] of BR)ub(q-a,6,.6,3,M.brkP[0],(a+q)/2,-5.95+3,s*6.78)}
+   for(const [a,q] of [[-49.6,-24.3],[-20.7,-.3],[14.3,63.7],[78.3,90.7],[123.3,127.7]])railRun(a,-6.85,q,-6.85,.16,M.iron,2,.025);
+   /* the water and the bed: the upper pound, the lock (narrower, half a metre down), the lower pound */
+   for(const [a,q,y,w] of [[-53.4,91,-2.6,6.5],[91,96.3,-2.6,3.6],[96.3,117.7,-3.1,3.6],[117.7,123,-3.6,3.6],[123,142.1,-3.6,6.5]])B.add(uvS(new THREE.PlaneGeometry(q-a,2*w).rotateX(-PI/2),(q-a)/7,2*w/7),wtrM,(a+q)/2,y,0);
+   for(const [a,q,y,w] of [[-53.4,96.3,-4.8,6.5],[96.3,117.7,-5.3,3.6],[117.7,142.1,-5.8,6.5]])pl(a,q,-w,w,y,M.paint,4,pc(0x2a3228));
+   /* the bridges: brick arches under the junctions, the parapets (on the line) brick with a coping. the third one's far face is the way in to the tunnel */
+   for(const [a,q,yw] of BR){arch(a,q,yw,-.62,6.5,.08,0);for(const x of [a,q===141.5?142:q]){const xa=x===a?a:x-.45;ub(.45,1.06,16,3,M.brkP[0],xa+.225,.09+.53,0,{cast:1});bx(.55,.1,16.1,M.cope,xa+.225,1.2,0)}}
+   hole(141.9,-3.6,-.62,6.5,-PI/2);
+   /* the west portal: the old town's junction over the tunnel's mouth, its parapet, the date */
+   arch(-53.4,-50,-2.6,-1.1,6.05,.08,2);hole(-53.2,-2.6,-1.1,6.05,PI/2);
+   ub(.45,1.11,16,3,M.brkP[0],-50.225,.09+.555,0,{cast:1});bx(.55,.1,16.1,M.cope,-50.225,1.15,0);
+   tplate('HALFPENNY CUT · 1824','#2e2a26','#d8c8a0',3.2,.42,-49.97,-.3,0,PI/2,0,'serif');
+   /* the footbridge: green plate girders for sides, a timber deck, steps down to each bank */
+   {const c=pc(0x2a4a3a);bz(-24,-21,-.1,.3,-7,7,M.paint,Object.assign({cast:1},c));pl(-23.65,-21.35,-7,7,.31,M.wood,1.5);
+    for(const x of [-23.825,-21.175]){bz(x-.175,x+.175,.3,1.22,-7,7,M.paint,Object.assign({cast:1},c));bz(x-.2,x+.2,1.22,1.3,-7.05,7.05,M.paint,pc(0x1c2a22));
+     for(let z=-6.5;z<=6.6;z+=1.3)for(const s of [-1,1])bz(x-.01+s*.18,x+.01+s*.18,.4,1.18,z-.04,z+.04,M.paint,pc(0x1f3a2c))}
+    for(const s of [-1,1])bz(-24,-21,.06,.2,s*7,s*7.9,M.cope)}
+   /* the water main: a blue pipe over the canal on two lattice trestles, the bar to swing on */
+   {const c=pc(0x2f5f9a);bar(M.paint,39,3.2,-8.6,39,3.2,8.6,.1,c);for(const s of [-1,1]){bar(M.paint,39,3.2,s*8.6,39,.16,s*8.6,.1,c);cy(.16,.16,.08,M.paint,39,3.2,s*5.4,Object.assign({rx:PI/2},c));
+     for(const d of [-1,1])bar(M.iron,39+d*.9,.16,s*7.4,39,3.08,s*7.4,.05);bar(M.iron,38.2,1.4,s*7.4,39.8,1.4,s*7.4,.035);bz(38.8,39.2,3.06,3.12,s*7.4-.2,s*7.4+.2,M.iron)}
+    for(let z=-6;z<=6;z+=3)if(z)cy(.13,.13,.06,M.paint,39,3.2,z,Object.assign({rx:PI/2},c))}
+   /* the lock: its walls inside the canal's, paved on top, the gates' balance beams out over them, a sign and the paddle gear */
+   for(const s of [-1,1]){ub(32,6.01,2.9,3,M.brkP[1],107,-2.845,s*5.05,{cast:1});pl(91,123,s>0?3.6:-6.5,s>0?6.5:-3.6,.165,M.pave,3);bx(32,.1,.4,M.cope,107,.21,s*3.82)}
+   Object.assign(V,{
+    lockgate:b=>{const up=b.x0<100,cx=(b.x0+b.x1)/2;bz(b.x0,b.x1,-5.85,.25,-3.6,3.6,M.dwood,{cast:1});bz(b.x0-.05,b.x1+.05,.25,.3,-3.66,3.66,M.wood);bz(b.x0-.01,b.x1+.01,-.2,.25,-3.61,3.61,M.paint,pc(0x1c1c20));
+     for(const s of [-1,1]){const xa=up?b.x0-4.8:b.x1,xb=up?b.x0:b.x1+4.8;bz(xa,xb,.75,1.05,s*4.3-.15,s*4.3+.15,M.paint,Object.assign({cast:1},pc(0x1c1c22)));const xt=up?xa:xb-.4;bz(xt,xt+.4,.749,1.051,s*4.3-.151,s*4.3+.151,M.white);
+      bz(cx-.25,cx+.25,.3,.75,s*2.9-.2,s*2.9+.2,M.paint,pc(0x1c1c22));bar(M.iron,cx,.75,s*2.9,cx,1,s*2.9,.04)}},
+    nboat:b=>nbG(B.add,(b.x0+b.x1)/2,b.top,b.c,b.c===0x6a1d2a?'KINGFISHER':'SLOW POKE',nbTag(b.c===0x6a1d2a?'KINGFISHER':'SLOW POKE')),
+    fbridge:()=>{},canal:()=>{},rbridge:()=>{}});
+   {const x=92.6,z=-5.2;for(const d of [-.5,.5])bx(.06,1.3,.06,M.iron,x+d,.16+.65,z);pin(AT.slot('LOCK3',160,72,(g,W,H)=>{g.fillStyle='#1d3d2b';g.fillRect(0,0,W,H);g.strokeStyle='#e8c870';g.lineWidth=3;g.strokeRect(4,4,W-8,H-8);
+     sTxt(g,'CITY LOCK No.3',W/2,H*.36,W*.84,H*.3,'bold','serif','#e8c870');sTxt(g,'PLEASE CLOSE THE GATES',W/2,H*.72,W*.84,H*.16,'bold','sans','#e8c870')}),1.3,.58,x,1.2,z+.04,0,0)}
+   tplate('NO SWIMMING','#c8102e','#ffffff',.9,.3,46,.86,-6.8,0,0);tplate('NO SWIMMING','#c8102e','#ffffff',.9,.3,-36,.86,-6.8,0,0);
+   /* lamps along the north bank, mooring rings, ducks */
+   for(const x of [-40,-10,24,54,86,112]){bar(M.iron,x,.16,-7.4,x,3.9,-7.4,.055,{cast:1});cy(.12,.16,.25,M.iron,x,.29,-7.4);bx(.32,.42,.32,M.lamp,x,4.12,-7.4);B.add(new THREE.ConeGeometry(.3,.22,4),M.iron,x,4.44,-7.4,{ry:PI/4});glow(x,4.12,-7.4);if(!day)pools.push(gw(x,.16,-7.4))}
+   for(const x of [-44,-30,20,34,48,58])B.add(new THREE.TorusGeometry(.12,.02,5,10),M.iron,x,.05,-6.5,{ry:0});
+   for(const [x,z,c] of [[6,-4.6,0x6a5a40],[7.1,-5,0xe8e4dc],[52,4.4,0x6a5a40],[121,-4.8,0x6a5a40],[-12,4.8,0xe8e4dc]]){const y=x>118?-3.6:-2.6;B.add(new THREE.SphereGeometry(.16,8,6),M.paint,x,y+.07,z,Object.assign({sx:1.5,sy:.7},pc(c)));
+    B.add(new THREE.SphereGeometry(.08,8,6),M.paint,x+.2,y+.24,z,pc(c===0xe8e4dc?0xe8e4dc:0x2a5a3a));B.add(new THREE.ConeGeometry(.03,.09,5),M.paint,x+.3,y+.23,z,Object.assign({rz:-PI/2},pc(0xf2a020)))}}
+  /* ---- Shopping centre ---- */
+  frame(S6);
+  {const cl=new THREE.MeshStandardMaterial({roughness:.7,map:cTex(128,128,(g,w,h)=>{g.fillStyle='#bdb6a8';g.fillRect(0,0,w,h);for(let y=0;y<2;y++)for(let x=0;x<2;x++){const v=sr()*12-6|0;g.fillStyle=`rgb(${217+v},${210+v},${196+v})`;g.fillRect(x*64+1,y*64+1,62,62)}})}),
+    fl=new THREE.MeshStandardMaterial({roughness:.3,metalness:.05,map:cTex(128,128,(g,w,h)=>{for(let y=0;y<4;y++)for(let x=0;x<4;x++){const v=sr()*12-6|0;g.fillStyle=`rgb(${222+v},${219+v},${212+v})`;g.fillRect(x*32,y*32,32,32);
+     for(let i=0;i<10;i++){g.fillStyle=`rgba(140,130,120,${sr()*.14})`;g.fillRect(x*32+sr()*28,y*32+sr()*30,2+sr()*6,1)}}g.fillStyle='rgba(90,86,80,.4)';for(let i=0;i<128;i+=32){g.fillRect(i,0,1,h);g.fillRect(0,i,w,1)}})}),
+    glV=Object.assign(M.glassP.clone(),{side:THREE.DoubleSide}),jet=new THREE.MeshStandardMaterial({color:0xeaf6ff,transparent:true,opacity:.45,roughness:.1,depthWrite:false}),
+    X0=16,X1=62,Z0=-25,Z1=21;
+   /* the block's pavement (its own here: the fountain's sunk in it), and inside, a polished floor */
+   for(const [a,q,c,d] of [[13.5,32.6,-27.5,23.5],[43.4,64.5,-27.5,23.5],[32.6,43.4,-27.5,-4],[32.6,43.4,4,23.5]])ub(q-a,.16,d-c,4,M.pave,(a+q)/2,.08,(c+d)/2);
+   for(const [a,q,c,d] of [[X0+.4,32.6,Z0,Z1],[43.4,X1-.4,Z0,Z1],[32.6,43.4,Z0,-4],[32.6,43.4,4,Z1]])pl(a,q,c,d,.185,fl,2);
+   /* the walls: clad all round, the ends glazed over the doors (the glass is the boxes on the line), the doors slid open */
+   bz(X0,X1,.16,15.5,Z0-.4,Z0,cl,{cast:1});bz(X0,X1,.16,15.5,Z1,Z1+.4,cl,{cast:1});
+   for(const x of [X0,X1-.4]){for(const [c,d] of [[Z0,-4.6],[4.6,Z1]])bz(x,x+.4,.16,15.5,c,d,cl,{cast:1});
+    bz(x+.12,x+.28,3.3,15.5,-4.6,4.6,M.glassP);for(let z=-4.6;z<=4.61;z+=2.3)bz(x+.08,x+.32,.16,15.5,z-.05,z+.05,M.iron);for(let y=3.3;y<15.6;y+=2.44)bz(x+.08,x+.32,y-.05,y+.05,-4.6,4.6,M.iron);
+    for(const s of [-1,1])bz(x+.15,x+.25,.16,3.2,s*2.4,s*4.5,M.glassP)}
+   /* the south front, on the canal: a row of shops, a glass band and the name */
+   shopsL(16.6,61.4,Z1+.4,6,null,{no:1,G:G6},null);bz(X0+1,X1-1,5.4,9.6,Z1+.4,Z1+.44,M.paint,pc(0x24303c));for(let x=X0+1;x<=X1-1+.01;x+=2.75)bz(x-.05,x+.05,5.4,9.6,Z1+.4,Z1+.48,M.iron);
+   pin(AT.slot('MERID-L',512,72,(g,W,H)=>{g.fillStyle='#1d2a3a';g.fillRect(0,0,W,H);sTxt(g,'MERIDIAN',W/2,H/2+3,W*.9,H*.78,'300','geo','#f2e6c8')}),15,2.1,39,12.4,Z1+.42,0,1);
+   /* the roof: flat over the galleries, a glass barrel vault over the atrium on steel arches */
+   for(const [c,d] of [[Z0-.4,-7],[9,Z1+.4]]){bz(X0,X1,15.1,15.5,c,d,M.conc,{cast:1});pl(X0,X1,c,d,15.51,M.memb,4)}for(const [c,d] of [[Z0-.4,Z0],[Z1,Z1+.4]])bz(X0,X1,15.5,16.2,c,d,M.cope);
+   B.add(new THREE.CylinderGeometry(8,8,X1-X0-.8,28,1,true,PI,PI).rotateZ(-PI/2),glV,39,15.5,1);for(let x=X0+.4;x<=X1-.39;x+=3.2)B.add(new THREE.TorusGeometry(8,.07,5,28,PI).rotateY(PI/2),M.galv,x,15.5,1);
+   bar(M.galv,X0+.4,23.5,1,X1-.4,23.5,1,.08);for(const x of [X0+.4,X1-.4])B.add(new THREE.CircleGeometry(8,24,0,PI).rotateY(x<39?PI/2:-PI/2),M.glassP,x,15.5,1);
+   for(const [x,z] of [[22,-16],[34,-18],[50,-15],[30,15],[47,16]]){bz(x-1,x+1,15.5,16.6,z-.8,z+.8,M.galv,{cast:1});cy(.45,.45,.05,M.black,x,16.63,z)}
+   /* the galleries: slabs either side of the void, white edges, glass rails, columns, and a row of shops each floor on the far side */
+   for(const y of [5.16,10.16]){ub(X1-X0-.8,.5,Z1-9,2,fl,39,y-.25,(9+Z1)/2);ub(X1-X0-.8,.5,-7-Z0,2,fl,39,y-.25,(Z0-7)/2);for(const z of [-7.03,9.03])bz(X0+.4,X1-.4,y-.62,y+.02,z-.03,z+.03,M.white);
+    const [ga,gq]=y>8?[26,32]:[44,50];for(const zb of [-7.15,9.15])for(const [a,q] of [[X0+.4,ga],[gq,X1-.4]]){bz(a,q,y,y+1.02,zb-.01,zb+.01,M.glassP);bar(M.galv,a,y+1.06,zb,q,y+1.06,zb,.03)}}
+   for(const x of [21,30,39,48,57])for(const z of [-7.7,9.7])cy(.3,.3,15,M.white,x,.16+7.5,z,{cast:1});
+   {const st={no:2,G:G6};for(const y of [0,5,10]){frame(Object.assign({},S6,{y}));shopsL(16.9,61.1,-10,6,()=>1,st,()=>1);bz(X0+.4,X1-.4,3.88,y>8?5.1:4.66,-10.06,-9.98,M.white);
+     if(!day)for(let x=19;x<61;x+=6)glow(x,4.2,-8.5)}frame(S6)}
+   /* the fountain: a sunk pool of tiles, a stone rim, jets along its sides (none on the line, you'd go through them) */
+   for(const [a,q,c,d] of [[32.6,43.4,-4,-3.6],[32.6,43.4,3.6,4],[32.6,33,-3.6,3.6],[43,43.4,-3.6,3.6]]){bz(a,q,-1.65,.16,c,d,M.tile);bz(a,q,.16,.75,c,d,M.stone,{cast:1});bz(a-.03,q+.03,.7,.76,c-.03,d+.03,M.cope)}
+   pl(33,43,-3.6,3.6,-1.6,M.tile,1);B.add(uvS(new THREE.PlaneGeometry(10,7.2).rotateX(-PI/2),2.5,1.8),M.pool,38,.6,0);
+   for(let x=34;x<42.1;x+=1.35)for(const s of [-1,1])B.add(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new V3(0,.78,s*3.55),new V3(0,3.1,s*2.4),new V3(0,.6,s*1.25)),14,.03,5),jet,x,0,0)
+   /* the sculpture: a red bar on two wires from the vault, and a mobile of discs up above it, clear of a swing round it */
+   bar(M.paint,38,7.6,-1.15,38,7.6,1.15,.05,pc(0xd8392f));for(const s of [-1,1])bar(M.iron,38,7.6,s*1.1,38,23.3,s*1.1,.008);
+   for(let i=0;i<9;i++){const y=11.4+i*.45,z=(i%2?1:-1)*(1.7+(i%3)*.8),x=38+((i*37)%5-2)*.3;cy(.45+.1*(i%3),.45+.1*(i%3),.04,M.paint,x,y,z,Object.assign({rx:.4*((i%3)-1),rz:.3},pc([0xd8392f,0xf2c12e,0x2f6fd8,0xf4f4f0,0x27a37a][i%5])));bar(M.iron,x,y,z,x,23.2,z,.005)}
+   /* the glass lift's frame (the car itself moves) */
+   for(const [x,z] of [[23.85,-1.15],[26.15,-1.15],[23.85,1.15],[26.15,1.15]])bz(x-.06,x+.06,.16,15.1,z-.06,z+.06,M.galv);bz(23.7,26.3,14.9,15.1,-1.3,1.3,M.galv);bz(23.7,26.3,.16,.2,-1.3,1.3,M.galv);
+   {const d=BCH.dynI.lift,g=new THREE.Group(),ad=gadd(g),s2=mc(0x8a9098);ad(new THREE.BoxGeometry(2,.12,2),s2,0,.26,0);ad(new THREE.BoxGeometry(2,.12,2),s2,0,2.8,0,{cast:1});
+    for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]])ad(new THREE.BoxGeometry(.08,2.5,.08),s2,x*.96,1.55,z*.96);for(const s of [-1,1]){ad(new THREE.BoxGeometry(1.9,2.4,.02),M.glassP,0,1.55,s*.97);ad(new THREE.BoxGeometry(.02,2.4,1.9),M.glassP,s*.97,1.55,0)}
+    ad(new THREE.BoxGeometry(1.8,.04,.04),mc(0xc8c8c8),0,1.1,-.9);g.position.set(25,0,0);G6.add(g);Object.assign(d,{g,gx:25,gy:0,gz:0})}
+   /* banners down from the roof on the far side, a directory, benches, a phone cart, the noodle bar by the food court */
+   for(const [x,i] of [[21,0],[30,1],[47,1],[56,0]]){const u=AT.slot('BAN|'+i,96,320,(g,W,H)=>{g.fillStyle=i?'#d8392f':'#1d3d6b';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.rotate(-PI/2);
+      sTxt(g,i?'SUMMER SALE':'MERIDIAN',0,-8,H*.86,W*.4,'900','heavy','#fff');sTxt(g,i?'UP TO 50% OFF':'SHOP · EAT · MEET',0,W*.28,H*.8,W*.16,'bold','sans','#f2c12e');g.restore()});
+    pin(u,1.2,4,x,12.7,-5.4,0,1);pin(u,1.2,4,x,12.7,-5.41,PI,1);bar(M.iron,x-.62,14.7,-5.4,x+.62,14.7,-5.4,.02);for(const s of [-1,1])bar(M.iron,x+s*.55,14.7,-5.4,x+s*.55,15.1,-5.4,.005)}
+   bz(17.6,18.4,.16,2.5,-5.5,-5.3,M.paint,pc(0x1d2a3a));pin(AT.slot('MDIR',64,200,(g,W,H)=>{g.fillStyle='#1d2a3a';g.fillRect(0,0,W,H);sTxt(g,'MERIDIAN',W/2,18,W*.86,14,'bold','geo','#f2e6c8');
+    ['G  SHOPS · LIFT','1  FASHION · BOOKS','2  FOOD · CINEMA','TOILETS','EXIT ▸'].forEach((t,i)=>{g.fillStyle='rgba(255,255,255,.12)';g.fillRect(6,40+i*30,W-12,22);sTxt(g,t,W/2,51+i*30,W*.86,9,'bold','sans','#fff')})}),.74,2.2,18,1.38,-5.29,0,1);
+   for(const x of [28,47.5]){bz(x-.9,x+.9,.44,.5,-5.75,-5.25,M.wood,{cast:1});for(const s of [-1,1])bz(x+s*.75-.04,x+s*.75+.04,.16,.44,-5.7,-5.3,M.iron)}
+   {const x=53.5,z=-5.6;bz(x-.9,x+.9,.16,1.05,z-.5,z+.5,M.paint,Object.assign({cast:1},pc(0xf4f4f0)));bz(x-1,x+1,1.05,1.1,z-.6,z+.6,M.paint,pc(0x27a37a));for(const s of [-1,1])bar(M.galv,x+s*.9,1.1,z,x+s*.9,2.3,z,.025);
+    bz(x-1.05,x+1.05,2.3,2.4,z-.65,z+.65,M.paint,pc(0x27a37a));tplate('CASE CLOSED · PHONE CASES','#27a37a','#ffffff',1.9,.24,x,2.15,z+.52,0,1)}
+   {const z=-5.4;bz(55.5,61,.16,1.1,z-.7,z+.7,M.paint,Object.assign({cast:1},pc(0x8a1d1d)));bz(55.4,61.1,1.1,1.16,z-.8,z+.8,M.galv);for(const x of [55.7,60.8])bar(M.galv,x,1.16,z-.5,x,2.9,z-.5,.03);
+    tplate('NOODLE NOOK','#c8102e','#ffd84a',3.6,.6,58.25,2.6,z-.48,0,1);for(let i=0;i<5;i++)cy(.14,.1,.16,M.white,56.2+i*.9,1.24,z+.3);if(!day)glow(58.25,2.2,z+.2)}
+   if(!day)for(let x=20;x<60;x+=8){glow(x,4.2,8.6);glow(x,14.6,-8.6)}
+   Object.assign(V,{
+    mall:()=>{},
+    mplant:b=>{const cx=(b.x0+b.x1)/2;bz(b.x0,b.x1,.16,b.top,-1.2,1.2,M.stone,{cast:1});bz(b.x0-.05,b.x1+.05,b.top-.06,b.top,-1.25,1.25,M.cope);pl(b.x0+.1,b.x1-.1,-1.1,1.1,b.top+.005,M.dirt,1);tree(b.x0+.7,-.2,b.top,.55);for(let i=0;i<5;i++)B.add(new THREE.SphereGeometry(.3,8,6),M.leaf,b.x0+1.1+i*.28,b.top+.18,i%2?.82:-.82,{sy:.7,cast:1})},
+    mbridge:b=>{const t=b.top,cx=(b.x0+b.x1)/2,hi=t>8;ub(6,.5,16,2,fl,cx,t-.25,1,{cast:1});for(const x of [b.x0,b.x1])bz(x-.03,x+.03,t-.62,t+.02,-7,9,M.white);
+     const sx=hi?b.x1-.2:b.x0+.15,ox=hi?b.x0:b.x1,ow=hi?1.2:.7;bz(sx-.01,sx+.01,t,t+1,-7,9,M.glassP);bz(hi?b.x1-.4:b.x0,hi?b.x1:b.x0+.3,t+1,t+1.1,-7,9,M.dwood);
+     for(const [a,q] of [[-7,-ow],[ow,9]]){bz(ox-.01,ox+.01,t,t+1,a,q,M.glassP);bar(M.galv,ox,t+1.06,a,ox,t+1.06,q,.03)}},
+    fountain:()=>{},
+    escal:b=>{const ang=Math.atan2(5,7.2),L=Math.hypot(5,7.2);for(let k=0;k<9;k++){const x0=50+k*.8,t=4.66-k*.5;bz(x0,x0+.8,t-.5,t,-.5,.5,M.galv);bz(x0,x0+.03,t-.5,t+.002,-.5,.5,M.black)}
+     B.add(new THREE.BoxGeometry(L+1,.7,1.3),M.paint,53.6,2.3,0,Object.assign({rz:-ang},pc(0x5a5e66)));
+     for(const s of [-1,1]){B.add(new THREE.BoxGeometry(L,.95,.02),M.glassP,53.6,3.25,s*.63,{rz:-ang});bar(M.black,49.3,6.2,s*.63,50,6.2,s*.63,.045);bar(M.black,50,6.2,s*.63,57.2,1.2,s*.63,.045);bar(M.black,57.2,1.2,s*.63,58,1.2,s*.63,.045)}
+     bz(57.2,58.2,.16,.2,-.6,.6,M.galv)},
+    ftable:b=>{const cx=(b.x0+b.x1)/2;for(const z of [0,-3,3]){bz(cx-.6,cx+.6,.71,.75,z-.6,z+.6,M.wood,{cast:1});cy(.05,.05,.55,M.galv,cx,.44,z);cy(.25,.25,.03,M.galv,cx,.18,z);if(z)for(const s of [-1,1])tipper(stool,cx+s*.95,.16,z,0)}
+     for(const s of [-1,1])tipper(stool,cx,.16,s*1.15,0)},
+    mcanopy:b=>{const o=b.x0<30?b.x0:b.x1,w=b.x0<30?X0:X1;bz(b.x0,b.x1,4.2,4.4,-5,5,M.glassP);for(const s of [-1,1])bz(b.x0,b.x1,4.15,4.23,s*5-.05,s*5+.05,M.iron);bz(o-.05,o+.05,4.15,4.42,-5,5,M.iron);
+     for(const s of [-1,1])bar(M.iron,o,4.4,s*4.4,w,7.2,s*4.4,.025);pin(AT.slot('MERID-S',300,64,(g,W,H)=>{g.fillStyle='#1d2a3a';g.fillRect(0,0,W,H);sTxt(g,'MERIDIAN',W/2,H/2+2,W*.86,H*.62,'300','geo','#f2e6c8')}),3.6,.78,w<30?w-.03:w+.03,5.3,0,w<30?-PI/2:PI/2,1)}})}
+  /* ---- Car park ---- */
+  frame(S7);
+  {const X0=21,X1=62,Z0=-40,Z1=3.5,LV=[3.4,6.65,9.9],RX0=26,RX1=40,RZ0=-36,RZ1=-31,cG=pc(0x8a8f98),
+    cpk=new THREE.MeshStandardMaterial({roughness:.85,map:cTex(128,128,(g,w,h)=>{g.fillStyle='#8e8b86';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const v=sr()*40|0;g.fillStyle=`rgba(${60+v},${58+v},${54+v},${sr()*.25})`;g.fillRect(sr()*w,sr()*h,1+sr()*3,1+sr()*3)}
+     for(let i=0;i<5;i++){g.fillStyle=`rgba(40,36,30,${.05+sr()*.08})`;g.beginPath();g.ellipse(sr()*w,sr()*h,8+sr()*22,4+sr()*12,sr()*3,0,TAU);g.fill()}})}),
+    line=(x0,x1,z0,z1,y)=>pl(x0,x1,z0,z1,y,M.white,99),
+    hole=(t,a,q,c,d)=>t<1||!(a<RX1&&q>RX0&&c<RZ1&&d>RZ0);
+   /* the ground floor: concrete, bays painted on it; the decks over it, each with a hole for its ramp up */
+   pl(X0,X1,Z0,Z1,.185,cpk,6);for(const t of LV){for(const [a,q,c,d] of [[X0,X1,RZ1,Z1],[X0,RX0,Z0,RZ1],[RX1,X1,Z0,RZ1],[RX0,RX1,Z0,RZ0]]){ub(q-a,.3,d-c,4,M.conc,(a+q)/2,t-.15,(c+d)/2,{cast:1});pl(a,q,c,d,t+.012,cpk,6)}
+    bz(X0,X1,t-.62,t-.3,Z1-.5,Z1,M.conc,{cast:1});bz(X0,X1,t-.62,t-.3,Z0,Z0+.5,M.conc)}
+   /* the ramps: up from the east end of each hole to the west end, the next one starting where the last came in */
+   for(let k=0;k<3;k++){const y0=k?LV[k-1]:.16,y1=LV[k],L=Math.hypot(RX1-RX0,y1-y0),a=Math.atan2(y1-y0,RX1-RX0);
+    B.add(ubox(L,.3,RZ1-RZ0,4),M.conc,(RX0+RX1)/2,(y0+y1)/2-.15,(RZ0+RZ1)/2,{rz:-a,cast:1});for(const z of [RZ0+.15,RZ1-.15])B.add(new THREE.BoxGeometry(L,.5,.3),M.conc,(RX0+RX1)/2,(y0+y1)/2+.25,z,{rz:-a});
+    for(const z of [RZ0+1.6,RZ1-1.6])B.add(new THREE.PlaneGeometry(L*.8,.12).rotateX(-PI/2),M.white,(RX0+RX1)/2,(y0+y1)/2+.012,z,{rz:-a})}
+   /* the columns, a grid of them, none on the line; on the decks' edges a low wall and two rails (the open south side you see in through) */
+   for(const x of [21.3,31.5,41.7,51.9,61.75])for(const z of [3.15,-7.5,-18,-28.5,-39.6])if(!(x>RX0&&x<RX1&&z<RZ1+.3&&z>RZ0-.3))bz(x-.25,x+.25,.16,9.6,z-.25,z+.25,M.conc,{cast:1});
+   for(const t of LV.slice(0,2)){bz(X0+.2,X1-.4,t,t+.45,Z1-.25,Z1,M.conc);for(const y of [t+.75,t+1.05])bar(M.galv,X0+.2,y,Z1-.12,X1-.4,y,Z1-.12,.03);
+    for(let x=X0+2;x<X1-.6;x+=2.55)bar(M.galv,x,t+.45,Z1-.12,x,t+1.05,Z1-.12,.025);bz(X0,X1,t,t+1.1,Z0,Z0+.3,M.conc)}
+   bz(X0+.2,X1-.4,9.9,10.95,Z1-.2,Z1,M.conc,{cast:1});bz(X0,X1,9.9,10.95,Z0,Z0+.3,M.conc,{cast:1});for(const [c,d] of [[Z0,Z1]])bz(X0+.2,X1-.4,10.95,11,c,c+.3,M.cope);bz(X0+.2,X1-.4,10.95,11,Z1-.2,Z1,M.cope);
+   for(const [y0,y1] of [[3.1,4.5],[6.35,7.75],[9.6,11]])bz(61.58,62.02,y0,y1,-40,3.5,M.conc,{cast:1});bz(61.56,62.04,10.96,11.02,-40,3.5,M.cope);
+   /* the stair tower: brick, a strip of dark glass up the stairs, the big P, the door, the name */
+   {const t=13;ub(5,t-.16,9.5,3,M.brkP[1],18.5,.16+(t-.16)/2,-1.25,{cast:1});bz(15.9,21.1,t,t+.1,-6.1,3.6,M.cope);bz(16.6,20.4,t+.1,t+2.4,-4.6,-.6,M.brkP[1],{cast:1});bz(16.5,20.5,t+2.4,t+2.5,-4.7,-.5,M.cope);
+    bz(17.2,19.8,2,12.4,3.5,3.54,M.glassP);for(let y=2;y<12.5;y+=1.65)bz(17.15,19.85,y-.04,y+.04,3.5,3.58,M.iron);for(const x of [17.2,19.8])bz(x-.04,x+.04,2,12.4,3.5,3.58,M.iron);
+    bz(17.6,19.4,.16,2.3,3.5,3.56,M.paint,pc(0x24303c));bz(17.5,19.5,2.3,2.42,3.5,3.62,M.conc);
+    const pS=AT.slot('PSIGN',96,96,(g,W,H)=>{g.fillStyle='#1d4fa0';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(6,6,W-12,H-12);sTxt(g,'P',W/2,H/2+4,W*.7,H*.78,'900','heavy','#fff')});
+    pin(pS,1.8,1.8,18.5,t+1.25,-.58,0,1);pin(pS,1.4,1.4,20.6,7,3.54,0,1);if(!day){glow(18.5,t+1.25,.2);glow(20.6,7,4)}
+    pin(AT.slot('CITYPARK',300,60,(g,W,H)=>{g.fillStyle='#1d4fa0';g.fillRect(0,0,W,H);sTxt(g,'CITYPARK · OPEN 24 HRS',W/2,H/2+2,W*.9,H*.5,'bold','sans','#fff')}),4,.8,40,2.4,Z1+.02,0,1)}
+   /* the bays: white lines on every floor, the north rows nose to the wall, numbers; cars parked (off the line below the roof, on it on the roof) */
+   for(const [t,y] of [[0,.2],[1,3.412],[2,6.662],[3,9.912]]){for(let x=23.6;x<60;x+=2.8){if(t&&x>RX0-1&&x<RX1+1)continue;line(x-.05,x+.05,-12.5,-7.8,y+.005);line(x-.05,x+.05,-25,-20.3,y+.005)}
+    if(t===3)for(const x of [24.2,27,29.8,33.2,36.2,39,42.4,45.2,48,51.6,54.4,57.2,60])line(x-.05,x+.05,-1.6,3.2,y+.005);line(X0+1,X1-1,-5.2,-5.1,y+.005)}
+   {const T=tvModels(),q=rng(m.seed*41+3),col=[0xd8392f,0x2f6fd8,0xf4f4f0,0x1c1c22,0x8a8f98,0x27a37a,0x6a1d2a,0xc8c4bc,0x3a4a6a],car=(k,x,y,z,ry,c)=>{const M2=T.T[k];
+      B.add(M2.g[0],M.paint,x,y,z,{keep:1,ry,cast:1,c:new THREE.Color(c)});B.add(M2.g[1],TVM.mt2,x,y,z,{keep:1,ry,cast:1})};
+    for(const [t,y] of [[0,.16],[1,3.4],[2,6.65],[3,9.9]])for(let x=25,i=0;x<59;x+=2.8,i++){if(t&&x>RX0-1&&x<RX1+1)continue;for(const z of [-10.3,-22.6])if(q()<(t===3?.35:.7))car(q()<.85?0:2,x,y,z+(q()-.5)*.2,z<-15?PI:0,col[q()*col.length|0])}
+    for(const b of S7.b)if(b.v==='rcar')car(b.i===2?2:0,(b.x0+b.x1)/2,9.9,b.i===2?.7:.85,b.i%2?PI:0,[0xd8392f,0xf4f4f0,0xf4f4f0,0x2f6fd8,0x1c1c22,0x27a37a,0xc8c4bc,0x6a1d2a][b.i])}
+   /* the roof: lamp posts down the middle, the pay machine, cones, a trolley */
+   for(const x of [25,37,49,60]){bar(M.galv,x,9.9,-6,x,15,-6,.07,{cast:1});bar(M.galv,x,15,-6,x,15,-4.6,.04);bz(x-.25,x+.25,14.85,15.05,-4.9,-4.3,M.galv);glow(x,14.8,-4.6);cy(.2,.24,.4,M.conc,x,10.1,-6);if(!day)pools.push(gw(x,9.92,-4.6))}
+   {const x=31,z=-5.8;bz(x-.35,x+.35,9.9,11.5,z-.25,z+.25,M.paint,Object.assign({cast:1},pc(0x1d4fa0)));bz(x-.25,x+.25,10.6,11.1,z+.25,z+.27,M.black);tplate('PAY HERE','#f2c12e','#1c1c22',.6,.16,x,11.35,z+.26,0,1)}
+   for(const [x,z] of [[44,-5.3],[44.7,-5.6],[58.5,-5.2]])tipper(cone,x,9.9,z,0);
+   /* under the decks at night: strip lights */
+   if(!day)for(const t of [3.1,6.35,9.6])for(let x=25;x<60;x+=8)for(const z of [-5,-16,-27])glow(x,t-.15,z);
+   /* the way out onto the street: a hazard-striped height bar between two posts (it's the bar you swing from), the barrier and the ticket machine */
+   {const hz=new THREE.MeshStandardMaterial({roughness:.5,map:cTex(64,8,(g,w,h)=>{for(let i=0;i<4;i++){g.fillStyle=i%2?'#1c1c22':'#f2c12e';g.fillRect(i*16,0,16,h)}})});
+    for(const s of [-1,1]){bar(M.paint,63,.16,s*3.2,63,2.75,s*3.2,.07,Object.assign({cast:1},pc(0xf2c12e)));cy(.12,.12,.08,M.galv,63,.2,s*3.2)}
+    const hb=new THREE.CylinderGeometry(.055,.055,6.4,10).rotateX(PI/2),uv=hb.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*.6),uv.setY(i,uv.getY(i)*12);B.add(hb,hz,63,2.3,0,{cast:1});
+    for(const s of [-1,1])bar(M.iron,63,2.3,s*3.15,63,2.75,s*3.15,.012);tplate('MAX HEADROOM 2.1 m','#1c1c22','#f2c12e',1.6,.2,63,2.6,0,PI/2,0);
+    bz(62.6,63.2,.16,1.25,-6.4,-5.8,M.paint,pc(0xf2c12e));bz(62.7,63.1,.6,.9,-5.8,-5.78,M.black)}}
+  Object.assign(V,{cpark:()=>{},rcar:()=>{}});
+  /* ---- Basketball court ---- */
+  frame(S8);
+  {const CX0=23,CX1=53.5,CZ=9,orn=pc(0xe8601c),
+    ct=new THREE.MeshStandardMaterial({roughness:.75,map:cTex(1024,604,(g,W,H)=>{const u=x=>(x-CX0)/(CX1-CX0)*W,v=z=>(z+CZ)/(2*CZ)*H,k=W/(CX1-CX0);
+      g.fillStyle='#2e5a46';g.fillRect(0,0,W,H);g.fillStyle='#2f5d8a';g.fillRect(u(23.4),v(-7.5),u(53.1)-u(23.4),v(7.5)-v(-7.5));
+      for(let i=0;i<2600;i++){g.fillStyle=`rgba(255,255,255,${sr()*.05})`;g.fillRect(sr()*W,sr()*H,2,2)}
+      g.strokeStyle='#f4f4f0';g.lineWidth=.05*k;g.strokeRect(u(23.4),v(-7.5),u(53.1)-u(23.4),v(7.5)-v(-7.5));g.beginPath();g.moveTo(u(38.25),v(-7.5));g.lineTo(u(38.25),v(7.5));g.stroke();
+      g.beginPath();g.arc(u(38.25),v(0),1.8*k,0,TAU);g.stroke();
+      for(const [bl,rc,d] of [[23.4,23.95,1],[53.1,52.55,-1]]){g.fillStyle='#b8402e';const kx=bl+d*5.8;g.fillRect(Math.min(u(bl),u(kx)),v(-2.45),Math.abs(u(kx)-u(bl)),v(2.45)-v(-2.45));
+       g.strokeRect(Math.min(u(bl),u(kx)),v(-2.45),Math.abs(u(kx)-u(bl)),v(2.45)-v(-2.45));g.beginPath();g.arc(u(kx),v(0),1.8*k,d>0?-PI/2:PI/2,d>0?PI/2:PI*1.5);g.stroke();
+       const R=6.75*k,a2=Math.asin(6.6/6.75),ex=u(rc)+d*Math.sqrt(6.75*6.75-6.6*6.6)*k;for(const z of [-6.6,6.6]){g.beginPath();g.moveTo(u(bl),v(z));g.lineTo(ex,v(z));g.stroke()}
+       g.beginPath();if(d>0)g.arc(u(rc),v(0),R,-a2,a2);else g.arc(u(rc),v(0),R,PI-a2,PI+a2);g.stroke()}
+      g.save();g.translate(u(38.25),v(0));g.rotate(-PI/2);sTxt(g,'EASTSIDE',0,0,2.9*k,.9*k,'900','heavy','rgba(244,244,240,.85)');g.restore()})});
+   pl(CX0,CX1,-CZ,CZ,.185,ct,99);
+   /* the youth club: brick, a tar roof, barred windows, the door round the side by the court, its name; the hoop on its end wall */
+   {const x0=16.5,x1=23,z0=-9,z1=4,t=4.2;ub(x1-x0,t-.16,z1-z0,3,M.brkP[0],(x0+x1)/2,.16+(t-.16)/2,(z0+z1)/2,{cast:1});pl(x0,x1,z0,z1,t+.004,M.tar,4);
+    for(const [a,q,c,d] of [[x0-.04,x1+.04,z1-.16,z1+.04],[x0-.04,x1+.04,z0-.04,z0+.16],[x0-.04,x0+.16,z0,z1],[x1-.16,x1+.04,z0,z1]])bz(a,q,t-.02,t+.05,c,d,M.cope);
+    for(const x of [17.7,19.75,21.8]){bz(x-.7,x+.7,1.2,2.6,z1,z1+.03,M.paint,pc(0x1a2028));bz(x-.8,x+.8,1.1,1.2,z1,z1+.1,M.cope);for(let k=-2;k<=2;k++)bar(M.iron,x+k*.3,1.22,z1+.07,x+k*.3,2.6,z1+.07,.012)}
+    bz(x1,x1+.03,.16,2.3,-7.2,-6,M.paint,pc(0xd8392f));bz(x1,x1+.1,2.3,2.4,-7.3,-5.9,M.cope);
+    pin(AT.slot('EYC',360,56,(g,W,H)=>{g.fillStyle='#1d3d6b';g.fillRect(0,0,W,H);sTxt(g,'EASTSIDE YOUTH CLUB',W/2,H/2+2,W*.9,H*.56,'bold','heavy','#f2c12e')}),5.2,.8,19.75,3.45,z1+.02,0,1);
+    tplate('NO HANGING ON THE RIM','#f4f4f0','#c8102e',2,.3,x1+.02,1.9,-3.2,PI/2,0);
+    const tg=new THREE.MeshStandardMaterial({transparent:true,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2,map:cTex(256,128,(g,w,h)=>{g.clearRect(0,0,w,h);
+     g.font='900 60px sans-serif';g.lineWidth=7;for(const [t,c,x,y] of [['HOOPZ','#ff4fa3',20,62],['E5','#2fd8c8',150,110]]){g.strokeStyle='#111';g.fillStyle=c;g.strokeText(t,x,y);g.fillText(t,x,y)}})});
+    B.add(new THREE.PlaneGeometry(4.5,2.2),tg,x0-.005,1.5,-2.8,{ry:-PI/2})}
+   /* the two hoops: a board, the rim (orange, the bar you hang from), a white net; one off the club wall, one off the cage */
+   const hoop=(bx0,rx,d)=>{const bc=bx0+.03;bz(bx0,bx0+.06,2.9,3.95,-.9,.9,M.white,{cast:1});for(const [a,q,c,dd] of [[2.9,2.95,-.9,.9],[3.9,3.95,-.9,.9],[2.9,3.95,-.9,-.85],[2.9,3.95,.85,.9]])bz(bx0-.005,bx0+.065,a,q,c,dd,M.paint,orn);
+     bz(bx0-.005,bx0+.065,3.12,3.5,-.3,-.27,M.paint,orn);bz(bx0-.005,bx0+.065,3.12,3.5,.27,.3,M.paint,orn);bz(bx0-.005,bx0+.065,3.12,3.15,-.3,.3,M.paint,orn);
+     B.add(new THREE.TorusGeometry(.23,.02,6,20),M.paint,rx,3.05,0,Object.assign({rx:PI/2,cast:1},orn));bz(Math.min(bc,rx+d*.2),Math.max(bc,rx+d*.2),3.0,3.07,-.06,.06,M.paint,orn);
+     B.add(new THREE.CylinderGeometry(.23,.14,.42,12,1,true),M.net,rx,2.84,0)};
+   hoop(23.5,23.95,-1);for(const s of [-1,1])for(const y of [3.25,3.75])bar(M.iron,23,y,s*.55,23.5,y,s*.55,.03);
+   hoop(52.94,52.55,1);for(const s of [-1,1])for(const y of [3.15,3.8])bar(M.iron,53,y,s*.55,53.5,y,s*.55,.03);
+   /* the cage: chain link on posts round the court's far end and its back */
+   {const cg=(ax,az,qx,qz,h)=>{const L=Math.hypot(qx-ax,qz-az),g=new THREE.PlaneGeometry(L,h);uvK(g,1);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*L/1.2,uv.getY(i)*h/1.2);
+     B.add(g,M.mesh,(ax+qx)/2,.16+h/2,(az+qz)/2,{ry:Math.atan2(-(qz-az),qx-ax)});const n=Math.round(L/3);for(let i=0;i<=n;i++){const t=i/n;bar(M.galv,lerp(ax,qx,t),.16,lerp(az,qz,t),lerp(ax,qx,t),.16+h,lerp(az,qz,t),.04)}
+     bar(M.galv,ax,.16+h,az,qx,.16+h,qz,.03);bar(M.galv,ax,.3,az,qx,.3,qz,.025)};
+    cg(53.55,-9,53.55,9,4.04);cg(23,-9.05,53.55,-9.05,4.04)}
+   /* bleachers outside the cage: three rows of planks on a frame */
+   for(const [x0,t] of [[54.5,.6],[55.5,1.05],[56.5,1.5]]){bz(x0,x0+1,.16,t-.06,-4,4,M.paint,Object.assign({cast:1},pc(0x3a5a8a)));bz(x0-.02,x0+1.02,t-.06,t,-4.02,4.02,M.galv,{cast:1});bz(x0-.01,x0+.03,t-.4,t-.06,-4,4,M.galv)}
+   for(const s of [-1,1])bz(54.45,57.55,.16,1.52,s*4-.03,s*4+.03,M.iron);
+   /* the mural wall at the end: brick, a painted face each side */
+   {ub(.4,2.24,18,3,M.brkP[0],61.8,1.28,0,{cast:1});bz(61.55,62.05,2.4,2.46,-9.05,9.05,M.cope);
+    const mur=(seed,flip)=>new THREE.MeshStandardMaterial({roughness:.85,polygonOffset:true,polygonOffsetFactor:-2,map:cTex(1024,128,(g,w,h)=>{const q=rng(seed);
+      const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,flip?'#ff7a3a':'#2f6fd8');sky.addColorStop(1,flip?'#ffd84a':'#8ad8ff');g.fillStyle=sky;g.fillRect(0,0,w,h);
+      for(let i=0;i<14;i++){g.fillStyle=`hsl(${q()*360|0},75%,${40+q()*25|0}%)`;g.beginPath();g.ellipse(q()*w,h*.7+q()*h*.4,40+q()*90,20+q()*40,0,0,TAU);g.fill()}
+      for(let i=0;i<6;i++){const x=60+i*170+q()*40,s=30+q()*20;g.fillStyle='#e8601c';g.beginPath();g.arc(x,h*.45,s*.6,0,TAU);g.fill();g.strokeStyle='#111';g.lineWidth=3;g.stroke();g.beginPath();g.moveTo(x-s*.6,h*.45);g.lineTo(x+s*.6,h*.45);g.moveTo(x,h*.45-s*.6);g.lineTo(x,h*.45+s*.6);g.stroke()}
+      g.font='900 64px sans-serif';g.lineWidth=8;const t=flip?'NEVER STOP PLAYING':'EASTSIDE HOOPS';g.textAlign='center';g.strokeStyle='#111';g.strokeText(t,w/2,h*.62);g.fillStyle='#fff';g.fillText(t,w/2,h*.62)})});
+    B.add(new THREE.PlaneGeometry(18,2.2),mur(11,0),61.595,1.28,0,{ry:-PI/2});B.add(new THREE.PlaneGeometry(18,2.2),mur(23,1),62.005,1.28,0,{ry:PI/2})}
+   /* floodlights along the back, trees and benches behind them, a ball left out */
+   for(const x of [25,38,51]){bar(M.galv,x,.16,-9.6,x,8,-9.6,.09,{cast:1});bz(x-.9,x+.9,7.9,8.05,-9.75,-9.45,M.galv);for(const s of [-1,1]){B.add(new THREE.BoxGeometry(.6,.4,.25),M.galv,x+s*.5,7.75,-9.4,{rx:-.6});glow(x+s*.5,7.7,-9.25)}
+    if(!day)pools.push(gw(x,.2,-5))}
+   for(const x of [31,45])tree(x,-11.8,.16,.9);for(const x of [27.5,38,48.5]){bz(x-.9,x+.9,.44,.5,-11.2,-10.8,M.wood,{cast:1});for(const s of [-1,1])bz(x+s*.75-.04,x+s*.75+.04,.16,.44,-11.15,-10.85,M.iron)}
+   B.add(new THREE.SphereGeometry(.12,12,8),M.paint,41.5,.305,-6.2,Object.assign({cast:1},orn));bin(58.5,-6.5);
+   zebra(.5,13.5);zebra(64.5,77.5)}
+  Object.assign(V,{club:()=>{},cage:()=>{},bleach:()=>{},mural:()=>{}});
+  /* ---- Subway ---- */
+  frame(S9);
+  {const Y=-5.75,XA=14,XB=192,OP=[[XA,64],[78,128],[142,XB]],
+    wallM=new THREE.MeshStandardMaterial({roughness:.9,map:cTex(128,128,(g,w,h)=>{g.fillStyle='#9a968e';g.fillRect(0,0,w,h);for(let i=0;i<700;i++){const v=sr()*50|0;g.fillStyle=`rgba(${70+v},${68+v},${64+v},${sr()*.25})`;g.fillRect(sr()*w,sr()*h,1+sr()*2,1+sr()*2)}
+      for(let i=0;i<7;i++){const x=sr()*w,gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(40,36,30,.28)');gr.addColorStop(1,'rgba(40,36,30,0)');g.fillStyle=gr;g.fillRect(x,0,3+sr()*8,h*(.4+sr()*.6))}
+      g.fillStyle='rgba(60,58,54,.5)';g.fillRect(0,0,w,2);g.fillRect(0,64,w,2);g.fillRect(0,0,2,h)})}),
+    pal=new THREE.MeshStandardMaterial({roughness:.6,metalness:.3,transparent:true,alphaTest:.4,side:THREE.DoubleSide,map:cTex(64,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#3e5a46';
+      for(let i=0;i<4;i++){const x=i*16+3;g.beginPath();g.moveTo(x,h);g.lineTo(x,14);g.lineTo(x+2,5);g.lineTo(x+5,0);g.lineTo(x+8,5);g.lineTo(x+10,14);g.lineTo(x+10,h);g.fill()}g.fillRect(0,30,w,5);g.fillRect(0,h-22,w,5)})}),
+    gr=pc(0x2f4f3c),vp=(L,h,mt,x,y,z,ry)=>B.add(uvS(new THREE.PlaneGeometry(L,h),L/4,h/4),mt,x,y,z,{ry});
+   /* the cutting: concrete walls, ribbed on the far side, coping along the tops, a palisade fence over them between the bridges.
+      the near wall is only its face: from behind (where the camera can be) it isn't there */
+   vp(XB-XA,-Y+.1,wallM,(XA+XB)/2,(Y-.1)/2,-6.5,0);vp(XB-XA,-Y+.1,wallM,(XA+XB)/2,(Y-.1)/2,6.5,PI);
+   for(const [a,q] of OP){for(let x=a+3;x<q-1;x+=6)bz(x-.3,x+.3,Y,-.15,-6.5,-6.2,M.conc,{cast:1});
+    for(const s of [-1,1]){bz(a,q,-.15,.2,s>0?6.3:-7,s>0?7:-6.3,M.cope);const L=q-a,g=new THREE.PlaneGeometry(L,2.1),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*L);
+     B.add(g,pal,(a+q)/2,1.25,s*6.7);for(let x=a+.2;x<q;x+=2.6)bar(M.paint,x,.2,s*6.72,x,2.3,s*6.72,.04,gr)}}
+   /* the track: ballast, sleepers, two rails; drains either side; it all runs on into the tunnels */
+   ub(206,.35,4.4,2,M.gravel,103,Y-.175,0);for(const s of [-1,1])pl(0,206,s>0?2.2:-6.5,s>0?6.5:-2.2,Y-.12,M.dconc,4);
+   {const sl=new THREE.MeshStandardMaterial({color:0x5a5550,roughness:.95});for(let x=-10;x<216;x+=.65)bz(x-.13,x+.13,Y-.06,Y+.05,-1.25,1.25,sl);
+    for(const s of [-1,1]){bz(-10,216,Y+.05,Y+.2,s*.72-.035,s*.72+.035,M.steel);bz(-10,216,Y+.18,Y+.2,s*.72-.032,s*.72+.032,M.galv)}}
+   /* the portals: a concrete face with the tunnel mouth in it, the parapet you stand on above, and the dark inside */
+   for(const [xf,d] of [[XA,1],[XB,-1]]){const xb=xf-d*.6,a=Math.min(xf,xb),q=Math.max(xf,xb);bz(a,q,Y,-1.8,-6.5,-4,M.conc,{cast:1});bz(a,q,Y,-1.8,4,6.5,M.conc,{cast:1});bz(a,q,-1.8,0,-6.5,6.5,M.conc,{cast:1});
+    bz(xf-d*.03,xf+d*.03,-2.05,-1.8,-4.05,4.05,M.paint,pc(0xf2c12e));const pa=d>0?xf-.45:xf;bz(pa,pa+.45,0,1.2,-7,7,M.stone,{cast:1});bz(pa-.04,pa+.49,1.14,1.22,-7.04,7.04,M.cope);
+    B.add(new THREE.BoxGeometry(30,3.95,8),tunM,xb-d*15,Y+1.975,0);if(!day)for(let k=1;k<4;k++)glow(xb-d*k*6,-2.3,-3.8);
+    pin(AT.slot('TUNNEL|'+d,96,40,(g,W,H)=>{g.fillStyle='#f4f4f0';g.fillRect(0,0,W,H);sTxt(g,d>0?'T1 WEST':'T2 EAST',W/2,H/2+1,W*.86,H*.5,'bold','sans','#1c1c22')}),.8,.34,xf+d*.02,-1.2,-5.2,d>0?PI/2:-PI/2,0)}
+   /* the road bridges: a concrete deck on the walls, its parapets the ones you stand on, a strip of paint along each face */
+   for(const a of [64,128]){ub(14,1.4,14,4,M.conc,a+7,-.7,0,{cast:1});for(const s of [-1,1])bz(a,a+14,-1.1,-.75,s*7-.02,s*7+.02,M.paint,pc(0x2f4f3c));
+    for(const x of [a,a+13.55]){bz(x,x+.45,0,1.25,-8,8,M.conc,{cast:1});bz(x-.04,x+.49,1.19,1.27,-8.04,8.04,M.cope)}
+    for(let x=a+1.5;x<a+13;x+=2.5)bz(x-.15,x+.15,-1.4,-1.1,-6.5,6.5,M.dconc);if(!day)for(const s of [-1,1])glow(a+7,-1.6,s*5.5)}
+   /* the signal gantry: two posts and one tube across (the bar), a head each way hung off it, off the line */
+   {const x=40;for(const s of [-1,1]){bar(M.galv,x,Y,s*6.1,x,-1.2,s*6.1,.12,{cast:1});bz(x-.3,x+.3,Y,Y+.25,s*6.1-.3,s*6.1+.3,M.conc)}bar(M.galv,x,-1.4,-6.1,x,-1.4,6.1,.05,{cast:1});
+    for(const [z,f,on] of [[2.6,-1,M.grnL],[-2.6,1,M.redL]]){bar(M.galv,x,-1.4,z,x,-1.7,z,.03);bz(x-.17,x+.17,-2.7,-1.7,z-.2,z+.2,M.black,{cast:1});bz(x-.02,x+.02,-2.85,-1.55,z-.32,z+.32,M.black);
+     for(let k=0;k<3;k++){const y=-1.95-k*.32;B.add(new THREE.CircleGeometry(.09,12),k===(on===M.redL?0:2)?on:M.dconc,x+f*.175,y,z,{ry:f*PI/2})}}}
+   /* the footbridge: steel, plate sides with a rail along the top, a gap in the north end of the east side for the stairs down to the platform */
+   {const a=112,q=114.5,sc=pc(0x2f4f3c);bz(a,q,-.2,.3,-7,7,M.paint,Object.assign({cast:1},sc));pl(a+.35,q-.35,-7,7,.31,M.grate,1);
+    for(const [x0,x1,segs] of [[a,a+.35,[[-7,7]]],[q-.35,q,[[-7,-6.45],[-5.25,7]]]])for(const [c,d] of segs){bz(x0,x1,.3,.45,c,d,M.paint,Object.assign({cast:1},sc));bz(x0-.03,x1+.03,1.3,1.4,c,d,M.paint,pc(0x1c1c22));const g=new THREE.PlaneGeometry(d-c,.85),uv=g.attributes.uv;
+      for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(d-c)/1.2,uv.getY(i)*.7);B.add(g,M.mesh,(x0+x1)/2,.875,(c+d)/2,{ry:PI/2});for(let z=c;z<=d+.01;z+=Math.max(.5,(d-c)/Math.max(1,Math.round((d-c)/1.6))))bz(x0+.1,x1-.1,.45,1.3,z-.05,z+.05,M.paint,sc)}}
+   /* the station: the platform along the north wall, a canopy on posts, its name, benches, ads, the stairs up, lights */
+   {const P0=82,P1=124,PY=-4.9;bz(P0,P1,Y-.1,PY,-6.5,-1.65,M.dconc,{cast:1});pl(P0,P1,-6.5,-2.1,PY+.012,M.pave,2);pl(P0,P1,-2.1,-1.95,PY+.012,M.yel,99);pl(P0,P1,-1.95,-1.65,PY+.012,M.white,99);
+    for(const x of [P0,P1])bz(x-.01,x+.01,PY-.4,PY+1.05,-6.5,-1.7,M.galv);
+    for(let x=P0+3;x<P1-1;x+=6){bar(M.paint,x,PY,-4.4,x,-1.72,-4.4,.07,Object.assign({cast:1},pc(0x2f4f3c)));if(!day)glow(x,-1.95,-3.6)}
+    bz(P0+1,P1-1,-1.72,-1.58,-6.5,-2.4,M.paint,Object.assign({cast:1},pc(0xe8e4dc)));bz(P0+1,P1-1,-1.9,-1.58,-2.46,-2.4,M.paint,pc(0x2f4f3c));
+    const nm=AT.slot('LOCKLANE',320,64,(g,W,H)=>{g.fillStyle='#1d4f7a';g.fillRect(0,0,W,H);g.fillStyle='#f4f4f0';g.fillRect(4,4,W-8,H-8);g.fillStyle='#1d4f7a';g.fillRect(8,8,W-16,H-16);
+     sTxt(g,'LOCK LANE',W/2,H*.44,W*.84,H*.46,'bold','sans','#fff');sTxt(g,'CITY LINE · BOTH WAYS',W/2,H*.8,W*.7,H*.16,'bold','sans','#bfe0f0')});
+    for(const x of [88,103,118]){pin(nm,2.2,.44,x,-2.25,-2.4,0,1)}pin(nm,3.2,.64,96,-3,-6.48,0,1);
+    for(const [x,i] of [[86,1],[91,5],[101,2],[106,7]])ad(i,2.4,1.6,x,-3.3,-6.48,0);
+    for(const x of [89,99,109]){bz(x-.9,x+.9,PY+.42,PY+.48,-6.2,-5.75,M.wood,{cast:1});bz(x-.9,x+.9,PY+.48,PY+.9,-6.25,-6.2,M.wood);for(const s of [-1,1])bz(x+s*.75-.04,x+s*.75+.04,PY,PY+.42,-6.15,-5.8,M.iron)}
+    {const n=30,x0=114.5,x1=124,y0=.3,dx=(x1-x0)/n,dy=(y0-PY)/n;for(let i=0;i<n;i++){const xa=x0+i*dx;bz(xa,xa+dx+.01,PY,y0-i*dy,-6.45,-5.25,i%2?M.conc:M.dconc)}
+     bar(M.galv,x0,y0+1,-5.22,x1,PY+1,-5.22,.03);for(let k=0;k<=6;k++){const t=k/6;bar(M.galv,lerp(x0,x1,t),lerp(y0,PY,t),-5.22,lerp(x0,x1,t),lerp(y0,PY,t)+1,-5.22,.025)}}
+    if(!day)for(let x=P0+4;x<P1;x+=8)pools.push(gw(x,PY+.02,-4))}}
+  /* the train: three cars on the one track, the body one mesh, the windows another (lit after dark). its boxes and this move together */
+  {const d=BCH.dynI.tr,g=new THREE.Group(),R=-5.45,L=15.5,cs=[-16.1,.2,16.5],Bx=(w,h,dd,x,y,z)=>new THREE.BoxGeometry(w,h,dd).translate(x,y,z),W2=(x,z)=>new THREE.CylinderGeometry(.43,.43,.12,12).rotateX(PI/2).translate(x,R+.43,z),
+    WH=0xf2f0ea,TE=0x1a8a8a,DK=0x2a2d33,YE=0xf2c12e,L1=[],L2=[];
+   cs.forEach((c,i)=>{L1.push([Bx(L,.78,2.8,c,-3.93,0),WH],[Bx(L,.2,2.8,c,-2.7,0),WH],[Bx(L-.1,.1,2.6,c,-2.45,0),0xc8ccd0],[Bx(L+.02,.14,2.82,c,-3.62,0),TE],[Bx(L-.4,.55,2.5,c,R+.98,0),DK]);
+    for(let k=-3;k<=3;k++)if(Math.abs(k)!==2)L1.push([Bx(.2,.75,2.82,c+k*2.05,-3.17,0),WH]);
+    for(const x of [-3.9,3.9])for(const s of [-1,1])L1.push([Bx(1.3,1.95,.03,c+x,-3.45,s*1.41),TE],[Bx(.5,.6,.035,c+x-.32,-3.05,s*1.41),0x1b222c],[Bx(.5,.6,.035,c+x+.32,-3.05,s*1.41),0x1b222c]);
+    for(const b of [-5.2,5.2]){L1.push([Bx(2.6,.45,2.2,c+b,R+.5,0),0x1c1c20]);for(const w of [-.95,.95])for(const s of [-1,1])L1.push([W2(c+b+w,s*.72),0x141416])}
+    L2.push(Bx(L-.3,.72,2.78,c,-3.17,0));
+    if(i<2)L1.push([Bx(.9,2.3,1.7,c+L/2+.4,-3.4,0),0x1c1c20]);
+    if(i!==1){const e=i?1:-1,x=c+e*L/2;L1.push([Bx(.06,1.1,2.8,x+e*.03,-3.8,0),YE],[Bx(.06,.8,2.5,x+e*.03,-2.95,0),0x1b222c],[Bx(.07,.14,.3,x+e*.035,-4.1,.9),0xfff4d0],[Bx(.07,.14,.3,x+e*.035,-4.1,-.9),0xfff4d0],
+     [Bx(.07,.1,.18,x+e*.035,-4.35,1.15),0xc81e1e],[Bx(.07,.1,.18,x+e*.035,-4.35,-1.15),0xc81e1e])}});
+   const body=new THREE.Mesh(cmG(L1),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.25})),
+    win=new THREE.Mesh(mergeG(L2.map(q=>q.toNonIndexed())),new THREE.MeshStandardMaterial({color:0x1b222c,roughness:.15,metalness:.5,emissive:day?0:0xfff0c8,emissiveIntensity:day?0:.5}));
+   body.castShadow=win.castShadow=true;body.receiveShadow=true;g.add(body,win);
+   const ua=AT.slot('TRN|'+SADS[2].b,480,64,(c,W,H,R2)=>sAd(c,W,H,R2,SADS[2]));for(const s of [-1,1])g.add(new THREE.Mesh(quad(4.4,.6,ua).rotateY(s>0?0:PI).translate(.2,-4.0,s*1.415),ATM));
+   g.position.set(103,0,0);G9.add(g);Object.assign(d,{g,gx:103,gy:0,gz:0})}
+  /* the narrowboat that goes up and down the canal, and its name */
+  {const d=BCH.dynI.nb,g=new THREE.Group();nbG(gadd(g),0,-.9,0x1d4f7a,'MAYFLY',nbTag('MAYFLY'));g.position.set(22,0,0);G5.add(g);Object.assign(d,{g,gx:22,gy:0,gz:0})}
+  Object.assign(V,{cutting:()=>{},cbridge:()=>{},sfoot:()=>{}});
+  /* every box with a v in drop 2 gets drawn */
+  [S5,S6,S7,S8,S9].forEach(A=>{frame(A);for(const b of A.b)if(b.v){const f=V[b.v];if(f)f(b)}});
+  /* drop 2: zebras where the lines cross the streets, pigeons */
+  frame(S6);zebra(.5,13.5);zebra(64.5,77.5);frame(S7);zebra(.5,13.5);
+  if(!ngt)for(const [A,x,y,z] of [[S5,4,.16,-8.2],[S5,5,.16,-8.6],[S5,58,.16,-8.3],[S6,30,.185,-5.2],[S6,31,.185,-4.6],[S8,28,.185,6.5],[S8,28.9,.185,7],[S9,92,-4.9,-5.2],[S9,108,-4.9,-5],[S7,40,9.9,-8]])GLL(A,x,y,z);
+  }
   frame(null)}
  /* ---- light and air: street lights and windows after dark, neon, red lights on the tops, searchlights, clouds or stars ---- */
  {const mkPts=(arr,mt)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));const p=new THREE.Points(g,mt);p.frustumCulled=false;world.add(p);return p};
@@ -3255,6 +3663,27 @@ function busFrame(Bu,tc){if(replay)return;const dt=simT-Bu.t;Bu.t=simT;if(!(dt>0
    for(let i=0;i<15;i++){const q=W[i];if(q.x>x0&&q.x<x1&&q.z>z0&&q.z<z1&&q.y<BUSH-.65){const v2=Bu.v;crash('bus');ch.vc=Math.max(ch.vc,v2);ch.ps=Math.max(ch.ps,v2);
      _tw.set(v2*1.15,2.2+v2*.14,0);for(let k=0;k<15;k++)rq[k].addScaledVector(_tw,-STEP);camKick(2+3*clamp(v2/12,0,1));Bu.dw=Math.max(Bu.dw,4);bodySfx.carHit(clamp(v2/10,.4,1));break}}}}
  if(simT-Bu.rt>=1/30){Bu.rt=simT;Bu.hT.push(simT);Bu.hS.push(Bu.s);while(Bu.hT.length>2&&Bu.hT[0]<simT-25){Bu.hT.shift();Bu.hS.shift()}}}
+/* ---------- the train in the cutting ----------
+   one train of three cars on the one track, back and forth: in from a tunnel, a stop at the station, out the other way, a gap, then back again.
+   where it is is a function of time like every mover, so a replay has it where it was; BCH.trO shifts the timetable (pick the Train roof spot
+   and it's just pulled in). stand on the track and it hits you; ride the roof and the next bridge does */
+const TRN=(()=>{const v0=13,a1=1.1,a2=.9,v1=14,dw=16,gap=14,s0=-80,sc=103,s1=290,dB=v0*v0/(2*a1),tC=(sc-dB-s0)/v0,tIn=tC+v0/a1,tA=v1/a2,dA=v1*v1/(2*a2),tOut=tA+(s1-sc-dA)/v1,H=tIn+dw+tOut+gap;
+ return{sc,tIn,dw,H,P:2*H,at(t){let u=((t%(2*H))+2*H)%(2*H),d=1;if(u>=H){u-=H;d=-1}let s;
+  if(u<tC)s=s0+v0*u;else if(u<tIn){const q=u-tC;s=sc-dB+v0*q-.5*a1*q*q}else if(u<tIn+dw)s=sc;else{const q=u-tIn-dw;s=q<tA?sc+.5*a2*q*q:Math.min(s1,sc+dA+v1*(q-tA))}
+  return d>0?s:2*sc-s}}})();
+/* at a spot in the cutting: if the train would be on you within 6 s, start its run again from back in the west tunnel */
+function trnClear(x){for(let k=0;k<=24;k++){const s=TRN.at(simT+k*.25+BCH.trO);if(x>s-26.5&&x<s+26.5){BCH.trO=((-simT)%TRN.P+TRN.P)%TRN.P;break}}dynSet(simT)}
+function trnToStop(){BCH.trO=((TRN.tIn+1-simT)%TRN.P+TRN.P)%TRN.P;dynSet(simT)}
+function trainFrame(){const d=BCH.dynI&&BCH.dynI.tr;if(!d||replay)return;const s=TRN.at(simT+BCH.trO),p=BCH.trS??s;BCH.trS=s;
+ if(curArea!==BCH.trAi||mode!=='free'||!AREAS)return;if((p<-10&&s>=-10)||(p>216&&s<=216))bodySfx.horn();
+ if(st==='crash'||st==='dive'||st==='menu')return;const v=d.vx||0,A=AREAS[curArea],on=b=>!!b&&d.bx.includes(b);
+ /* riding it: a bridge, the tunnel mouth, anything fixed over the track, takes you off the roof */
+ const ride=(spot&&on(spot.mb)&&(st==='ready'||st==='charge'))||(st==='walk'&&ch.wk&&on(ch.wk.sp.mb))||(st==='landed'&&on(ch.lb));
+ if(ride){if(Math.abs(v)<.3)return;for(let i=0;i<15;i++){const q=W[i];for(const b of A.b){if(b.mv||b.bot===undefined)continue;const z=b.z||ZD;
+   if(q.x>b.x0&&q.x<b.x1&&q.y>b.bot&&q.y<b.top&&q.z>z[0]&&q.z<z[1]){crash('bridge');_tw.set(-v*.9,1,0);for(let k=0;k<15;k++)rq[k].addScaledVector(_tw,-STEP);camKick(3);bodySfx.carHit(.7);return}}}return}
+ /* on the track: it hits you, and throws you the way it's going */
+ if(Math.abs(v)<1)return;for(const b of d.bx)for(let i=0;i<15;i++){const q=W[i];if(q.x>b.x0-.05&&q.x<b.x1+.05&&q.y<b.top-.55&&q.y>b.bot&&q.z>-1.45&&q.z<1.45){const sp=Math.abs(v);crash('train');
+  _tw.set(v*1.2,2.4+sp*.12,0);for(let k=0;k<15;k++)rq[k].addScaledVector(_tw,-STEP);camKick(2+3*clamp(sp/12,0,1));bodySfx.carHit(clamp(sp/10,.4,1));bodySfx.horn();return}}}
 /* a car on a dead end, or wherever it got stuck: back in at the edge of the streets, where nobody's looking */
 function tvRespawn(T,c){(c.C?c.C.cars:c.L.cars).splice((c.C?c.C.cars:c.L.cars).indexOf(c),1);c.C=null;
  for(let n=0;n<12;n++){const L=T.edges[T.rnd()*T.edges.length|0];if(L.cars.every(o=>o.u>14)){c.L=L;c.u=0;c.v=c.v0*.7;L.cars.push(c);tvNext(c,T.rnd);tvPos(c);return}}
@@ -3308,7 +3737,7 @@ function cityFrame(dt){if(!BCH||!BCH.city)return;const gdt=replay||paused?dt:dt*
  if(BCH.search)for(const s of BCH.search)s.g.rotation.set(Math.sin(t*.11+s.ph)*.4,0,.28+Math.sin(t*.08+s.ph*2)*.22);
  if(BCH.redP)BCH.redP.material.opacity=(t*.75%1)<.55?1:.1;
  /* traffic */
- if(BCH.tv)tvFrame(BCH.tv,gdt,t);if(BCH.bus)busFrame(BCH.bus,t);
+ if(BCH.tv)tvFrame(BCH.tv,gdt,t);if(BCH.bus)busFrame(BCH.bus,t);if(BCH.trn)trainFrame();
  {const T=BCH.traffic;if(T){const im=T.im,hp=T.hl&&T.hl.geometry.attributes.position,tp=T.tl&&T.tl.geometry.attributes.position;
   for(let i=0;i<T.cars.length;i++){const c=T.cars[i],L=c.ln;c.u=(c.u+c.sp*gdt)%L.L;const x=L.x0+L.dx*c.u,z=L.z0+L.dz*c.u,hid=T.inJ(x,z);
    if(hid)_mm.makeScale(1e-4,1e-4,1e-4).setPosition(x,-5,z);else{_cQ.setFromAxisAngle(UP,Math.atan2(L.dx,L.dz));_mm.compose(_cA.set(x,0,z),_cQ,_cB.set(1,c.vn?1.4:1,c.vn?1.25:1))}im.setMatrixAt(i,_mm);
@@ -3477,7 +3906,7 @@ function launchZip(end){const a=ch.al,u=ch.zu,k=1+.045*S.jp;ch.from=cur.slice();
  ch.P.set(ch.bar.x+.88*Math.sin(a),ch.bar.y-.88*Math.cos(a),0);ch.v.set(u*spot.zux+ch.av*ZR*Math.cos(a),u*spot.zuy+ch.av*ZR*Math.sin(a)+ZPOP*k*(end?1.2:1),0);
  ch.Lm=(S.fl==='back'?1:-1)*(Math.cos(ch.ph0)>0?1:-1)*SPIN0*.9;zipT={s:ch.zs,u:ch.zu,end:!!end};toAir();ch.rel=1;if(end)bodySfx.clunk()}
 /* a spot on a mover starts wherever the mover is now */
-function mvAttach(s){spot.mb=spot.mr=null;spot.mo=null;if(!AREAS||!BCH||!BCH.dyn||s.ai===undefined)return;const A=AREAS[s.ai];if(s.mb==='bus'&&BCH.bus)busToStop(BCH.bus);
+function mvAttach(s){spot.mb=spot.mr=null;spot.mo=null;if(!AREAS||!BCH||!BCH.dyn||s.ai===undefined)return;const A=AREAS[s.ai];if(s.mb==='bus'&&BCH.bus)busToStop(BCH.bus);if(BCH.trn&&s.ai===BCH.trAi){if(s.mb&&s.mb.startsWith('tr'))trnToStop();else trnClear(s.t==='bar'&&s.bx!==undefined?s.bx:s.x)}
  if(s.mb){const b=A.b.find(q=>q.id===s.mb);if(b){const dx=b.x0-b.bx0,dy=b.top-b.btop;spot.x+=dx;spot.y+=dy;spot.bx+=dx;spot.by+=dy;spot.mb=b;spot.mo=[b.x0,b.top]}}
  if(s.mr){const c=A.cr.find(q=>q.id===s.mr);if(c){const dx=c.x-c.bx,dy=c.y-c.by;spot.x+=dx;spot.y+=dy;spot.bx+=dx;spot.by+=dy;spot.mr=c;spot.mo=[c.x,c.y]}}}
 
@@ -3516,7 +3945,7 @@ function infSet(v){S.inf=v?1:0;save();infSync();tip(v?'Infinite mode<small>Land 
 /* ---------- input ---------- */
 const holds=new Map();
 function press(kind,down){ch.hold=holds.size>0;let sl=1;for(const v of holds.values())sl=v==='s2'?2:1;ch.slot=sl;if(paused||replay)return;if(down)ch.pDn=simT;
- if(down&&st==='ready'){ch.ph=ch.ph0;st=spot.t==='bar'||spot.t==='rope'||spot.t==='zip'?'swing':'charge';stT=0;ch.cT=0;ch.lam=0;ch.lv=LV0;ch.go=false;recOn=true;rec=[]}
+ if(down&&st==='ready'){ch.ph=ch.ph0;st=spot.t==='bar'||spot.t==='rope'||spot.t==='zip'?'swing':'charge';stT=0;ch.cT=0;ch.lam=0;ch.lv=LV0;ch.go=false;recOn=true;rec=[];if(BCH&&BCH.trn)rec.trO=BCH.trO}
  if(!down&&!ch.hold){if(st==='charge'){if(ch.cT<CROUCH_T)ch.go=true;else launch()}else if(st==='swing')spot.t==='zip'?launchZip(0):launchBar()}}
 const T=$('#touch');
 function tapAny(){if(replay){endReplay();return true}if(fly){fly=null;camSnap=true;return true}
@@ -3847,6 +4276,7 @@ function catchBar(c){const P=ch.P,al=Math.atan2(P.x-c.x,-(P.y-c.y)),ft=FLIPS[ch.
    over a wide street with nothing near, it's the next roof the way you're going (the zipline crosses streets: miss the hotel and you're
    out at its deck height, not down at the low roof you've already passed) */
 function lowAt(x){let m=1e9;if(mode==='free'){const L=CB.concat(WATER);for(const b of L)if(b.x1>x-6&&b.x0<x+6)m=Math.min(m,b.top);
+  /* the streets have a ground of their own under everything (the bottom of the canal, the track in the cutting) */if(AA&&AA.gy!==undefined)m=Math.min(m,AA.gy);
   if(m===1e9){const s=ch.v.x>=0?1:-1;let d=1e9;for(const b of L){const g=s>0?b.x0-x:x-b.x1;if(g>=0&&(g<d-.01||(g<d+.01&&b.top<m))){d=g;m=b.top}}}}
  return m<1e9?m:Math.min(...CB.map(b=>b.top))}
 function collide(){let foot=null,hit=false,kick=null,nf=0;const hs=[];
@@ -4217,7 +4647,7 @@ function replayPose(){const f=replay.f;while(replay.i<f.length-2&&f[replay.i+1][
  for(const c of CB)if(c.bed)c.bed.position.y=c.t0;const bi=a[53];if(bi>=0&&CB[bi]&&CB[bi].bed){const c=CB[bi];c.bed.position.y=lerp(a[54],b[53]===bi?b[54]:c.t0,u)}}
 /* starts a beat before takeoff so a long lean or swing doesn't drag */
 function startReplay(frames){if(!frames||frames.length<4||frames[0].length!==RPF)return;hideCard();const t0=frames.air!==undefined?Math.max(0,frames.air-1.5):0;
- replay={t:t0,t0,bt:t0,i:0,f:frames,still:S.rcam==='still'};replayPose();if(replay.still)stillFrame();camSnap=true}
+ if(BCH&&BCH.trn&&frames.trO!==undefined)BCH.trO=frames.trO;replay={t:t0,t0,bt:t0,i:0,f:frames,still:S.rcam==='still'};replayPose();if(replay.still)stillFrame();camSnap=true}
 /* replay cameras. the whole recording is known, so they can look a little ahead instead of lagging behind */
 function recPel(t,o){const f=replay.f;let lo=0,hi=f.length-1;if(t<=f[0][0])return o.set(f[0][14],f[0][15],f[0][16]);if(t>=f[hi][0])return o.set(f[hi][14],f[hi][15],f[hi][16]);
  while(hi-lo>1){const m=(lo+hi)>>1;if(f[m][0]<=t)lo=m;else hi=m}const a=f[lo],b=f[hi],u=(t-a[0])/Math.max(1e-6,b[0]-a[0]);return o.set(lerp(a[14],b[14],u),lerp(a[15],b[15],u),lerp(a[16],b[16],u))}
