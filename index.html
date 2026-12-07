@@ -3044,7 +3044,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
      sTxt(g,nm,W/2,H/2+1,W*.86,H*.62,'bold',sPick(R,['serif','cond','script','heavy']),sPick(R,['#f2c12e','#fff','#ff8ab0','#7fd0ff']))}),2.3,.32,cx,b.top-.44,d/2+.02,0,0)},
    cardboard:b=>{for(let i=0;i<16;i++){const w=Q(.4,.9),h=Q(.3,.6),d=Q(.4,.8);B.add(new THREE.BoxGeometry(w,h,d),M.paint,Q(b.x0+.3,b.x1-.3),.11+Q(h/2,b.top-.11-h/2+.1),Q(b.z[0]+.3,b.z[1]-.3),Object.assign({ry:Q(0,PI),rz:Q(-.3,.3),cast:1},pc(qk([0xb08a5a,0xa07a4a,0xc49a6a]))))}},
    foodtruck:b=>{const cx=(b.x0+b.x1)/2,w=b.x1-b.x0,c=pc(0xf2c12e);bx(w-1.4,2.5,2.2,M.paint,cx-.7,.11+.4+1.25,0,Object.assign({cast:1},c));bx(1.4,1.6,2.1,M.paint,b.x1-.7,.11+.4+.8,0,Object.assign({cast:1},c));
-    bx(.05,.7,1.9,M.glassP,b.x1+.01,1.75,0);bx(w-1.4,.12,2.22,M.paint,cx-.7,b.top-.06,0,pc(0xf4f4f0));bx(2.6,1,.05,M.black,cx-1,1.9,1.11);B.add(new THREE.BoxGeometry(2.8,.04,.9),M.paint,cx-1,2.55,1.5,Object.assign({rx:.3},pc(0xd8392f)));
+    bx(.05,.7,1.9,M.glassP,b.x1+.01,1.75,0);bx(w-1.38,.12,2.22,M.paint,cx-.7,b.top-.06,0,pc(0xf4f4f0));bx(2.6,1,.05,M.black,cx-1,1.9,1.11);B.add(new THREE.BoxGeometry(2.8,.04,.9),M.paint,cx-1,2.55,1.5,Object.assign({rx:.3},pc(0xd8392f)));
     plate('STREET NOODLES','#d8392f','#ffffff',3.6,.45,cx-.7,2.65,1.12);for(const x of [b.x0+1,b.x1-1.2])for(const s of [-1,1])cy(.4,.4,.25,M.black,x,.51,s*1,{rx:PI/2});if(!day)glow(cx-1,1.9,1.4)},
    cross:b=>{bx(10,.34,10,M.stone,60,.11+.17,0,{cast:1});bx(7,.35,7,M.stone,60,.45+.17,0,{cast:1});bx(1.4,.7,1.4,M.stone,60,.8+.35,0,{cast:1});bx(1.55,.12,1.55,M.cope,60,.86,0);bx(1.2,.1,1.2,M.cope,60,1.55,0);
     B.add(new THREE.CylinderGeometry(.42,.5,2.6,8),M.stone,60,1.6+1.3,0,{cast:1});cy(.5,.5,.1,M.cope,60,4.15,0,{},8);bx(1.25,.28,1.25,M.stone,60,4.34,0,{cast:1});bx(1.45,.1,1.45,M.cope,60,4.55,0);
@@ -3200,10 +3200,10 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    /* the walls: clad all round, the ends glazed over the doors (the glass is the boxes on the line), the doors slid open */
    bz(X0,X1,.16,15.5,Z0-.4,Z0,cl,{cast:1});bz(X0,X1,.16,15.5,Z1,Z1+.4,cl,{cast:1});
    for(const x of [X0,X1-.4]){for(const [c,d] of [[Z0,-4.6],[4.6,Z1]])bz(x,x+.4,.16,15.5,c,d,cl,{cast:1});
-    bz(x+.12,x+.28,3.3,15.5,-4.6,4.6,M.glassP);for(let z=-4.6;z<=4.61;z+=2.3)bz(x+.08,x+.32,.16,15.5,z-.05,z+.05,M.iron);for(let y=3.3;y<15.6;y+=2.44)bz(x+.08,x+.32,y-.05,y+.05,-4.6,4.6,M.iron);
+    bz(x+.12,x+.28,3.3,15.47,-4.6,4.6,M.glassP);for(let z=-4.6;z<=4.61;z+=2.3)bz(x+.08,x+.32,.16,15.5,z-.05,z+.05,M.iron);for(let y=3.3;y<15.6;y+=2.44)bz(x+.08,x+.32,y-.05,y+.05,-4.64,4.64,M.iron);
     for(const s of [-1,1])bz(x+.15,x+.25,.16,3.2,s*2.4,s*4.5,M.glassP)}
    /* the south front, on the canal: a row of shops, a glass band and the name */
-   shopsL(16.6,61.4,Z1+.4,6,null,{no:1,G:G6},null);bz(X0+1,X1-1,5.4,9.6,Z1+.4,Z1+.44,M.paint,pc(0x24303c));for(let x=X0+1;x<=X1-1+.01;x+=2.75)bz(x-.05,x+.05,5.4,9.6,Z1+.4,Z1+.48,M.iron);
+   shopsL(16.6,61.4,Z1+.4,6,null,{no:1,G:G6},null);bz(X0+1,X1-1,5.4,9.6,Z1+.4,Z1+.44,M.paint,pc(0x24303c));for(let x=X0+1;x<=X1-1+.01;x+=2.75)bz(x-.05,x+.05,5.36,9.64,Z1+.4,Z1+.48,M.iron);
    pin(AT.slot('MERID-L',512,72,(g,W,H)=>{g.fillStyle='#1d2a3a';g.fillRect(0,0,W,H);sTxt(g,'MERIDIAN',W/2,H/2+3,W*.9,H*.78,'300','geo','#f2e6c8')}),15,2.1,39,12.4,Z1+.42,0,1);
    /* the roof: flat over the galleries, a glass barrel vault over the atrium on steel arches */
    for(const [c,d] of [[Z0,-7],[9,Z1]]){bz(X0+.4,X1-.4,15.1,15.47,c,d,M.conc,{cast:1});pl(X0+.4,X1-.4,c,d,15.5,M.memb,4)}for(const [c,d] of [[Z0-.4,Z0],[Z1,Z1+.4]])bz(X0,X1,15.5,16.2,c,d,M.cope);
@@ -3253,7 +3253,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
      bz(57.2,58.2,.16,.2,-.6,.6,M.galv)},
     ftable:b=>{const cx=(b.x0+b.x1)/2;for(const z of [0,-3,3]){bz(cx-.6,cx+.6,.71,.75,z-.6,z+.6,M.wood,{cast:1});cy(.05,.05,.55,M.galv,cx,.44,z);cy(.25,.25,.03,M.galv,cx,.18,z);if(z)for(const s of [-1,1])tipper(stool,cx+s*.95,.16,z,0)}
      for(const s of [-1,1])tipper(stool,cx,.16,s*1.15,0)},
-    mcanopy:b=>{const o=b.x0<30?b.x0:b.x1,w=b.x0<30?X0:X1;bz(b.x0,b.x1,4.2,4.4,-5,5,M.glassP);for(const s of [-1,1])bz(b.x0,b.x1,4.15,4.23,s*5-.05,s*5+.05,M.iron);bz(o-.05,o+.05,4.15,4.42,-5,5,M.iron);
+    mcanopy:b=>{const o=b.x0<30?b.x0:b.x1,w=b.x0<30?X0:X1;bz(b.x0,b.x1,4.2,4.4,-5,5,M.glassP);for(const s of [-1,1])bz(b.x0-.02,b.x1+.02,4.15,4.23,s*5-.05,s*5+.05,M.iron);bz(o-.05,o+.05,4.15,4.42,-5.05,5.05,M.iron);
      for(const s of [-1,1])bar(M.iron,o,4.4,s*4.4,w,7.2,s*4.4,.025);pin(AT.slot('MERID-S',300,64,(g,W,H)=>{g.fillStyle='#1d2a3a';g.fillRect(0,0,W,H);sTxt(g,'MERIDIAN',W/2,H/2+2,W*.86,H*.62,'300','geo','#f2e6c8')}),3.6,.78,w<30?w-.03:w+.03,5.3,0,w<30?-PI/2:PI/2,1)}})}
   /* ---- Car park ---- */
   frame(S7);
@@ -3277,7 +3277,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    for(const [y0,y1] of [[3.1,4.5],[6.35,7.75],[9.6,11]])bz(61.58,62.02,y0,y1,-40,3.5,M.conc,{cast:1});bz(61.56,62.04,10.96,11.02,-40,3.5,M.cope);
    /* the stair tower: brick, a strip of dark glass up the stairs, the big P, the door, the name */
    {const t=13;ub(5,t-.16,9.5,3,M.brkP[1],18.5,.16+(t-.16)/2,-1.25,{cast:1});bz(15.9,21.1,t,t+.1,-6.1,3.6,M.cope);bz(16.6,20.4,t+.1,t+2.4,-4.6,-.6,M.brkP[1],{cast:1});bz(16.5,20.5,t+2.4,t+2.5,-4.7,-.5,M.cope);
-    bz(17.2,19.8,2,12.4,3.5,3.54,M.glassP);for(let y=2;y<12.5;y+=1.65)bz(17.15,19.85,y-.04,y+.04,3.5,3.58,M.iron);for(const x of [17.2,19.8])bz(x-.04,x+.04,2,12.4,3.5,3.58,M.iron);
+    bz(17.2,19.8,2,12.4,3.5,3.54,M.glassP);for(let y=2;y<12.5;y+=1.65)bz(17.15,19.85,y-.04,y+.04,3.5,3.58,M.iron);for(const x of [17.2,19.8])bz(x-.04,x+.04,1.96,12.44,3.5,3.58,M.iron);
     bz(17.6,19.4,.16,2.3,3.5,3.56,M.paint,pc(0x24303c));bz(17.5,19.5,2.3,2.42,3.5,3.62,M.conc);
     const pS=AT.slot('PSIGN',96,96,(g,W,H)=>{g.fillStyle='#1d4fa0';g.fillRect(0,0,W,H);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(6,6,W-12,H-12);sTxt(g,'P',W/2,H/2+4,W*.7,H*.78,'900','heavy','#fff')});
     pin(pS,1.8,1.8,18.5,t+1.25,-.58,0,1);pin(pS,1.4,1.4,20.6,7,3.54,0,1);if(!day){glow(18.5,t+1.25,.2);glow(20.6,7,4)}
