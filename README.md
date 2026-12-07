@@ -75,9 +75,9 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Wave pool: a snack bar sun deck, the lifeguard tower, an inflatable croc and a giant donut to bounce off. The swell (`PKW`, 30 cm, 12 m apart, rolling from the wave machine at 4 m/s) is real: the water surface under you is wherever the wave is when you get there, and the inflatables ride it
   - Little slides: one tower, a 5 m mini kicker, an 8 m kicker and an 11 m speed slide into a splash pool
   - Dive well: 1 m and 3 m springboards, and a concrete tower with 5, 7.5 and 10 m platforms over 5 m of water
-  - Lagoon: the blob (stand on its far end; as you go a park worker lands on the other from their tower, about 9 m up and out over the water), a 20 m cliff ledge and a 28 m cliff top beside a waterfall, a palm rope swing, and a helicopter hovering over the middle: stand on its skid at 25 m, or pick the high one and it's at 45 m
+  - Lagoon: the blob (stand on its far end; as you go a park worker lands on the other from their tower, about 9 m up and out over the water), a 20 m cliff ledge and a 28 m cliff top on rough banded sea stacks with boulders at their feet, beside a waterfall that runs across the top and arcs off the lip in two sheets into foam, a palm rope swing, and a helicopter hovering over the middle: stand on its skid at 25 m, or pick the high one and it's at 45 m
   - Volcano: a steel tower in front of a rock cone, a 15 m kicker, a 30 m near-vertical speed drop and the Volcano, a 30 m kicker that throws you 16 to 19 m high and 40 m out into the long pool. Every slide ends in an upturn (40 to 48 degrees), so they all throw you up, not just out
-  - Lazy river: a footbridge to drop onto the rubber rings drifting by on the current, a ring to ride, and a rock arch they float under
+  - Lazy river: a footbridge to drop onto the rubber rings drifting by on the current, a ring to ride, and a natural rock arch they float under (one piece, flat-topped at 5 m where you stand)
   - People: sunbathers on loungers, swimmers in every pool, queues on the towers, lifeguards, someone coming down each slide now and then, people riding rings round the river. Tiki torches, pool lights and slide light strips after dark
 
 ## Menus
