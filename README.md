@@ -82,14 +82,14 @@ Two flip buttons. On the ground, tap one to pick what it does from a grid (keys 
 - **Tuck**, **Pike** (×1.25) and **Layout** (×1.5): the layout is long and slightly arched with the arms swept out to the sides. Not holding at all still counts as a layout.
 - **360 flip**: a full-twisting back tuck. A looser tuck than a plain one with the arms wrapped tight across the chest, the way real twisters do it. Let go mid-twist and the arms stay in until the twist comes round, then open for the landing.
 - **Spinning**: a straight flip that keeps twisting, arms crossed on the chest like going down a waterslide.
-- **Cork** (×1.3): the skier's off-axis spin. Ski stance, slow flip, two twists per flip with the body leaned off the twist axis so it corkscrews. Named like skiers do, by degrees of spin: Cork 720, Double cork 1080, and Misty 720 when you flip forwards.
+- **Cork** (×1.3): the off-axis spin skiers and tricksters throw. Thrown into a tight tuck, knees pulled to the chest, back rounded over them and hands clamped on the knees, two twists per flip with the body leaned off the twist axis so it corkscrews. Let go and it opens to land at the same moment the old, looser cork did. Named like skiers do, by degrees of spin: Cork 720, Double cork 1080, and Misty 720 when you flip forwards.
 - **Rodeo** (×1.3): off-axis flip with half twists, so a Rodeo 540 lands switch (facing the other way). One hand grabs its own shin, the other arm out.
 - **Mute grab** (×1.4): tucked, reaching across to grab the opposite shin, free arm out for style.
 - **Daffy** (×1.3): legs split front and back, arms swinging opposite, the old-school freestyle shape.
 - **Spread eagle** (×1.3): arms and legs out in a star.
 - **Swan dive** (×1.3, up to ×1.8 the longer you hold it): arms out in a T, chest leading, back arched. It doesn't spin like the others. Hold and you tip over head first, the way the back/front button points, and hang head down for the plunge. Let go and you snap into a tuck, roll on round the same way onto your feet and open up for the landing. Set to back, it's a **Back swan dive**: you lay back, arch over head first and roll out as a backflip. Off the Big Drop, let go somewhere around 20 to 60 m above the street. Hold it all the way into water for a head-first rip entry. Its icon is drawn by hand. Under the hood `swanStep` steers the rotation instead of the usual spin.
 
-Under the hood a pose is 8 side-on angles plus 6 optional sideways values: how far each hand goes to a target (`IKT`, solved as a two-bone arm), each leg out to the side and each arm out to the side. A flip can also lean the body off its twist axis (`tilt`) for the corks. The flips live in `FLIPS`; the order is what's saved in the two slots, so new ones go on the end.
+Under the hood a pose is 8 side-on angles plus 7 optional values: how far each hand goes to a target (`IKT`, solved as a two-bone arm), each leg out to the side, each arm out to the side, and how far the back rounds forward over the hips (the cork uses it to curl up to its knees). A flip can also lean the body off its twist axis (`tilt`) for the corks. The flips live in `FLIPS`; the order is what's saved in the two slots, so new ones go on the end.
 
 ## Air time and weight
 

@@ -506,8 +506,9 @@ const FLIPS=[{n:'Tuck',pose:TUCK,spin:3.2,tw:0,x:''},{n:'Pike',pose:PIKE,spin:2.
  {n:'360 flip',pose:[1.9,1.85,2.15,2.15,1,1,1.6,1.6,1,1],ik:XARMS,spin:2.7,tw:13,full:1,wrap:1,x:'tucked + full twist'},
  /* straight twisting flip, arms crossed on the chest like going down a waterslide */
  {n:'Spinning',pose:[-.06,-.06,.03,.03,1,1,1.6,1.6,1,1],ik:XARMS,spin:1.35,tw:18,wrap:1,x:'straight + spins'},
- /* the ski ones */
- {n:'Cork',pose:[.95,.9,1.35,1.35,.55,.5,1.15,1.2,0,0,0,0,.35,.35],spin:1.5,tw:12.5,full:1,tilt:.8,ski:['Cork','Misty'],x:'off-axis spins ×1.3'},
+ /* the ski ones. cork: thrown off-axis into a tight tuck, knees pulled to the chest, back rounded over them, hands clamped on the knees with the elbows in.
+    the shins hang down rather than heels to bum: any tighter and a cork held into the landing tips onto an elbow or hand before the feet */
+ {n:'Cork',pose:[2.1,2.05,2.1,2.05,.9,.85,1.4,1.4,1,1,0,0,0,0,.4],ik:[[11,.05,-.06,0,1,-.5,.2],[12,.05,-.06,0,1,-.5,.2]],spin:1.5,tw:12.5,full:1,tilt:.8,ski:['Cork','Misty'],x:'off-axis spins ×1.3'},
  {n:'Rodeo',pose:[2.1,2.05,2.35,2.35,.6,.5,.3,.2,1,0,0,0,0,1.1],ik:[[11,-.03,-.09,.03,0,-.3,1],null],spin:2.1,tw:13,tilt:.6,ski:['Rodeo','Misty'],x:'lands switch ×1.3'},
  {n:'Mute grab',pose:[2.3,2.3,2.5,2.5,.6,.5,.15,.2,0,1,0,0,1.15,0],ik:[null,[11,-.03,-.08,-.03,.3,-.4,1]],spin:2.9,tw:0,sty:['Mute grab ',1.4,'grab'],x:'grab ×1.4'},
  {n:'Daffy',pose:[1.35,-.6,.04,.2,-.55,1.75,.35,.25,0,0,0,0,.45,.45],spin:2,tw:0,sty:['Daffy ',1.3,'daffy'],x:'legs split ×1.3'},
@@ -519,10 +520,11 @@ const FLIPS=[{n:'Tuck',pose:TUCK,spin:3.2,tw:0,x:''},{n:'Pike',pose:PIKE,spin:2.
 FLIPS.forEach(f=>f.spin*=1.3);
 const holdPose=TUCK.slice();
 const cur=STAND.slice(),tmp=STAND.slice();
-const mix=(a,b,t,o)=>{for(let i=0;i<14;i++){const x=a[i]||0;o[i]=x+((b[i]||0)-x)*t}return o};
+const mix=(a,b,t,o)=>{for(let i=0;i<15;i++){const x=a[i]||0;o[i]=x+((b[i]||0)-x)*t}return o};
 /* past the 8 angles a pose can carry 6 more (missing = 0), for moves out of the side-on plane:
    [8,9] how far each hand goes to its target in IKT (crossed on the chest, grabbing a shin) instead of where its angles put it,
-   [10,11] each leg out to the side (radians, + spreads), [12,13] each arm out to the side */
+   [10,11] each leg out to the side (radians, + spreads), [12,13] each arm out to the side,
+   [14] the back rounding forward (radians): head, chest, shoulders and arms tip over the hips, the way a real tuck curls up to meet the knees */
 let IKT=null;const _ik=new V3(),_in=new V3();
 /* swing point v about the forward axis through o */
 function sideRot(v,o,a){const y=v.y-o.y,z=v.z-o.z,c=Math.cos(a),s=Math.sin(a);v.y=o.y+y*c-z*s;v.z=o.z+y*s+z*c}
@@ -535,10 +537,11 @@ function localJoints(p){L[2].set(0,0,0);L[1].set(0,.58,0);L[0].set(0,.8,0);L[3].
  for(let s=0;s<2;s++){const z=s?-1:1,h=p[s],k=p[2+s],ls=p[10+s];
   L[9+s].set(0,-.02,.1*z);L[11+s].set(.45*Math.sin(h),-.02-.45*Math.cos(h),.11*z);L[13+s].set(L[11+s].x+.45*Math.sin(h-k),L[11+s].y-.45*Math.cos(h-k),.11*z);
   if(ls){sideRot(L[11+s],L[9+s],-ls*z);sideRot(L[13+s],L[9+s],-ls*z)}}
- for(let s=0;s<2;s++){const z=s?-1:1,sh=p[4+s],el=p[6+s],as=p[12+s],w=p[8+s];
+ for(let s=0;s<2;s++){const z=s?-1:1,sh=p[4+s],el=p[6+s],as=p[12+s];
   L[5+s].set(.3*Math.sin(sh),.55-.3*Math.cos(sh),.21*z);L[7+s].set(L[5+s].x+.28*Math.sin(sh+el),L[5+s].y-.28*Math.cos(sh+el),.2*z);
-  if(as){sideRot(L[5+s],L[3+s],-as*z);sideRot(L[7+s],L[3+s],-as*z)}
-  if(w>0&&IKT&&IKT[s])ikArm(s,z,Math.min(1,w),IKT[s])}}
+  if(as){sideRot(L[5+s],L[3+s],-as*z);sideRot(L[7+s],L[3+s],-as*z)}}
+ const cu=p[14];if(cu){const c=Math.cos(cu),sn=Math.sin(cu);for(const i of [0,1,3,4,5,6,7,8]){const v=L[i],x=v.x;v.x=x*c+v.y*sn;v.y=-x*sn+v.y*c}}
+ for(let s=0;s<2;s++){const w=p[8+s];if(w>0&&IKT&&IKT[s])ikArm(s,s?-1:1,Math.min(1,w),IKT[s])}}
 /* tl leans the body off its twist axis (corks): the twist then sweeps the body round a cone instead of spinning it on its own spine */
 function worldPt(l,P,pv,th,ph,o,tl){const ct=Math.cos(th),st=Math.sin(th),cp=Math.cos(ph),sp=Math.sin(ph);let x=l.x-pv.x,y=l.y-pv.y,z=l.z-pv.z;
  if(tl){const c=Math.cos(tl),s=Math.sin(tl),y0=y;y=y0*c-z*s;z=y0*s+z*c}const x1=x*cp+z*sp,z1=-x*sp+z*cp;return o.set(P.x+x1*ct-y*st,P.y+x1*st+y*ct,P.z+z1)}
@@ -3468,7 +3471,7 @@ const ZDRAG=.02,ZR=1,ZPOP=3.2;let zipT=null;
 function zipBar(){const s=ch.zs;ch.bar={x:spot.zx0+spot.zux*s,y:spot.zy0+spot.zuy*s-.34}}
 function zipStep(dt){const u0=ch.zu,a=-G*spot.zuy-ZDRAG*u0*u0-.12;ch.zu=Math.max(0,u0+a*dt);ch.zs=Math.min(spot.zL,ch.zs+ch.zu*dt);
  const acc=dt>0?(ch.zu-u0)/dt:0,ax=acc*spot.zux,ay=acc*spot.zuy;ch.av+=((-(G+ay)*Math.sin(ch.al)-ax*Math.cos(ch.al))/ZR-1.5*ch.av)*dt;ch.al+=ch.av*dt;zipBar();
- ch.kp+=(-.3*Math.tanh(ch.av*.8)+.22*Math.min(1,ch.zu/9)-ch.kp)*Math.min(1,dt*8);const k=ch.kp;cur.splice(0,14,...HANG);cur[0]=cur[1]=k;cur[2]=cur[3]=.15+k*.6;hangDraw(cur,ch.al,ch.ph);
+ ch.kp+=(-.3*Math.tanh(ch.av*.8)+.22*Math.min(1,ch.zu/9)-ch.kp)*Math.min(1,dt*8);const k=ch.kp;cur.splice(0,15,...HANG);cur[0]=cur[1]=k;cur[2]=cur[3]=.15+k*.6;hangDraw(cur,ch.al,ch.ph);
  if(ch.zs>=spot.zL-1.3)launchZip(1);else if(swingHit()>=0)launchZip(0)}
 function launchZip(end){const a=ch.al,u=ch.zu,k=1+.045*S.jp;ch.from=cur.slice();ch.th=wrap(a);ch.base=Math.round(ch.th/PI)*PI;
  ch.P.set(ch.bar.x+.88*Math.sin(a),ch.bar.y-.88*Math.cos(a),0);ch.v.set(u*spot.zux+ch.av*ZR*Math.cos(a),u*spot.zuy+ch.av*ZR*Math.sin(a)+ZPOP*k*(end?1.2:1),0);
@@ -3653,7 +3656,7 @@ $('#fpMenu').onclick=()=>{sfx.click();openFP('spots')};
 
 /* ---------- launching ---------- */
 /* launch speeds are tuned so that with Spring legs maxed and default flip speed, a tuck tops out at a double on flat ground, ledges and drops up to about 7 m. only the giant drops leave time for a triple */
-function toAir(){const from=st;st='air';stT=0;ch.tOff=simT;ch.ap=0;ch.pk=0;ch.vo.set(0,0,0);ch.rel=0;ch.why='';ch.blend=0;ch.h=0;ch.kickCD=0;ch.ign=CR.filter(c=>rodGap(c)<.25);ch.ignMv=!!(spot&&spot.mr)||!!(from==='swing'&&ch.barC&&ch.barC.mv);{const f=FLIPS[ch.slot===2?S.f2:S.f1];holdPose.splice(0,14,...f.pose);IKT=f.ik||null}ch.tl=0;ch.dv=0;ch.rl=0;ch.ro=0;ch.dw=0;$('#meter').hidden=true;$('#fpHint').textContent='';
+function toAir(){const from=st;st='air';stT=0;ch.tOff=simT;ch.ap=0;ch.pk=0;ch.vo.set(0,0,0);ch.rel=0;ch.why='';ch.blend=0;ch.h=0;ch.kickCD=0;ch.ign=CR.filter(c=>rodGap(c)<.25);ch.ignMv=!!(spot&&spot.mr)||!!(from==='swing'&&ch.barC&&ch.barC.mv);{const f=FLIPS[ch.slot===2?S.f2:S.f1];for(let i=0;i<15;i++)holdPose[i]=f.pose[i]||0;IKT=f.ik||null}ch.tl=0;ch.dv=0;ch.rl=0;ch.ro=0;ch.dw=0;$('#meter').hidden=true;$('#fpHint').textContent='';
  if(mode==='level')hint('Hold anywhere for flip 1, or hold button 2 for flip 2. Let go to open up and land');sfx.jump(from)}
 function launch(){const c=ch.charge,jp=1+.045*S.jp,pw=(.72+.28*c)*jp,dir=(S.fl==='back'?1:-1)*(Math.cos(ch.ph0)>0?1:-1),a=jumpAng(spot.t,ch.lam),spinL=-.35*ch.lv;ch.from=cur.slice();
  if(spot.t==='hand'){const v=VHAND*pw;worldPt(PC,_P.set(spot.x-.22,spot.y+.07,0),HP,ch.th,ch.ph,ch.P);ch.v.set(v*Math.cos(a),v*Math.sin(a),0);ch.Lm=dir*SPIN0*(.9+.3*c)+spinL;ch.base=PI}
@@ -3734,7 +3737,7 @@ function score(a,j){const halves=Math.round(Math.abs(ch.th-ch.base)/PI)+ch.preH,
 
 /* crouch + lean pose; returns flip angle. Lean always tips toward the drop (+x) */
 function chargePose(t,c,lam,fs,wob,fx,fy,ph,raw){const w1=wob*Math.sin(stT*15),w2=wob*Math.sin(stT*15+1.4);let th;
- if(t==='hand'){cur.splice(0,14,...HANDP);cur[0]=.45*c+.6*w1;cur[1]=.45*c-.6*w1;cur[2]=cur[3]=.25*c;cur[6]=cur[7]=.8*c;th=PI+.18*c*fs-lam;handDraw(cur,th,ph)}
+ if(t==='hand'){cur.splice(0,15,...HANDP);cur[0]=.45*c+.6*w1;cur[1]=.45*c-.6*w1;cur[2]=cur[3]=.25*c;cur[6]=cur[7]=.8*c;th=PI+.18*c*fs-lam;handDraw(cur,th,ph)}
  else{const fl=isFlatT(t),ln=.35*c*(fl?.4:1),lt=fs>0?.5*lam:-lam;mix(STAND,CROUCH,c*(fl?.8:1),cur);
   /* lean from the hips, not the ankles: the hips fold so the shins stay at a lean a flat-footed ankle allows. tipping forward still rolls you onto your toes, half as fast */
   if(!raw)for(let s=0;s<2;s++)cur[s]+=Math.max(0,cur[2+s]-cur[s]+ln+lt-SHIN);
@@ -3743,11 +3746,11 @@ function chargePose(t,c,lam,fs,wob,fx,fy,ph,raw){const w1=wob*Math.sin(stT*15),w
 /* ---------- physics step ---------- */
 function step(dt){stT+=dt;simT+=dt;if(AREAS&&BCH){if(BCH.mb)mbSet(simT);if(BCH.dyn){dynSet(simT);mvFollow()}}if(st!=='crash')for(let i=0;i<15;i++)Wp[i].copy(W[i]);
  const fs=Math.cos(ch.ph)>0?1:-1,t=spot.t;
- if(st==='menu'||st==='ready'){if(t==='bar'||t==='zip'){ch.al*=.98;cur.splice(0,14,...HANG);hangDraw(HANG,ch.al+Math.sin(stT*1.6)*.03,ch.ph)}
+ if(st==='menu'||st==='ready'){if(t==='bar'||t==='zip'){ch.al*=.98;cur.splice(0,15,...HANG);hangDraw(HANG,ch.al+Math.sin(stT*1.6)*.03,ch.ph)}
   /* on a rope: standing on the take-off, leaning out on it */
-  else if(t==='rope'){ch.al=spot.al0;ropeEnd();cur.splice(0,14,...HANG);hangDraw(HANG,ch.al,ch.ph)}
-  else if(t==='hand'){ch.th=PI+Math.sin(stT*1.7)*.025;cur.splice(0,14,...HANDP);handDraw(HANDP,ch.th,ch.ph)}
-  else{if(ch.ph!==ch.ph0){const d=ch.ph0-ch.ph;ch.ph=Math.abs(d)<dt*9?ch.ph0:ch.ph+Math.sign(d)*dt*9}cur.splice(0,14,...STAND);cur[4]+=Math.sin(stT*2)*.05;cur[5]+=Math.sin(stT*2)*.05;ground(cur,0,ch.ph,ch.foot.x,ch.foot.y)}}
+  else if(t==='rope'){ch.al=spot.al0;ropeEnd();cur.splice(0,15,...HANG);hangDraw(HANG,ch.al,ch.ph)}
+  else if(t==='hand'){ch.th=PI+Math.sin(stT*1.7)*.025;cur.splice(0,15,...HANDP);handDraw(HANDP,ch.th,ch.ph)}
+  else{if(ch.ph!==ch.ph0){const d=ch.ph0-ch.ph;ch.ph=Math.abs(d)<dt*9?ch.ph0:ch.ph+Math.sign(d)*dt*9}cur.splice(0,15,...STAND);cur[4]+=Math.sin(stT*2)*.05;cur[5]+=Math.sin(stT*2)*.05;ground(cur,0,ch.ph,ch.foot.x,ch.foot.y)}}
  else if(st==='charge'){ch.cT+=dt*(ch.go?4:1);ch.charge=ease(Math.min(1,ch.cT/CROUCH_T));const c=ch.charge;
   if(!ch.go){ch.lv+=LW*LW*Math.sin(ch.lam)*dt;ch.lam+=ch.lv*dt}const lam=ch.lam,wob=clamp((lam-.5)/.4,0,1);
   ch.th=chargePose(t,c,lam,fs,wob,ch.foot.x,ch.foot.y,ch.ph);
@@ -3758,14 +3761,14 @@ function step(dt){stT+=dt;simT+=dt;if(AREAS&&BCH){if(BCH.mb)mbSet(simT);if(BCH.d
    the push is weaker, or it would beat gravity at the top of the swing and leave you hanging there */
   const R=spot.L+1,pump=ch.hold?Math.min(.6,.3*G/R)*(Math.abs(ch.av)<.05?1:Math.sign(ch.av)):0;ch.av+=(-G/R*Math.sin(ch.al)-.05*ch.av+pump)*dt;const al0=ch.al;ch.al+=ch.av*dt;
   const vm=9.5/(spot.L+.88),EM=.5*vm*vm,E=.5*ch.av*ch.av+G/R*(1-Math.cos(ch.al));if(E>EM&&ch.av){const ke=EM-G/R*(1-Math.cos(ch.al));if(ke>0)ch.av=Math.sign(ch.av)*Math.sqrt(2*ke)}
-  ropeEnd();ch.kp+=(-.35*Math.tanh(ch.av*1.5)-ch.kp)*Math.min(1,dt*10);const k=ch.kp;cur.splice(0,14,...HANG);cur[0]=cur[1]=k;cur[2]=cur[3]=.15-k*.5;hangDraw(cur,ch.al,ch.ph);
+  ropeEnd();ch.kp+=(-.35*Math.tanh(ch.av*1.5)-ch.kp)*Math.min(1,dt*10);const k=ch.kp;cur.splice(0,15,...HANG);cur[0]=cur[1]=k;cur[2]=cur[3]=.15-k*.5;hangDraw(cur,ch.al,ch.ph);
   /* swinging back into the take-off: bump off it, or push off it with your feet */
   const wi=swingHit();if(wi<0)ch.wd=0;else if(!ch.wd||Math.sign(ch.av)===ch.wd){ch.wd=Math.sign(ch.av);ch.al=al0;ropeEnd();hangDraw(cur,ch.al,ch.ph);const v0=Math.abs(ch.av),sg=Math.sign(ch.av);ch.av=wi>=11?-ch.av*.85-sg*.35:-ch.av*.3;if(wi>=11&&v0>.4)sfx.kick()}}
  else if(st==='swing'){const pump=ch.hold?6.5*(Math.abs(ch.av)<.05?1:Math.sign(ch.av)):0;ch.av+=(-G*Math.sin(ch.al)-(mode==='level'?.2:.12)*ch.av+pump)*dt;const al0=ch.al;ch.al+=ch.av*dt;
   /* swing height cap. a catch can bring extra energy (ch.ex) that bleeds off. above the cap height you just fall, never freeze */
   ch.ex=Math.max(0,ch.ex-dt*4);const E=.5*ch.av*ch.av+G*(1-Math.cos(ch.al)),EM=(mode==='level'?G*(1-Math.cos(2.4)):ch.av>=0?2*G+9:G*(1-Math.cos(2.3)))+ch.ex;
   if(E>EM&&ch.av){const ke=EM-G*(1-Math.cos(ch.al));if(ke>0)ch.av=Math.sign(ch.av)*Math.sqrt(2*ke)}
-  ch.kp+=(-.35*Math.tanh(ch.av/4)-ch.kp)*Math.min(1,dt*10);const k=ch.kp;cur.splice(0,14,...HANG);cur[0]=cur[1]=k;cur[2]=cur[3]=.15-k*.5;hangDraw(cur,ch.al,ch.ph);
+  ch.kp+=(-.35*Math.tanh(ch.av/4)-ch.kp)*Math.min(1,dt*10);const k=ch.kp;cur.splice(0,15,...HANG);cur[0]=cur[1]=k;cur[2]=cur[3]=.15-k*.5;hangDraw(cur,ch.al,ch.ph);
   /* walls are solid while swinging: bounce off, or push off with the feet. only bounce when moving into the wall */
   const wi=swingHit();if(wi<0)ch.wd=0;else if(!ch.wd||Math.sign(ch.av)===ch.wd){ch.wd=Math.sign(ch.av);ch.al=al0;hangDraw(cur,ch.al,ch.ph);const v0=Math.abs(ch.av),sg=Math.sign(ch.av);ch.av=wi>=11?-ch.av*.85-sg*1.2:-ch.av*.3;if(wi>=11&&v0>1.5)sfx.kick()}
   if(ch.cb<1){ch.cb=Math.min(1,ch.cb+dt/.14);const e=ease(ch.cb);for(let i=0;i<15;i++)W[i].lerpVectors(cj[i],W[i],e)}}
@@ -3779,7 +3782,7 @@ function step(dt){stT+=dt;simT+=dt;if(AREAS&&BCH){if(BCH.mb)mbSet(simT);if(BCH.d
   if(ch.sw&&hd&&(ch.pDn>ch.tOff||(ch.pk&&stT>=.1))&&ch.v.y>-2.5)ch.sw=0;if(!ch.sw&&!swanStep(dt,!!ft.dive&&hd))ch.th+=ch.Lm*S.spd*(1+(ft.spin-1)*ch.h)*dt;
   if(ft.tw&&hd){ch.tw=true;ch.twS=ft.tw*S.tws;ch.ph+=ch.twS*dt;const u=ft.full?TAU:PI;ch.twT=ch.ph0+Math.ceil((ch.ph-ch.ph0)/u-.001)*u}
   else if(ch.tw){ch.ph+=ch.twS*dt;if(ch.ph>=ch.twT){ch.ph=ch.twT;ch.tw=false}}
-  {const hk=Math.min(1,dt*12),tp=ch.rl===1?TUCK:ft.pose;for(let i=0;i<14;i++)holdPose[i]=(holdPose[i]||0)+((tp[i]||0)-(holdPose[i]||0))*hk}IKT=ft.ik||null;
+  {const hk=Math.min(1,dt*12),tp=ch.rl===1?TUCK:ft.pose;for(let i=0;i<15;i++)holdPose[i]=(holdPose[i]||0)+((tp[i]||0)-(holdPose[i]||0))*hk}IKT=ft.ik||null;
   /* let go mid-twist and a wrapped flip keeps its arms in until the twist comes round, then opens; a cork straightens up as it opens */
   ch.ro+=((ch.rl===1?1:0)-ch.ro)*Math.min(1,dt*16);const hp=Math.max(ft.wrap&&ch.tw&&!hd?Math.max(ch.h,.85):ch.h,ch.ro);ch.tl+=((ft.tilt?(hd?ft.tilt:ch.tw?ft.tilt*.5:0):0)-ch.tl)*Math.min(1,dt*7);
   ch.blend=Math.min(1,ch.blend+dt/.18);mix(OPEN,holdPose,hp,tmp);mix(ch.from,tmp,ease(ch.blend),cur);localJoints(cur);toWorld(ch.P,PC,ch.th,ch.ph,ch.tl);
@@ -3803,7 +3806,7 @@ function step(dt){stT+=dt;simT+=dt;if(AREAS&&BCH){if(BCH.mb)mbSet(simT);if(BCH.d
   if(stT>1.55){recOn=false;S.inf?backUp():goSpot(S.spot,true)}}
  else if(st==='crash'){ragStep(dt);ch.ps=Math.min(RPV[2].length()/dt,ch.ps+2*G*dt);ch.vc=Math.max(ch.vc,ch.ps);for(let i=0;i<15;i++)W[i].copy(rp[i]);bloodPool();if(stT>(ch.soft?1.7:2.1)){recOn=false;mode==='level'?loseHeart():S.inf?backUp():goSpot(S.spot,true)}}
  else if(st==='walk'){const wk=ch.wk;let tx,fy;if(wk){tx=wk.tx;fy=wk.y}else{const j=J(),b=lvl.b[j.from];tx=j.type==='bar'?j.bx-.1:b.x1-.3;fy=b.top}ch.foot.x=Math.min(tx,ch.foot.x+dt*4.2);ch.foot.y=fy;
-  const p=stT*11;cur.splice(0,14,.75*Math.sin(p),-.75*Math.sin(p),.35+.9*Math.max(0,Math.sin(p+1.3)),.35+.9*Math.max(0,-Math.sin(p+1.3)),-.8*Math.sin(p),.8*Math.sin(p),1.4,1.4);
+  const p=stT*11;cur.splice(0,15,.75*Math.sin(p),-.75*Math.sin(p),.35+.9*Math.max(0,Math.sin(p+1.3)),.35+.9*Math.max(0,-Math.sin(p+1.3)),-.8*Math.sin(p),.8*Math.sin(p),1.4,1.4);
   /* infinite mode: ease out of the landing, turn to face the way you walk */
   let ph=0;if(wk){const g=Math.round(ch.ph/TAU)*TAU,d=g-ch.ph;ch.ph=Math.abs(d)<dt*9?g:ch.ph+Math.sign(d)*dt*9;ph=ch.ph;if(stT<.15)mix(wk.from,cur,stT/.15,cur)}
   ground(cur,-.18*Math.cos(ph),ph,ch.foot.x,ch.foot.y);if(ch.foot.x>=tx){if(wk){ch.wk=null;spot=wk.sp;resetCh(1)}else setupJump()}}}
@@ -3836,7 +3839,7 @@ function swingHit(){for(let i=0;i<15;i++)for(const b of CB)if(inside(W[i],b,0))r
 /* hands or arms touch a bar: grab it and swing. keeps the momentum you came in with */
 function catchBar(c){const P=ch.P,al=Math.atan2(P.x-c.x,-(P.y-c.y)),ft=FLIPS[ch.slot===2?S.f2:S.f1],w=ch.Lm*S.spd*(1+(ft.spin-1)*ch.h),vt=ch.v.x*Math.cos(al)+ch.v.y*Math.sin(al);
  for(let i=0;i<15;i++)cj[i].copy(W[i]);const bar0=ch.bar;ch.bar={x:c.x,y:c.y};ch.barC=c;ch.bmo=[c.x,c.y];const ph=ch.ph0+Math.round((ch.ph-ch.ph0)/PI)*PI;
- cur.splice(0,14,...HANG);hangDraw(cur,al,ph);const bad=swingHit()>=0;for(let i=0;i<15;i++)W[i].copy(cj[i]);
+ cur.splice(0,15,...HANG);hangDraw(cur,al,ph);const bad=swingHit()>=0;for(let i=0;i<15;i++)W[i].copy(cj[i]);
  if(bad){ch.bar=bar0;crash();return}
  ch.preH+=Math.round(Math.abs(ch.th-ch.base)/TAU)*2;ch.catches++;ch.lastFlip=0;ch.ph=ph;ch.tw=false;ch.al=al;ch.av=clamp(vt/.88*.9+.15*w,-10,10);ch.ex=Math.max(0,.5*ch.av*ch.av+G*(1-Math.cos(al))-G*(1-Math.cos(mode==='level'?2.4:2.3)));
  ch.cb=0;ch.kp=0;ch.wd=0;holds.clear();ch.hold=false;ch.h=0;st='swing';stT=0;sfx.grab();if(mode==='level')hint('Caught it. Hold to swing, let go to fly')}
