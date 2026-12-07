@@ -70,6 +70,16 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Floating trampoline: bounces like the gym ones; push off it and you're into the sea
   - The beach reacts: people cheer clean entries and big landings, wince at bails and flops and scatter when you land near them, gulls take off, crabs run, sandcastles squash, umbrellas tip over, and beach balls get kicked. There's a volleyball game, a dog fetching a ball, kites, a turning big wheel, boats, a lighthouse beam at night and a bonfire in the cove after dark
 
+- **Waterpark**: Coral Drop, a tropical waterpark, 24 spots in 18 lanes facing east (each slide, board and platform is its own part a few metres from its neighbours, sharing the pool they land in). Day, sunset or night, picked on the map card. Free play only
+  - Slides (a new spot type, `slide`): you sit at the top of a fibreglass half-pipe. Tap to set off; gravity, a little water drag and rub take you down the track (`slidePath`, a Catmull-Rom through the points in `PK_TRK`, sampled every 20 cm). The lip is the track's last point: tap again in the last half second before it for the pop (up to about 4 m/s off the lip, the closer the bigger, ×1.1 on the score), then you're in the air with the speed you came off it with and flips work as ever. Ride backwards if you're set to face back
+  - Wave pool: a snack bar sun deck, the lifeguard tower, an inflatable croc and a giant donut to bounce off. The swell (`PKW`, 30 cm, 12 m apart, rolling from the wave machine at 4 m/s) is real: the water surface under you is wherever the wave is when you get there, and the inflatables ride it
+  - Little slides: one tower, a 5 m mini kicker, an 8 m kicker and an 11 m speed slide into a splash pool
+  - Dive well: 1 m and 3 m springboards, and a concrete tower with 5, 7.5 and 10 m platforms over 5 m of water
+  - Lagoon: the blob (stand on its far end; as you go a park worker lands on the other from their tower, about 9 m up and out over the water), a 20 m cliff ledge and a 28 m cliff top beside a waterfall, a palm rope swing, and a helicopter hovering over the middle: stand on its skid at 25 m, or pick the high one and it's at 45 m
+  - Volcano: a steel tower in front of a rock cone, a 15 m kicker, a 30 m near-vertical speed drop (about 88 km/h off the end) and the Volcano, a 30 m kicker that throws you 15 m high and 45 m out into the long pool
+  - Lazy river: a footbridge to drop onto the rubber rings drifting by on the current, a ring to ride, and a rock arch they float under
+  - People: sunbathers on loungers, swimmers in every pool, queues on the towers, lifeguards, someone coming down each slide now and then, people riding rings round the river. Tiki torches, pool lights and slide light strips after dark
+
 ## Menus
 
 - **Main menu**: Free play (picks up where you left off), Career, and a row of tiles (Maps, Shop, Settings) that takes up to four before wrapping, so new sections can be added without crowding it

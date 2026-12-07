@@ -491,7 +491,7 @@ const L=Array.from({length:15},()=>new V3()),W=Array.from({length:15},()=>new V3
 // pose = [hipL,hipR,kneeL,kneeR,shoulderL,shoulderR,elbowL,elbowR]
 const STAND=[.05,-.05,.08,.1,.12,.08,.25,.3],CROUCH=[1.25,1.2,2.1,2.1,-.7,-.78,.2,.25],OPEN=[.3,.28,.45,.42,1.95,1.85,.3,.3],
  TUCK=[2.35,2.3,2.55,2.55,.55,.5,.1,.1],PIKE=[2.2,2.2,.05,.05,1.35,1.3,0,0],LAYOUT=[-.18,-.14,.05,.05,3,2.95,.05,.05],
- LAND=[1.05,1,1.75,1.75,1.3,1.25,.25,.25],HEAVY=[1.6,1.55,2.4,2.4,.95,.9,.55,.55],HANG=[0,0,.15,.15,PI,PI,0,0],HANDP=[0,0,.05,.05,PI,PI,0,0];
+ LAND=[1.05,1,1.75,1.75,1.3,1.25,.25,.25],HEAVY=[1.6,1.55,2.4,2.4,.95,.9,.55,.55],HANG=[0,0,.15,.15,PI,PI,0,0],HANDP=[0,0,.05,.05,PI,PI,0,0],SEAT=[1.42,1.42,.16,.16,.75,.75,1.35,1.35];
 /* knees giving on a trampoline bed: most of the way to a landing crouch */
 const BNC=LAND.map((v,i)=>v*.6+[.05,-.05,.08,.1,.12,.08,.25,.3][i]*.4);
 /* hand targets for IKT: arms folded across the chest (waterslide style), left hand lower so the forearms stack instead of passing through each other */
@@ -920,6 +920,67 @@ function mkBeach(){const spots=[];BEACH.forEach((A,ai)=>A.spots.forEach(q=>{cons
  return{n:'Beach',kind:'beach',d:'A seaside town beach that runs out into a wild cove. Pier dives, a rope swing, a floating trampoline, sand drops, rock hops and a lighthouse high dive.',
   seed:11,areas:BEACH,b:[],spots,start:spots.findIndex(q=>q.n==='Pier rail'),dv:0,
   vars:[{k:'day',n:'Day',theme:'beachDay',pic:'maps/beach-day.jpg'},{k:'sunset',n:'Sunset',theme:'beachSunset',pic:'maps/beach-sunset.jpg'},{k:'night',n:'Night',theme:'beachNight',pic:'maps/beach-night.jpg'}]}}
+/* ---------- Coral Drop: the waterpark ----------
+   parts like the beach's, each with its own frame, all facing east. water's surface is at 0 everywhere and the decks are half a metre above it.
+   a slide's spot carries its track (pts, in the part's own x and y); the lip is the last point. lanes side by side (the slides, the boards, the
+   volcano's three) are parts of their own a few metres apart, sharing the pool they all land in */
+const PK_D=.5,PK_TRK={
+ mini:[[4.6,5.2],[7,4.6],[10,2.6],[13,1.1],[15.5,.8],[17.6,1.2],[19,1.75]],
+ kick:[[4.6,8.2],[7,7.6],[10.5,5.2],[14,2.4],[17,1],[19.5,.9],[21.5,1.5],[22.8,2.3]],
+ speed:[[4.6,11.2],[6,10.9],[8,8.8],[10,5.4],[12,2.4],[14,1],[17,.8],[20,.8],[21.4,1]],
+ v15:[[1.6,15.2],[4,14.6],[8,11.2],[12,7],[16,3.4],[20,1.4],[24,.9],[27,1.5],[29,2.7]],
+ drop:[[1.6,30.2],[3,30],[5,27.6],[7,21],[9,14],[11,7.8],[13,3.6],[16,1.4],[20,.9],[30,.8],[34,1],[35.5,1.3]],
+ volcano:[[1.6,30.2],[4,29.5],[9,25.5],[15,19],[21,12],[27,6],[32,2.6],[36,1.4],[40,1.6],[43,3],[45,4.6]]};
+const PARK=[
+ /* the wave pool: the snack bar and the lifeguard tower on the deck, the swell running from the machine at the deep end towards the shallow end */
+ {a:'Wave pool',o:[0,0],yaw:0,
+  b:[{x0:-40,x1:20,top:PK_D,k:'conc',z:[-26,26]},{x0:80,x1:96,top:PK_D,k:'conc',z:[-26,26]},
+   {x0:-16,x1:-8,top:3.4,k:'thatch',z:[-3,3]},{x0:16.6,x1:19,top:4.2,k:'tower',z:[-1.2,1.2]},
+   {x0:30,x1:36,top:.95,tramp:1,push:41,pushY:0,z:[-1.2,1.2]},{x0:46,x1:49.5,top:.8,tramp:1,push:54,pushY:0,z:[-1.75,1.75]}],
+  water:[{x0:20,x1:60,top:0,bot:-2.8,z:[-18,18],wave:1},{x0:60,x1:70,top:0,bot:-1.6,z:[-18,18],wave:1},{x0:70,x1:80,top:0,bot:-.8,z:[-18,18],wave:1}],
+  spots:[{n:'Snack bar roof',t:'edge',x:-8,y:3.4},{n:'Lifeguard tower',t:'edge',x:19,y:4.2,lbl:'into the waves'},
+   {n:'Inflatable croc',t:'tramp',x:33,y:.95,lbl:'bounce + dive'},{n:'Giant donut',t:'tramp',x:47.75,y:.8,lbl:'bounce + dive'}]},
+ /* the little slides: one tower, three lanes, a splash pool */
+ ...[['Mini kicker',5.2,'mini','small kicker'],['Kicker',8.2,'kick','kicker'],['Speed slide',11.2,'speed','fast and flat']].map(([n,h,k,lbl],i)=>({a:'Little slides',o:[0,64+i*6],yaw:0,
+  b:[{x0:-24,x1:18,top:PK_D,k:'conc',z:[-3,3]},{x0:-1,x1:4.8,top:h,bot:h-.3,k:'deck',z:[-1.6,1.6]},{x0:52,x1:70,top:PK_D,k:'conc',z:[-3,3]}],
+  water:[{x0:18,x1:52,top:0,bot:-2.6,z:[-6,6]}],
+  spots:[{n,t:'slide',x:4.6,y:h,trk:k,lbl}]})),
+ /* the dive well: two springboards, then the tower's three platforms */
+ ...[['Low board',56,1],['High board',60,3],['5 m platform',65,5],['7.5 m platform',69.5,7.5],['10 m platform',74,10]].map(([n,z,h],i)=>({a:'Dive well',o:[80,z],yaw:0,
+  b:[{x0:-14,x1:6,top:PK_D,k:'conc',z:[-2.2,2.2]},{x0:26,x1:40,top:PK_D,k:'conc',z:[-2.2,2.2]},
+   ...(i<2?[{x0:1.4,x1:6.9,top:h,bot:h-.15,k:'board',z:[-.3,.3]},{x0:1.4,x1:3,top:h-.15,k:'metal',z:[-.6,.6]}]
+    :[{x0:-4,x1:7.5,top:h,bot:h-.35,k:'conc',z:[-1.5,1.5]},{x0:-7,x1:-2.5,top:10.8,k:'conc',z:[-2.2,2.2]}])],
+  water:[{x0:6,x1:26,top:0,bot:-5,z:[-6,6]}],
+  spots:[i<2?{n,t:'spring',x:6.6,y:h,lbl:'springboard dive'}:{n,t:'edge',x:7.5,y:h,lbl:'high dive'}]})),
+ /* the lagoon: the blob off its north bank, the two cliff dives and the palm swing on its west shore, the helicopter over the middle */
+ {a:'Lagoon',o:[140,-40],yaw:0,
+  b:[{x0:-30,x1:-1,top:PK_D,k:'sand',z:[-8,8]},{x0:-4.2,x1:-1.8,top:4.6,bot:4.3,k:'deck',z:[-1.2,1.2]},{x0:0,x1:7,top:.9,k:'pad',z:[-1.3,1.3]}],
+  water:[{x0:-1,x1:80,top:0,bot:-4,z:[-30,30]}],
+  spots:[{n:'Blob',t:'spring',x:6.4,y:.9,k:1.55,blob:1,lbl:'launched off the blob'}]},
+ {a:'Lagoon',o:[132,-62],yaw:0,b:[{x0:-30,x1:0,top:20,k:'rock',z:[-6,6]}],water:[{x0:0,x1:90,top:0,bot:-6,z:[-30,30]}],
+  spots:[{n:'Cliff ledge',t:'edge',x:0,y:20,lbl:'20 m into the lagoon'}]},
+ {a:'Lagoon',o:[132,-74],yaw:0,b:[{x0:-30,x1:0,top:28,k:'rock',z:[-6,6]}],water:[{x0:0,x1:90,top:0,bot:-6,z:[-30,30]}],
+  spots:[{n:'Cliff top',t:'edge',x:0,y:28,lbl:'28 m into the lagoon'}]},
+ {a:'Lagoon',o:[148,-96],yaw:0,b:[{x0:-30,x1:0,top:2.4,k:'rock',z:[-5,5]}],water:[{x0:0,x1:70,top:0,bot:-4,z:[-30,30]}],
+  spots:[{n:'Palm swing',t:'rope',x:0,y:2.4,px:4.5,py:6.5,L:4,lbl:'swing out over the lagoon'}]},
+ {a:'Lagoon',o:[188,-68],yaw:0,b:[{x0:-1.1,x1:1.1,top:27.4,bot:25.5,k:'heli',z:[-4.5,-.65],id:'pheli'}],water:[{x0:-62,x1:52,top:0,bot:-7,z:[-30,30]}],
+  spots:[{n:'Helicopter',t:'rail',x:1.7,y:23.95,mr:'pskidR',hh:0,lbl:'25 m over the lagoon'},{n:'High helicopter',t:'rail',x:1.7,y:23.95,mr:'pskidR',hh:20,lbl:'45 m over the lagoon'}]},
+ /* the volcano: a steel tower in front of the rock, three lanes into one long pool */
+ ...[['Volcano 15 m',15.2,'v15','kicker'],['Speed drop',30.2,'drop','30 m, near vertical'],['The Volcano',30.2,'volcano','30 m kicker']].map(([n,h,k,lbl],i)=>({a:'Volcano',o:[150,-8+i*8],yaw:0,
+  b:[{x0:-6,x1:1.8,top:h,bot:h-.4,k:'deck',z:[-1.8,1.8]},{x0:-30,x1:30,top:PK_D,k:'conc',z:[-3,3]},{x0:125,x1:140,top:PK_D,k:'conc',z:[-3,3]}],
+  water:[{x0:30,x1:125,top:0,bot:-4,z:[-6,6]}],
+  spots:[{n,t:'slide',x:1.6,y:h,trk:k,lbl}]})),
+ /* the lazy river: rubber rings on the current, a footbridge over it, a rock arch they float under */
+ {a:'Lazy river',o:[0,-60],yaw:0,
+  b:[{x0:-1,x1:5,top:3,bot:2.6,k:'deck',z:[-4.5,4.5]},{x0:40,x1:45,top:5,bot:3.3,k:'rock',z:[-4.5,4.5]},
+   {x0:-30,x1:90,top:PK_D,k:'conc',z:[3,9]},{x0:-30,x1:90,top:PK_D,k:'conc',z:[-9,-3]},
+   ...[0,1,2,3,4].map(k=>({x0:-.8,x1:.8,top:.32,bot:-.15,k:'pad',z:[-.8,.8],id:'ring'+k}))],
+  water:[{x0:-30,x1:90,top:0,bot:-1.2,z:[-3,3]}],
+  spots:[{n:'River bridge',t:'edge',x:5,y:3,lbl:'drop onto a ring'},{n:'Rubber ring',t:'edge',x:.8,y:.32,mb:'ring0',lbl:'riding the current'},{n:'Rock arch',t:'edge',x:45,y:5,lbl:'over the river'}]}];
+function mkPark(){const spots=[];PARK.forEach((A,ai)=>A.spots.forEach(q=>{const s=Object.assign({},q,{a:A.a,ai});if(s.t==='rope')s.al0=ropeLean(s);if(s.trk)s.sl=slidePath(PK_TRK[s.trk]);spots.push(s)}));
+ return{n:'Waterpark',kind:'park',d:'Coral Drop, a tropical waterpark. Kicker slides that throw you into the air, a 30 m speed drop and the Volcano, springboards and a 10 m tower, a blob, cliff dives, a lazy river and a helicopter over the lagoon.',
+  seed:19,areas:PARK,b:[],spots,start:spots.findIndex(q=>q.n==='Kicker'),dv:0,
+  vars:[{k:'day',n:'Day',theme:'beachDay',pic:'maps/park-day.jpg'},{k:'sunset',n:'Sunset',theme:'beachSunset',pic:'maps/park-sunset.jpg'},{k:'night',n:'Night',theme:'beachNight',pic:'maps/park-night.jpg'}]}}
 const MAPS=[mkCity(),
  {n:'Gym',kind:'gym',d:'A gymnastics arena. Trampolines, a foam pit, vaults, uneven bars, a beam and a balcony to jump off.',room:[-9,92,30,30],seed:41,start:7,dv:1,
   vars:[{k:'day',n:'Day',theme:'gymDay',pic:'maps/gym-day.jpg'},{k:'night',n:'Night',theme:'gymNight',pic:'maps/gym-night.jpg'}],
@@ -936,7 +997,7 @@ const MAPS=[mkCity(),
    {n:'Low vault',t:'edge',x:23.2,y:1.05,lbl:'vault'},{n:'Vault',t:'edge',x:30.2,y:1.35,lbl:'vault'},{n:'High vault',t:'edge',x:37.2,y:1.8,lbl:'vault'},
    {n:'Springboard',t:'spring',x:44.6,y:.22,lbl:'big air'},{n:'Trampoline',t:'tramp',x:49.5,y:1.1,lbl:'bounce combo'},
    {n:'Low bar',t:'bar',x:61,y:.2,bx:61,by:2.5,lbl:'uneven bars'},{n:'High bar',t:'bar',x:63.4,y:.2,bx:63.4,by:3.4,lbl:'uneven bars'},
-   {n:'Beam',t:'rail',x:73.25,y:0,lbl:'balance beam'},{n:'Foam pit',t:'tramp',x:82,y:1.1,lbl:'trampoline + foam pit'}]},mkBeach(),mkStreets()];
+   {n:'Beam',t:'rail',x:73.25,y:0,lbl:'balance beam'},{n:'Foam pit',t:'tramp',x:82,y:1.1,lbl:'trampoline + foam pit'}]},mkBeach(),mkStreets(),mkPark()];
 /* saves from before the merge point at one of five maps: Rooftops, Crane yard, Skyline, Back alley, Gym. saves from the old city (city 1) point at a spot
    that isn't there any more: both start the new city from its first spot */
 if((S.city|0)<2){if(!S.city&&(S.map|0)>=4)S.map=1;else if(!S.city||(S.map|0)===0){S.map=0;S.spot=MAPS[0].start}S.city=2;save()}
@@ -978,7 +1039,7 @@ function buildWorld(lv){newWorld();CB=lv.b;FOAMB=[];const r=rng(lv.n*31+5);
 /* in the city the light sits 340 m back from you, above the tallest tower and mast, so nothing that throws a shadow on you is cut off by the shadow's near
    plane. (64 m back, a tower's shadow on the street ended where that plane sliced it, and the slice moved up and down with you as you jumped) */
 function shadowFor(m){const c=m.kind==='city',h=c?22:14;KD=c?16:1;Object.assign(key.shadow.camera,{left:-h,right:h,top:h,bottom:-h,far:c?480:80});key.shadow.bias=c?-.00014:-.0008;key.shadow.camera.updateProjectionMatrix()}
-function buildMap(m){shadowFor(m);ROPE.material.color.set(0xc9a66b);RPR=.028;if(m.kind==='gym'){buildGym(m);CR.forEach(c=>c.mat='wood')}else if(m.kind==='beach')buildBeach(m);else if(m.kind==='city')buildCity(m);warmGL()}
+function buildMap(m){shadowFor(m);ROPE.material.color.set(0xc9a66b);RPR=.028;if(m.kind==='gym'){buildGym(m);CR.forEach(c=>c.mat='wood')}else if(m.kind==='beach')buildBeach(m);else if(m.kind==='park')buildPark(m);else if(m.kind==='city')buildCity(m);warmGL()}
 /* compile every shader and upload every mesh and texture the map uses now, while it loads. left to themselves they happen the first time
    each thing comes into view, and on a phone that's a visible hitch (the big board at the Catwalk was the worst) */
 function warmGL(){try{world.updateMatrixWorld(true);R.compile(scene,cam);
@@ -1562,6 +1623,275 @@ function buildBeach(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L,3));world.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xdfe6ff,size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:.8})))}
  B.done(world);world.traverse(o=>{if(o.isMesh&&o.material===M.cloud)o.castShadow=o.receiveShadow=false})}
 
+/* ---------- Coral Drop, built ----------
+   the ground is one flat deck at 0.5 m with the pools, the river and the lagoon cut out of it, grass beyond the fence, the sea off to the north.
+   every pool is its hole's outline: tiled walls down to the floor, a white coping round the top, the water at 0 */
+function parkMats(){const B=beachMats();if(B.pk)return B.pk;const M=(c,ro,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:ro},o)),
+  rep=t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;return t},sr=rng(91);
+ const tile=rep(cTex(64,64,(g,w,h)=>{g.fillStyle='#cfeef4';g.fillRect(0,0,w,h);for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=sr()*14-7|0;g.fillStyle=`rgb(${196+v},${236+v},${244+v})`;g.fillRect(i*16+1,j*16+1,14,14)}})),
+  water=rep(cTex(128,128,(g,w,h)=>{g.fillStyle='#38c2d6';g.fillRect(0,0,w,h);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2;
+   for(let i=0;i<26;i++){const x=sr()*w,y=sr()*h,r=6+sr()*16;g.beginPath();g.ellipse(x,y,r,r*.45,sr()*3,0,PI*1.2);g.stroke()}})),
+  film=rep(cTex(32,128,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<14;i++){g.fillStyle=`rgba(255,255,255,${.25+sr()*.4})`;g.fillRect(sr()*w,sr()*h,1+sr()*2,10+sr()*30)}})),
+  deck=rep(cTex(128,128,(g,w,h)=>{g.fillStyle='#b8a07a';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const v=sr()*30|0;g.fillStyle=`rgba(${150+v},${135+v},${110+v},${sr()*.18})`;g.fillRect(sr()*w,sr()*h,1+sr()*2,1+sr()*2)}
+   g.fillStyle='rgba(90,72,50,.3)';for(let i=0;i<128;i+=64){g.fillRect(i,0,1,h);g.fillRect(0,i,w,1)}})),
+  sand=rep(cTex(128,128,(g,w,h)=>{g.fillStyle='#d6bb82';g.fillRect(0,0,w,h);for(let i=0;i<2200;i++){const v=sr()*40|0;g.fillStyle=`rgba(${170+v},${150+v},${105+v},${sr()*.35})`;g.fillRect(sr()*w,sr()*h,1,1)}}));
+ return B.pk={tile:M(0xffffff,.35,{map:tile}),water:M(0xffffff,.06,{map:water,transparent:true,opacity:.8,metalness:.15}),lagoon:M(0x2a9fb0,.08,{map:water,transparent:true,opacity:.86,metalness:.15}),
+  film:new THREE.MeshBasicMaterial({map:film,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide}),deck:M(0xffffff,.92,{map:deck}),sand:M(0xffffff,1,{map:sand}),conc:M(0xa9a59c,.85),
+  grass:M(0x5f8f3a,1),slide:M(0xffffff,.22,{vertexColors:true,metalness:.05,side:THREE.DoubleSide}),steel:M(0xe8ecef,.45,{metalness:.35}),floor:M(0x9fdbe6,.6),lfloor:M(0xd8c690,.95),
+  pad:M(0xffffff,.55,{vertexColors:true}),fibre:M(0xffffff,.35,{vertexColors:true}),tiki:Bm2(0xff9a3c)}}
+function Bm2(c){return new THREE.MeshBasicMaterial({color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.85})}
+/* the swell: 30 cm, 12 m apart, rolling east from the machine at 4 m/s, nothing right against the machine wall */
+const PKW=(x,t)=>.3*Math.sin(.5236*(x-20)-2.094*t)*clamp((x-20)/6,0,1)*clamp((82-x)/8,0,1);
+function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K==='day',ngt=K==='night',dusk=K==='sunset';setTheme(v.theme);
+ sunW=T.sun.slice();GY=-8;FOAMB=[];const BM0=beachMats(),PM=parkMats(),M=BM0,r=rng(m.seed),B=Batch(),R2=(a,b)=>a+(b-a)*r(),pick=a=>a[r()*a.length|0];
+ M.sea.color.set(T.sea);M.sea.normalMap.repeat.set(260,260);M.cloud.color.set(day?0xffffff:dusk?0xffc0a0:0x30364e);M.lamp.color.set(ngt?0xfff1cf:dusk?0xffe2b8:0xd9d4c8);
+ PM.water.color.set(ngt?0x9fefff:0xffffff);PM.water.emissive.set(ngt?0x0a5a70:0x000000);PM.lagoon.color.set(ngt?0x2a6f90:dusk?0x3a8a9a:0x2a9fb0);
+ AREAS=m.areas.map(A=>({a:A.a,o:A.o,yaw:A.yaw,b:A.b.map(b=>Object.assign({},b)),water:A.water.map(w=>Object.assign({},w)),cr:[]}));AREAS.ropes=[];for(const A of AREAS)for(const b of A.b)if(b.tramp)b.t0=b.top;
+ AG=AREAS.map(A=>{const g=new THREE.Group();g.position.set(A.o[0],0,A.o[1]);g.rotation.y=A.yaw;world.add(g);g.updateMatrixWorld(true);return g});
+ const WP=(A,x,y,z)=>areaW(A,_v.set(x,y,z),new V3()),AI=n=>AREAS[m.areas.findIndex(A=>A.spots.some(s=>s.n===n))];
+ BCH={t:0,ai:-1,ppl:[],gulls:[],crabs:[],balls:[],castles:[],umbs:[],boats:[],buoys:[],sway:[],flags:[],kites:[],fx:[],K,pop:day?1:dusk?.6:.3,gullT:3,cheerT:0,BP:Array.from({length:15},()=>new V3()),BV:Array.from({length:15},()=>new V3()),bpOn:false,owner:null,
+  park:{riders:[],inf:[],waves:null,rings:[],hh:0,heli:null,blob:null,films:[]}};const PK=BCH.park;
+ const bx=(w,h,d,mt,x,y,z,o)=>B.add(new THREE.BoxGeometry(w,h,d),mt,x,y,z,o),ub=(w,h,d,t,mt,x,y,z,o)=>B.add(ubox(w,h,d,t),mt,x,y,z,o),
+  bz=(x0,x1,y0,y1,z0,z1,mt,o)=>B.add(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),mt,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,o),
+  cy=(r0,r1,h,mt,x,y,z,o,sg)=>B.add(new THREE.CylinderGeometry(r0,r1,h,sg||10),mt,x,y,z,o),bar=(mt,ax,ay,az,qx,qy,qz,rr,o)=>B.bar(mt,ax,ay,az,qx,qy,qz,rr,o),
+  pc=c=>({c:new THREE.Color(c)}),glows=[],pools=[];let FA=null;
+ const frame=A=>{FA=A;B.frame(A)},gw=(x,y,z)=>FA?WP(FA,x,y,z):new V3(x,y,z),glow=(x,y,z)=>{const p=gw(x,y,z);glows.push(p.x,p.y,p.z)};
+ const railRun=(ax,az,qx,qz,y,mt=PM.steel,step=1.8)=>{const L=Math.hypot(qx-ax,qz-az),n=Math.max(1,Math.round(L/step));
+  for(let i=0;i<=n;i++){const t=i/n;bar(mt,lerp(ax,qx,t),y,lerp(az,qz,t),lerp(ax,qx,t),y+1.05,lerp(az,qz,t),.035)}bar(mt,ax,y+1.05,az,qx,y+1.05,qz,.04);bar(mt,ax,y+.55,az,qx,y+.55,qz,.025)};
+ const palm=(x,y,z,h,lean,ry,sd)=>{const dx=Math.sin(ry)*lean,dz=Math.cos(ry)*lean;B.add(trunkGeo([[x,y-.3,z],[x+dx*.3,y+h*.5,z+dz*.3],[x+dx,y+h,z+dz]],.26,.16),M.bark,0,0,0,{cast:1});
+  const g=new THREE.Group(),f=new THREE.Mesh(crownGeo(9,3.1,sd),M.frond);f.castShadow=true;g.add(f);g.position.copy(gw(x+dx,y+h,z+dz));world.add(g);BCH.sway.push({g,ph:r()*TAU})};
+
+ /* ---- the ground: outlines of every hole, the deck round them, grass beyond the park's fence, the sea to the north ---- */
+ const rect=(x0,x1,z0,z1)=>[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+ const LAG=[[139,-28],[139,-50],[132,-52],[132,-86],[146,-90],[148,-106],[162,-116],[204,-118],[238,-106],[246,-70],[240,-40],[216,-26],[172,-24]];
+ const SAND=[[128,-22],[150,-20],[176,-20],[220,-22],[244,-36],[252,-70],[244,-110],[206,-124],[160,-122],[140,-110],[124,-90],[124,-50]],HOLES={wave:rect(20,80,-18,18),splash:rect(18,52,58,82),well:rect(86,106,51,79),vpool:rect(180,275,-14,14),river:rect(-30,90,-63,-57)},
+  PX0=-60,PX1=300,PZ0=-128,PZ1=96;
+ {const sh=new THREE.Shape();sh.moveTo(PX0,-PZ0);sh.lineTo(PX1,-PZ0);sh.lineTo(PX1,-PZ1);sh.lineTo(PX0,-PZ1);sh.lineTo(PX0,-PZ0);
+  for(const h of [...Object.values(HOLES),SAND]){const p=new THREE.Path();h.forEach(([x,z],i)=>i?p.lineTo(x,-z):p.moveTo(x,-z));p.closePath();sh.holes.push(p)}
+  const g=new THREE.ShapeGeometry(sh).rotateX(-PI/2),uv=g.attributes.uv,P=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,P.getX(i)/4,P.getZ(i)/4);
+  B.add(g,PM.deck,0,PK_D,0);
+  /* grass outside the fence, and a ring of jungle hills; the sea out past the lagoon */
+  const gs=new THREE.Shape();gs.moveTo(-600,260);gs.lineTo(600,260);gs.lineTo(600,-600);gs.lineTo(-600,-600);gs.lineTo(-600,260);const gp=new THREE.Path();gp.moveTo(PX0,-PZ0);gp.lineTo(PX1,-PZ0);gp.lineTo(PX1,-PZ1);gp.lineTo(PX0,-PZ1);gp.closePath();gs.holes.push(gp);
+  B.add(new THREE.ShapeGeometry(gs).rotateX(-PI/2),PM.grass,0,PK_D-.02,0);
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(2600,1200).rotateX(-PI/2),M.sea);s.position.set(0,-.6,-900);world.add(s)}
+ for(let i=0;i<46;i++){const a=i/46*TAU+R2(-.05,.05),d=R2(420,520),x=120+Math.cos(a)*d,z=-20+Math.sin(a)*d;if(z<-300)continue;const s=R2(40,90);
+  B.add(new THREE.SphereGeometry(1,12,8,0,TAU,0,PI/2),pick([M.green,M.dgreen]),x,0,z,{sx:s,sy:s*R2(.35,.6),sz:s})}
+ /* a pool: tiled walls round its outline down to the floor, a coping, the floor, the water (ws = segments for a moving surface) */
+ const pool=(pts,bot,o={})=>{{let a2=0;for(let i=0;i<pts.length;i++){const [ax,az]=pts[i],[qx,qz]=pts[(i+1)%pts.length];a2+=ax*qz-qx*az}if(a2<0)pts=pts.slice().reverse()}const n=pts.length,wall=o.wall||PM.tile,flr=o.floor||PM.floor;
+  for(let i=0;i<n;i++){const [ax,az]=pts[i],[qx,qz]=pts[(i+1)%n],L=Math.hypot(qx-ax,qz-az),g=new THREE.PlaneGeometry(L,PK_D-bot),a=Math.atan2(qz-az,qx-ax);
+   uvS(g,L/2,(PK_D-bot)/2);B.add(g,wall,(ax+qx)/2,(PK_D+bot)/2,(az+qz)/2,{ry:-a});
+   if(!o.nocope){const cg=new THREE.BoxGeometry(L+.4,.08,.4);B.add(cg,o.cope||M.white,(ax+qx)/2,PK_D+.04,(az+qz)/2,{ry:-a})}}
+  const sh=new THREE.Shape();pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));
+  const fg=new THREE.ShapeGeometry(sh).rotateX(-PI/2),fu=fg.attributes.uv,fp=fg.attributes.position;for(let i=0;i<fu.count;i++)fu.setXY(i,fp.getX(i)/2,fp.getZ(i)/2);B.add(fg,flr,0,bot,0);
+  if(o.ws)return;const wg=new THREE.ShapeGeometry(sh).rotateX(-PI/2),wu=wg.attributes.uv,wp=wg.attributes.position;for(let i=0;i<wu.count;i++)wu.setXY(i,wp.getX(i)/7,wp.getZ(i)/7);
+  const wm=new THREE.Mesh(wg,o.wmat||PM.water);wm.renderOrder=1;world.add(wm)};
+ pool(HOLES.wave,-2.8,{ws:1});pool(HOLES.splash,-2.6);pool(HOLES.well,-5);pool(HOLES.vpool,-4);pool(HOLES.river,-1.2);
+ pool(LAG,-6,{wall:M.rock,floor:PM.lfloor,cope:M.rock,wmat:PM.lagoon});
+ /* the wave pool's floor shelves up to the shallow end, and its water is a live surface */
+ bz(60,70,-2.8,-1.6,-18,18,PM.floor);bz(70,80,-2.8,-.8,-18,18,PM.floor);
+ {const g=new THREE.PlaneGeometry(60,36,90,4).rotateX(-PI/2);g.translate(50,0,0);uvS(g,8,5);const wm=new THREE.Mesh(g,PM.water);wm.renderOrder=1;world.add(wm);PK.waves={m:wm,P:g.attributes.position}}
+ /* the wave machine: a blue box at the deep end with grilles, and the sand-coloured beach slope painted at the shallow end */
+ bz(16,20,PK_D,3.2,-18,18,M.paint,Object.assign({cast:1},pc(0x2f6fd8)));for(let z=-15;z<=15;z+=5)bz(19.98,20.02,-2.4,-.4,z-1.6,z+1.6,M.iron);bz(16,20,3.2,3.3,-18.1,18.1,M.white);
+
+ /* ---- slides: a fibreglass half-pipe swept along the track, a sheet of water in its bottom, white legs down to the ground or the pool floor ---- */
+ const SLC={mini:0x2f9ae0,kick:0xf2c12e,speed:0xe8414f,v15:0x27a37a,drop:0xff7a1a,volcano:0xd8392f};
+ const chute=(A,s,col,floorAt)=>{const P=s.sl,R=.62,seg=14,arc=1.9,step=2,rows=[];frame(A);
+  for(let i=0;i<P.n;i+=step){const j=Math.min(P.n-1,i),q=slideAt(P,P.S[j],{x:0,y:0,tx:1,ty:0}),nx=-q.ty,ny=q.tx,cx=q.x+nx*R,cy2=q.y+ny*R,row=[];
+   for(let k=0;k<=seg;k++){const f=-arc+2*arc*k/seg;row.push([cx-R*Math.cos(f)*nx,cy2-R*Math.cos(f)*ny,R*Math.sin(f)])}rows.push(row);if(j===P.n-1)break}
+  const pos=[],idx=[],cols=[],c=new THREE.Color(col),w=new THREE.Color(0xffffff);rows.forEach((row,i)=>row.forEach(([x,y,z],k)=>{pos.push(x,y,z);const e=k===0||k===seg?w:c;cols.push(e.r,e.g,e.b)}));
+  for(let i=0;i<rows.length-1;i++)for(let k=0;k<seg;k++){const a=i*(seg+1)+k,b=a+seg+1;idx.push(a,b,a+1,a+1,b,b+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.setIndex(idx);g.computeVertexNormals();
+  B.add(g,PM.slide,0,0,0,{cast:1});
+  /* the water sheet */
+  {const pp=[],ii=[],uu=[];rows.forEach((row,i)=>{const q=slideAt(P,Math.min(P.L,i*step*.2),{x:0,y:0,tx:1,ty:0});for(const zz of [-.3,.3]){pp.push(q.x-q.ty*.02,q.y+q.tx*.02,zz);uu.push(zz>0?1:0,i*step*.2/1.5)}if(i)ii.push((i-1)*2,i*2,(i-1)*2+1,(i-1)*2+1,i*2,i*2+1)});
+   const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(uu,2));fg.setIndex(ii);
+   const fm=new THREE.Mesh(fg,PM.film);fm.renderOrder=2;AG[AREAS.indexOf(A)].add(fm)}
+  /* legs every 3.5 m where it's off the ground, braced across */
+  for(let u=1.5;u<P.L-1;u+=5){const q=slideAt(P,u,{x:0,y:0,tx:1,ty:0}),fy=floorAt(q.x);if(q.y-fy<1.2)continue;for(const zz of [-.55,.55])bar(PM.steel,q.x,fy,zz,q.x,q.y-.05,zz,.07,{cast:1});bar(PM.steel,q.x,q.y-.25,-.55,q.x,q.y-.25,.55,.05)}
+  if(!day)for(let u=0;u<P.L;u+=2.4){const q=slideAt(P,u,{x:0,y:0,tx:1,ty:0});glow(q.x-q.ty*1.2,q.y+q.tx*1.2,.68*(u%4.8<2.4?1:-1))}
+  frame(null)};
+ /* little slides: the tower (steel, three decks, stairs up the back, a canopy), its chutes */
+ {const L3=[0,1,2].map(i=>AI(['Mini kicker','Kicker','Speed slide'][i])),A0=L3[0],H=[5.2,8.2,11.2];frame(A0);
+  for(const [x,z] of [[-1,-3],[-1,3],[-1,9],[-1,15],[4.8,-3],[4.8,15]])cy(.16,.16,11.6,PM.steel,x,PK_D+5.8,z,{cast:1},8);
+  H.forEach((h,i)=>{const z=i*6;bz(-1.2,5,h-.3,h,z-1.8,z+1.8,M.plank,{cast:1});railRun(-1,z-1.7,4.6,z-1.7,h);railRun(-1,z+1.7,4.6,z+1.7,h)});
+
+  /* the stairs: one straight flight per deck up the west side */
+  H.forEach((h,i)=>{const z=i*6,n=Math.round(h/.2),x0=-12+i*1.2;for(let k=0;k<n;k++){const t=k/n;bz(x0+t*(-1.2-x0),x0+(k+1)/n*(-1.2-x0),PK_D+t*(h-PK_D)-.05,PK_D+t*(h-PK_D)+.05,z-.7,z+.7,M.plank)}
+   bar(PM.steel,x0,PK_D+1,z-.75,-1.2,h+1,z-.75,.03);bar(PM.steel,x0,PK_D+1,z+.75,-1.2,h+1,z+.75,.03)});
+  frame(null);
+  for(const A of L3){const s=m.spots.find(q=>q.ai===AREAS.indexOf(A));chute(A,s,SLC[s.trk],x=>x>18&&x<52?-2.6:PK_D)}
+  /* the splash pool's lane ropes */
+  frame(A0);for(const z of [3,9])for(let x=19;x<51;x+=.5)B.add(new THREE.SphereGeometry(.09,6,4),M.paint,x,.04,z,pc(x%2<1?0xd8392f:0xffffff));frame(null)}
+ /* the volcano: a rock cone behind, a steel tower in front with decks at 15 and 30 m, the three chutes into the long pool */
+ {const V3_=[0,1,2].map(i=>AI(['Volcano 15 m','Speed drop','The Volcano'][i])),A0=V3_[1];
+  {const g=new THREE.CylinderGeometry(4.5,21,27,22,6,true),P=g.attributes.position,c=new Float32Array(P.count*3),q=rng(5);for(let i=0;i<P.count;i++){const y=P.getY(i),k=(y+13.5)/27,n=q()*.12;
+    if(k>.05&&k<.98){const a=Math.atan2(P.getZ(i),P.getX(i)),rr=Math.hypot(P.getX(i),P.getZ(i))*(1+.08*Math.sin(a*5+k*7)+.05*(q()-.5));P.setX(i,Math.cos(a)*rr);P.setZ(i,Math.sin(a)*rr)}
+    const tone=k>.86?[.32+n,.22+n,.18+n]:[.42+n,.36+n,.3+n];c.set(tone,i*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();
+   B.add(g,M.rock,128,PK_D+13.5,0,{cast:1});B.add(new THREE.CylinderGeometry(4.4,4.4,.3,18),Bm2(ngt?0xff5a1a:0xff8a3c),128,PK_D+26.2,0)}
+  frame(A0);for(const x of [-6,1.6])for(const z of [-10,-2,6,10])cy(.22,.22,30,PM.steel,x,PK_D+15,z,{cast:1},8);
+  bz(-6.4,2,29.8,30.2,-10,10,M.plank,{cast:1});bz(-6.4,2,14.8,15.2,-10.2,-5.8,M.plank,{cast:1});
+  for(const z of [-10,10])railRun(-6.2,z,1.8,z,30.2);railRun(-6.2,-10,-6.2,10,30.2);railRun(-6.2,-10.1,1.8,-10.1,15.2);
+  for(const s of [-1,1])for(let y=4;y<30;y+=5.2)bar(PM.steel,-6,y,s*10,1.6,y+5,s*10,.05);
+  /* the stair tower behind, round and round */
+  {const cx=-10.5;cy(.3,.3,30.4,PM.steel,cx,PK_D+15,0,{cast:1});for(let k=0;k<150;k++){const a=k*.42,y=PK_D+k*.198;bx(1.4,.06,.5,M.plank,cx+Math.cos(a)*1.1,y,Math.sin(a)*1.1,{ry:-a})}
+   bz(cx-.6,-6.4,29.8,30.2,-.8,.8,M.plank)}
+  bz(-6.4,-5.6,30.2,31.4,-10,10,M.paint,Object.assign({cast:1},pc(0xd8392f)));
+  frame(null);for(const A of V3_){const s=m.spots.find(q=>q.ai===AREAS.indexOf(A));chute(A,s,SLC[s.trk],x=>x>30&&x<125?-4:PK_D)}
+  frame(A0);for(const z of [-4,4])for(let x=31;x<124;x+=.5)B.add(new THREE.SphereGeometry(.09,6,4),M.paint,x,.04,z,pc(x%2<1?0xf2c12e:0x2f6fd8));frame(null);
+}
+ /* ---- the dive well: a concrete tower with three platforms, two springboards on stands; the boards bend a little ---- */
+ {const Ls=['Low board','High board','5 m platform','7.5 m platform','10 m platform'].map(AI);
+  frame(Ls[3]);bz(-7,-2.5,PK_D,10.8,-6.5,6.5,PM.conc,{cast:1});
+  for(let k=0;k<52;k++){const y=PK_D+k*.19;bz(-13+k*.12,-12.6+k*.12,y-.05,y+.05,-6.4,-5.2,PM.conc)}frame(null);
+  Ls.forEach((A,i)=>{frame(A);const h=[1,3,5,7.5,10][i];
+   if(i<2){bx(5.5,.14,.6,M.white,4.15,h-.07,0,{cast:1});bx(.4,.25,.7,M.paint,4.6,h-.28,0,pc(0x2f6fd8));bz(1.4,3,PK_D,h-.15,-.6,.6,M.paint,Object.assign({cast:1},pc(0x2f6fd8)));
+    if(i===1){for(const s of [-1,1])railRun(1.4,s*.75,3.2,s*.75,h-.15,PM.steel,.9);for(let k=0;k<12;k++)bz(-.2+k*.13,.1+k*.13,PK_D+k*.21,PK_D+k*.21+.05,-.4,.4,PM.steel)}}
+   else{bz(-2.5,7.5,h-.35,h,-1.5,1.5,PM.conc,{cast:1});bz(7.48,7.52,h-.32,h-.02,-1.48,1.48,M.white);for(const s of [-1,1])railRun(-2.4,s*1.42,6.4,s*1.42,h);
+    B.add(new THREE.PlaneGeometry(1.2,.4),new THREE.MeshBasicMaterial({map:cTex(96,32,(g,w,hh)=>{g.fillStyle='#1c1c22';g.fillRect(0,0,w,hh);g.fillStyle='#fff';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText(h+' m',w/2,24)},1)}),7.53,h-.18,0,{ry:PI/2})}
+   frame(null)})}
+ /* ---- the wave pool's deck: the snack bar, the lifeguard tower, the inflatables ---- */
+ {const A=AI('Snack bar roof');frame(A);
+  ub(8,2.75,6,1.2,M.plank,-12,PK_D+1.375,0,{cast:1});bz(-16.2,-7.8,3.25,3.4,-3.2,3.2,M.dwood,{cast:1});railRun(-16,-3.1,-8.2,-3.1,3.4,M.dwood,1.6);railRun(-16,3.1,-8.2,3.1,3.4,M.dwood,1.6);
+  bar(M.dwood,-13,3.4,0,-13,5.6,0,.06);B.add(new THREE.ConeGeometry(2.2,1,9,1,true),M.thatch,-13,5.5,0,{cast:1});bz(-8.02,-7.98,PK_D+.9,PK_D+2,-2.4,2.4,M.black);for(const z of [-2,0,2])cy(.25,.25,.06,M.paint,-7.4,PK_D+1.05,z,pc(0xd8392f));
+  B.add(new THREE.PlaneGeometry(4,.7),new THREE.MeshBasicMaterial({map:cTex(256,48,(g,w,h)=>{g.fillStyle='#ff7a1a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='900 34px sans-serif';g.textAlign='center';g.fillText('TIKI SNACKS',w/2,37)},1)}),-7.95,PK_D+2.45,0,{ry:PI/2});
+  /* lifeguard tower */
+  for(const x of [16.8,18.8])for(const z of [-1,1])bar(M.white,x,PK_D,z,x,3.94,z,.07,{cast:1});bz(16.6,19,3.95,4.2,-1.2,1.2,M.plank,{cast:1});
+  bar(M.white,17.8,4.2,0,17.8,6.6,0,.04);B.add(new THREE.ConeGeometry(1.5,.5,8,1,true),M.sR,17.8,6.5,0,{cast:1});for(let k=0;k<9;k++)bz(15.6-k*.12,16,PK_D+k*.4,PK_D+k*.4+.05,-.4,.4,M.white);
+  /* inflatables: a green croc and a pink donut, tethered */
+  const croc=new THREE.Group(),cm2=(geo,c,x,y,z,o={})=>{const mm=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c,roughness:.35}));mm.position.set(x,y,z);if(o.ry)mm.rotation.y=o.ry;if(o.rz)mm.rotation.z=o.rz;mm.castShadow=true;croc.add(mm);return mm};
+  cm2(new THREE.CapsuleGeometry(1,4,6,12).rotateZ(PI/2),0x3ab04a,0,0,0);cm2(new THREE.SphereGeometry(.75,12,8).scale(1.4,.7,1),0x3ab04a,3.2,.2,0);for(const s of [-1,1])cm2(new THREE.SphereGeometry(.22,8,6),0xffffff,3,.75,s*.35);
+  for(let k=0;k<5;k++)cm2(new THREE.ConeGeometry(.18,.4,5),0x2a8a3a,-1.8+k*.8,.95,0);croc.position.copy(WP(A,33,-.05,0));croc.rotation.y=A.yaw;world.add(croc);
+  const don=new THREE.Mesh(new THREE.TorusGeometry(1.2,.6,12,24).rotateX(PI/2),new THREE.MeshStandardMaterial({color:0xff8ab0,roughness:.35}));don.castShadow=true;don.position.copy(WP(A,47.75,.2,0));world.add(don);
+  for(let k=0;k<14;k++){const a=k/14*TAU;const s=new THREE.Mesh(new THREE.BoxGeometry(.25,.05,.08),new THREE.MeshStandardMaterial({color:pick([0xffffff,0xf2c12e,0x2f9ae0,0x3ab04a])}));s.position.set(Math.cos(a)*1.2,.6,Math.sin(a)*1.2);s.rotation.y=-a+r();don.add(s)}
+  PK.inf=[{g:croc,y:-.05,x:33,ph:0},{g:don,y:.2,x:47.75,ph:1.3}];frame(null)}
+ /* ---- the lagoon: sand round its north bank, the cliffs on the west shore with the waterfall, palms, the blob and its jumping tower ---- */
+ {const sh=new THREE.Shape(),pts=SAND;
+  pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const hp=new THREE.Path();LAG.forEach(([x,z],i)=>i?hp.lineTo(x,-z):hp.moveTo(x,-z));hp.closePath();sh.holes.push(hp);
+  const g=new THREE.ShapeGeometry(sh).rotateX(-PI/2),uv=g.attributes.uv,P=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,P.getX(i)/4,P.getZ(i)/4);B.add(g,PM.sand,0,PK_D,0)}
+ /* the cliffs: a stack of rough blocks, flat on top at 20 and at 28 m where you stand, the face straight down to the water */
+ {const blk=(x0,x1,z0,z1,y0,y1,seed)=>{const q=rng(seed),g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0,4,Math.max(2,Math.round((y1-y0)/3)),4),P=g.attributes.position,c=new Float32Array(P.count*3);
+   for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),top=y>(y1-y0)/2-.01,face=x>(x1-x0)/2-.01;if(!top&&!face){P.setX(i,x*(1+.05*q()));P.setZ(i,z*(1+.06*q()))}else if(!top&&face&&Math.abs(z)<(z1-z0)/2-.1)P.setX(i,x-q()*.25);
+    const v=.5+q()*.14;c.set([v*1.08,v*.9,v*.72],i*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();B.add(g,M.rock,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,{cast:1});
+   /* scrub and the odd palm on top, kept off the two you stand on */const st=y1===20||y1===28;for(let i=0;i<(st?5:9);i++){const x=lerp(x0+1,st?x0+(x1-x0)*.55:x1-1,q()),z=lerp(z0+1,z1-1,q()),s=.6+q()*1.1;B.add(new THREE.IcosahedronGeometry(s,0),q()<.5?M.green:M.dgreen,x,y1+s*.4,z,{sy:.7,cast:1})}
+   if(!st&&q()<.8)palm(lerp(x0+2,x1-2,q()),y1,lerp(z0+1,z1-1,q()),5+q()*2,1,q()*6,seed)};
+  blk(104,132,-68,-56,-6,20,3);blk(102,132,-80,-68,-6,28,4);blk(100,128,-90,-80,-6,24,5);blk(106,130,-56,-50,-6,12,6);blk(96,120,-100,-90,-6,14,7);blk(96,104,-80,-56,20,34,8);
+  /* the waterfall off the high top, beside where you stand */
+  const fA=AI('Cliff top');frame(fA);const fg=new THREE.PlaneGeometry(4,28.3,1,8);fg.translate(0,14.15,0);const fm=new THREE.Mesh(fg,M.fall);fm.position.copy(WP(fA,.35,-.3,-4.6));fm.rotation.y=fA.yaw+PI/2;fm.renderOrder=3;world.add(fm);
+  BCH.fx.push({w:WP(fA,1.5,.2,-4.6),k:3});frame(null);
+  /* the cliff tops: a rope fence along the back, a flag */
+  for(const n of ['Cliff ledge','Cliff top']){const A=AI(n),y=n==='Cliff top'?28:20;frame(A);for(let x=-10;x<=-1;x+=1.5)bar(M.dwood,x,y,-4,x,y+1,-4,.05);bar(M.rope,-10,y+.9,-4,-1,y+.9,-4,.025);
+   bar(PM.steel,-2,y,3.5,-2,y+4,3.5,.04);B.add(new THREE.PlaneGeometry(1.2,.7),M.flag,-2.6,y+3.6,3.5,pc(n==='Cliff top'?0xd8392f:0xf2c12e));frame(null)}}
+ /* the palm swing: a palm leaning out over the water from the rock, the rope off its crown */
+ {const A=AI('Palm swing');frame(A);B.add(trunkGeo([[-1.6,2.2,-.8],[1,4.8,-.6],[4.5,7.1,-.4]],.32,.2),M.bark,0,0,0,{cast:1});
+  const g=new THREE.Group(),f=new THREE.Mesh(crownGeo(10,3.4,9),M.frond);f.castShadow=true;g.add(f);g.position.copy(WP(A,4.7,7.2,-.4));world.add(g);BCH.sway.push({g,ph:1});
+  const s=m.spots.find(q=>q.t==='rope'),rg=new THREE.Group(),rr=new THREE.Mesh(cylG,M.rope),kn=new THREE.Mesh(sphG,M.rope);rr.scale.set(.028,s.L,.028);rr.position.y=-s.L/2;kn.scale.setScalar(.07);kn.position.y=-s.L;rr.castShadow=true;rg.add(rr,kn);
+  rg.position.set(s.px,s.py,0);AG[s.ai].add(rg);AREAS.ropes.push({m:rg,s});BCH.sway.push({g:rg,ph:2,rope:1});frame(null)}
+ /* the blob: a long blue pillow, the jumping tower behind it */
+ {const A=AI('Blob');frame(A);const bm=new THREE.Mesh(new THREE.CapsuleGeometry(1.15,5.2,8,16).rotateZ(PI/2).scale(1,.55,1),new THREE.MeshStandardMaterial({color:0x2f6fd8,roughness:.3}));
+  bm.position.copy(WP(A,3.5,.32,0));bm.rotation.y=A.yaw;bm.castShadow=true;world.add(bm);
+  const st2=new THREE.Mesh(new THREE.BoxGeometry(5.5,.05,1.4),new THREE.MeshStandardMaterial({color:0xf2c12e,roughness:.4}));st2.position.y=.62;bm.add(st2);
+  for(const x of [-4.1,-1.9])for(const z of [-1.1,1.1])bar(M.dwood,x,-2,z,x,4.3,z,.12,{cast:1});bz(-4.2,-1.8,4.3,4.6,-1.2,1.2,M.plank,{cast:1});railRun(-4.1,-1.15,-1.9,-1.15,4.6,M.dwood,1);railRun(-4.1,1.15,-1.9,1.15,4.6,M.dwood,1);
+  for(let k=0;k<12;k++)bz(-6.4+k*.16,-6+k*.16,PK_D+k*.33,PK_D+k*.33+.05,-.4,.4,M.plank);
+  PK.blob={m:bm,sq:0};frame(null)}
+ /* palms round the lagoon and along the paths */
+ for(const [x,z,h] of [[136,-26,8],[150,-22,9],[168,-21,7.5],[212,-24,8.5],[236,-34,9],[248,-60,8],[246,-96,9.5],[214,-120,8],[176,-120,7],[150,-112,8.5],[128,-96,7],[-34,-20,8],[-34,20,9],[90,20,8],[90,-22,7.5],[-26,56,8],[60,56,9],[110,50,8],[110,84,7],[-20,88,8.5],[64,88,7.5],[176,22,8],[260,20,9],[260,-20,8]])
+  palm(x,PK_D,z,h,R2(.6,1.6),R2(0,TAU),r()*100|0);
+ /* ---- the lazy river: tunnels at both ends, the footbridge, the rock arch, the rings ---- */
+ {const A=AI('River bridge');frame(A);
+  for(const [x0,x1] of [[-38,-30],[90,98]]){const g=new THREE.SphereGeometry(1,10,8,0,TAU,0,PI/2);B.add(g,M.rock,(x0+x1)/2,PK_D-.2,0,{sx:6,sy:4.5,sz:6,cast:1})}
+  bz(-1,5,2.6,3,-4.5,4.5,M.plank,{cast:1});for(const s of [-1,1])railRun(-.9,s*4.4,4.9,s*4.4,3,M.dwood,1.5);for(const x of [-.8,4.8])for(const s of [-1,1])bar(M.dwood,x,PK_D,s*3.4,x,2.6,s*3.4,.12);
+  for(const s of [-1,1])for(let k=0;k<9;k++)bz(-1,5,PK_D+k*.27,PK_D+k*.27+.06,s*(4.5+(8-k)*.25)-.13,s*(4.5+(8-k)*.25)+.13,M.plank);
+  {const q=rng(31);for(const [x0,x1,z0,z1,y0,y1] of [[40,45,-6.5,-3,-1.2,5],[40,45,3,6.5,-1.2,5],[40,45,-4.5,4.5,3.3,5]]){const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0,3,3,3),P=g.attributes.position,c=new Float32Array(P.count*3);
+    for(let i=0;i<P.count;i++){P.setX(i,P.getX(i)*(1+.08*(q()-.5)));P.setZ(i,P.getZ(i)*(1+.08*(q()-.5)));const v=.45+q()*.12;c.set([v,v*.92,v*.84],i*3)}g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();B.add(g,M.rock,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,{cast:1})}}
+  frame(null);
+  const rm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.45,vertexColors:true});
+  for(let k=0;k<5;k++){const g=new THREE.Group(),rg=new THREE.TorusGeometry(.62,.25,10,20).rotateX(PI/2),n=rg.attributes.position.count,c=new Float32Array(n*3),cc=new THREE.Color(pick([0xf2c12e,0xd8392f,0x2f9ae0,0x27a37a,0xff8ab0]));
+   for(let i=0;i<n;i++)c.set([cc.r,cc.g,cc.b],i*3);rg.setAttribute('color',new THREE.BufferAttribute(c,3));const mm=new THREE.Mesh(rg,rm);mm.position.y=.12;mm.castShadow=true;g.add(mm);AG[AREAS.indexOf(A)].add(g);PK.rings.push({g,k})}}
+ /* ---- the helicopter, hovering over the lagoon: the City's, red and white ---- */
+ {const A=AI('Helicopter'),hc=new V3(0,26.45,0),g=new THREE.Group(),L=[],RED=0xd8392f,WH=0xf4f2ee,DK=0x2a2c30,P2=(geo,c,x,y,z)=>L.push([geo.translate(x,y,z),c]);
+  P2(new THREE.SphereGeometry(1,18,12).scale(1.05,.92,1.85),RED,0,0,0);P2(new THREE.SphereGeometry(1,18,8,0,TAU,PI*.55,PI*.45).scale(1.06,.93,1.86),WH,0,0,0);
+  P2(new THREE.BoxGeometry(1,.5,1.5),RED,0,.95,-.5);P2(new THREE.CylinderGeometry(.24,.12,5.2,10).rotateX(PI/2),RED,0,.3,-4.1);P2(new THREE.BoxGeometry(.08,1.3,.8),RED,0,.85,-6.4);P2(new THREE.BoxGeometry(1.5,.06,.45),WH,0,.3,-5.9);
+  P2(new THREE.CylinderGeometry(.07,.07,.5,8),DK,0,1.4,-.1);
+  for(const sx of [-1,1]){for(const sz of [-.9,.6]){const a=new V3(sx*.7,-.75,sz),b=new V3(sx*1.45,-1.45,sz),d=b.clone().sub(a),l=d.length();const geo=new THREE.CylinderGeometry(.04,.04,l,6);geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP,d.normalize()));P2(geo,DK,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2)}
+   P2(new THREE.CylinderGeometry(.045,.045,4.6,8).rotateX(PI/2),DK,sx*1.45,-1.45,.7);P2(new THREE.CylinderGeometry(.045,.045,.5,8).rotateX(PI/2+.7),DK,sx*1.45,-1.32,3.15)}
+  const gl2=L.map(([geo,c])=>{geo=geo.index?geo.toNonIndexed():geo;const n=geo.attributes.position.count,a=new Float32Array(n*3),cc=new THREE.Color(c);for(let i=0;i<n;i++)a.set([cc.r,cc.g,cc.b],i*3);geo.setAttribute('color',new THREE.BufferAttribute(a,3));return geo});
+  const body=new THREE.Mesh(mergeG(gl2),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.45,vertexColors:true,metalness:.25}));body.castShadow=true;g.add(body);
+  const rot=new THREE.Group();for(let k=0;k<2;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(9,.04,.28),M.bed);b.rotation.y=k*PI/2;b.castShadow=true;rot.add(b)}rot.position.set(0,1.68,-.1);g.add(rot);
+  const tr=new THREE.Group();for(let k=0;k<2;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.04,1.3,.1),M.bed);b.rotation.x=k*PI/2;tr.add(b)}tr.position.set(.12,.9,-6.6);g.add(tr);
+  {const f=new THREE.Group();f.position.z=-2.3;while(g.children.length)f.add(g.children[0]);g.add(f)}
+  g.position.copy(hc);AG[AREAS.indexOf(A)].add(g);PK.heli={g,rot,tr,hc};
+  A.cr.push({x:-1.45,y:25,r:.045,grab:true,id:'pskidL'},{x:1.45,y:25,r:.045,grab:true,id:'pskidR'});for(const c of A.cr){c.bx=c.x;c.by=c.y;c.mv=1}}
+ /* ---- around the pools: loungers, parasols, the entrance arch, lamps, tiki torches ---- */
+ const lounger=(x,z,ry,c)=>{const o=pc(c);B.add(new THREE.BoxGeometry(1.9,.08,.65),M.paint,x,PK_D+.38,z,Object.assign({ry},o));const cs=Math.cos(ry),sn=Math.sin(ry);
+  B.add(new THREE.BoxGeometry(.7,.08,.65),M.paint,x+cs*.95,PK_D+.6,z-sn*.95,Object.assign({ry,rz:.6},o));for(const d of [-.8,.8])for(const e of [-.28,.28])bar(M.white,x+cs*d-sn*e,PK_D,z-sn*d-cs*e,x+cs*d-sn*e,PK_D+.36,z-sn*d-cs*e,.02)};
+ const parasol=(x,z,mt)=>{bar(M.white,x,PK_D,z,x,PK_D+2.4,z,.035);B.add(new THREE.ConeGeometry(1.5,.5,8,1,true),mt,x,PK_D+2.3,z,{cast:1,ry:r()})};
+ const SPOTS=[];for(const [x0,x1,z0,z1,n] of [[-36,14,-24,-20,10],[-36,14,20,24,10],[22,78,-24,-20,10],[22,78,20,24,10],[-20,16,52,56,7],[20,50,84,90,7],[150,240,-20,-16,9],[176,268,16,22,10]])
+  for(let i=0;i<n;i++){const x=x0+(x1-x0)*(i+.5)/n,z=R2(z0,z1);SPOTS.push([x,z]);const ry=z0>0?PI/2:-PI/2;lounger(x,z,ry,pick([0xffffff,0x2f9ae0,0xf2c12e,0xff8ab0]));if(i%2)parasol(x+.9,z+(z0>0?-.4:.4),pick([M.sR,M.sB,M.sY,M.sG]))}
+ /* the entrance: an arch with the park's name, out on the west side */
+ {const x=-50,z=0;for(const s of [-1,1]){ub(1.2,7,1.2,1.2,M.rock,x,PK_D+3.5,s*5,{cast:1})}bz(x-.7,x+.7,PK_D+6.4,PK_D+8,-6,6,M.paint,Object.assign({cast:1},pc(0x27a37a)));
+  B.add(new THREE.PlaneGeometry(11,1.4),new THREE.MeshBasicMaterial({map:cTex(512,64,(g,w,h)=>{g.fillStyle='#27a37a';g.fillRect(0,0,w,h);g.fillStyle='#ffe066';g.font='900 46px sans-serif';g.textAlign='center';g.fillText('CORAL DROP WATERPARK',w/2,48)},1)}),x+.72,PK_D+7.2,0,{ry:PI/2});
+  palm(x,PK_D,-8,7,1,1,3);palm(x,PK_D,8,7.5,1,2,4)}
+ /* tiki torches by the paths, lit after dusk */
+ for(const [x,z] of [[-38,-10],[-38,10],[14,-26],[14,26],[86,-26],[86,26],[-22,48],[60,48],[112,44],[112,86],[130,-20],[250,-20],[176,-16],[-30,-50],[60,-50],[100,-62]]){
+  bar(M.dwood,x,PK_D,z,x,PK_D+1.9,z,.05,{cast:1});cy(.12,.09,.25,M.dwood,x,PK_D+2,z);if(!day){glow(x,PK_D+2.35,z);pools.push(new V3(x,PK_D,z))}}
+ /* ---- people: sunbathers, swimmers, people in the queues and on the decks, lifeguards, riders coming down the slides, rings on the river ---- */
+ const rq=rng(m.seed*7+(day?1:dusk?2:3)),pq=a=>a[rq()*a.length|0],SK=[0xf1c9a5,0xe0ac80,0xc68a5e,0x9a6440,0x6e4428,0xf6d8bf],HR=[0x2a1d14,0x4a3020,0x8a5a2a,0xd8b060,0x1a1a1a,0xb0b0b0,0xa04020],
+  CL=[0xd8392f,0x2f6fd8,0xf2c12e,0x27a37a,0xff8ab0,0xffffff,0x1c1c22,0xff7a1a,0x8b5cff,0x3dc0d0];
+ const P=(x,y,z,ry,pose,o={})=>{if(!o.keep&&rq()>BCH.pop)return null;const sk=pq(SK),p=Object.assign({x,y,z,ry,ry0:ry,pose,pose0:pose,s:o.kid?.64:.9+rq()*.16,ph:rq()*TAU,cS:sk,cH:pq(HR),
+   cT:rq()<.45?sk:pq(CL),cB:pq(CL),h:0,ox:0,oz:0,vx:0,vz:0,re:null,u:rq(),dir:rq()<.5?1:-1,spd:.9+rq()*.5,bch:true},o);BCH.ppl.push(p);return p},
+  PL=(A,x,y,z,ry,pose,o)=>{const w=WP(A,x,y,z);return P(w.x,w.y,w.z,ry+A.yaw,pose,o)};
+ SPOTS.forEach(([x,z],i)=>{if(rq()<.55)P(x,PK_D+.42,z,z>0?PI/2:-PI/2,'lie')});
+ for(const [x0,x1,z0,z1,n] of [[24,78,-16,16,16],[20,50,60,80,7],[88,104,52,78,4],[185,270,-12,12,6],[150,235,-110,-30,12],[-28,88,-62.5,-57.5,4]])
+  for(let i=0;i<n;i++)P(R2(x0,x1),0,R2(z0,z1),R2(0,TAU),rq()<.5?'swim':'tread');
+ for(const [ax,az,qx,qz] of [[-48,-2,-30,-2],[-36,-28,90,-28],[-36,28,90,28],[96,-24,96,40],[-30,48,70,48],[0,94,70,94],[110,-22,250,-22],[100,-50,100,-20],[-30,-52,90,-52]])
+  P(ax,PK_D,az,0,'walk',{path:[ax,az,qx,qz],bch:false});
+ if(!ngt){PL(AI('Lifeguard tower'),17.8,4.2,-.5,PI/2,'stand',{keep:1,guard:1});P(16.5,PK_D,-27,PI,'stand',{keep:1,guard:1})}
+ /* queues: on the little slides' stairs and the volcano tower's decks; someone on the 5 m platform */
+ {const A=AI('Kicker');for(const x of [-9,-7,-5])PL(A,x,PK_D+(x+10.8)/9.6*7.7,0,PI/2,'stand');PL(AI('Speed slide'),-1,11.2,1,PI/2,'stand');PL(AI('Mini kicker'),.5,5.2,-1,PI/2,'stand',{kid:1});
+  PL(AI('The Volcano'),-4.5,30.2,-1.2,PI/2,'stand');PL(AI('The Volcano'),-5.6,30.2,-.4,PI/2,'stand');PL(AI('Volcano 15 m'),-3,15.2,1,PI/2,'stand');
+  PL(AI('5 m platform'),-1.5,5,1,PI/2,'stand');{const A=AI('Blob'),bp=PL(A,-3,4.6,.4,PI/2,'stand',{keep:1});if(bp)PK.jumper={p:bp,a:WP(A,-3,4.6,.4),c:WP(A,.9,.85,.2),t:9}}PL(AI('Cliff top'),-6,28,1.5,PI/2,'sit');PL(AI('Cliff ledge'),-4,20,-1.5,PI/2,'stand')}
+ /* riders: someone coming down each slide now and then, out of sight between goes */
+ for(const n of ['Mini kicker','Kicker','Speed slide','Volcano 15 m','Speed drop','The Volcano']){const A=AI(n),s=m.spots.find(q=>q.n===n),p=P(0,0,0,0,'sitH',{keep:1,h:.05,fix:1});if(p)PK.riders.push({p,A,sl:s.sl,T:R2(4,14),ph:R2(0,8)})}
+ /* ring riders on the river */
+ for(let k=1;k<5;k++){if(rq()<.25)continue;const p=P(0,0,0,0,'sitH',{keep:1,h:.12,fix:1});if(p)PK.rings[k].p=p}
+ pplInit(world);critInit(world);
+ /* ---- movers: the wave pool's surface (and its physics, where you are), the rings, the helicopter ---- */
+ for(const A of AREAS)for(const b of A.b)if(b.id){b.mv=1;b.bx0=b.x0;b.bx1=b.x1;b.btop=b.top;b.bbot=b.bot}
+ const byId=(A,id)=>A.b.find(b=>b.id===id),RA=AI('River bridge'),HA=AI('Helicopter'),WA=AI('Snack bar roof');
+ BCH.dyn=[
+  {f:(t,o)=>o.set(0,0,0),bx:[],cr:[],upd:t=>{const x=curArea===AREAS.indexOf(WA)?(st==='crash'?rp[2].x:st==='air'||st==='dive'?ch.P.x:W[2].x):-99;for(const w of WA.water)w.top=PKW(x,t)}},
+  ...[0,1,2,3,4].map(k=>({f:(t,o)=>o.set(((t*.9+k*17.2)%86+86)%86-10,.035*Math.sin(t*1.3+k),0),bx:[byId(RA,'ring'+k)],cr:[],g:PK.rings[k].g,gx:0,gy:0,gz:0})),
+  {f:(t,o)=>o.set(.6*Math.sin(.5*t)+.2*Math.sin(1.3*t),PK.hh+1.2*Math.sin(.4*t+1)+.12*Math.sin(2.1*t),0),bx:[byId(HA,'pheli')],cr:HA.cr,g:PK.heli.g,gx:0,gy:26.45,gz:0,
+   upd:(t,d)=>{const th=-d.vx*.07;PK.heli.g.rotation.z=th;PK.heli.g.rotation.x=.03+d.vy*.02;const c=Math.cos(th),s=Math.sin(th);for(const r2 of d.cr){const rx=r2.bx-d.gx,ry=r2.by-d.gy;r2.x=d.gx+d.ox+rx*c-ry*s;r2.y=d.gy+d.oy+rx*s+ry*c}}}];
+ for(const k of [0,1,2,3,4])PK.rings[k].A=RA;
+ dynSet(simT);
+ /* ---- light: lamps and torches after dark, underwater lights in the pools, clouds or stars ---- */
+ if(!day){const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(glows,3));world.add(new THREE.Points(pg,M.glowP));
+  for(const p of pools)B.add(new THREE.CircleGeometry(3.4,18).rotateX(-PI/2),M.pool,p.x,p.y+.03,p.z);M.pool.opacity=ngt?.38:.16;M.glowP.opacity=ngt?1:.6;
+  const ul=Bm2(0x5ae8ff);ul.opacity=ngt?.7:.35;for(const [x,z] of [[30,0],[50,-10],[50,10],[70,0],[35,70],[96,65],[200,0],[240,0],[180,-70],[160,-50],[210,-95]])B.add(new THREE.CircleGeometry(4.5,16).rotateX(-PI/2),ul,x,-.5,z)}
+ if(!ngt)for(let i=0;i<14;i++){const a=R2(-PI,PI),d=R2(420,560),x=120+Math.cos(a)*d,z=-20+Math.sin(a)*d,y=R2(70,150),s=R2(12,26),list=[];
+  for(let k=0;k<7;k++){const g=new THREE.SphereGeometry(1,10,7);const sx=R2(-2.4,2.4),sy=R2(0,.9),sz=R2(-1,1),rr=R2(.9,1.6);g.scale(rr,rr*.8,rr).translate(sx,sy,sz);const ng=g.toNonIndexed();g.dispose();const P3=ng.attributes.position,cc=new Float32Array(P3.count*3);
+   for(let j=0;j<P3.count;j++){const t=clamp((P3.getY(j)+.3)/1.8,0,1),v=day?.82+.18*t:.7+.3*t;cc.set(day?[v,v,v+.02]:[v,v*.86,v*.8],j*3)}ng.setAttribute('color',new THREE.BufferAttribute(cc,3));list.push(ng)}
+  const cl=new THREE.Mesh(mergeG(list),M.cloud);list.forEach(g=>g.dispose());cl.scale.set(s,s*.55,s);cl.position.set(x,y,z);world.add(cl)}
+ if(ngt){const L=[],rs=rng(5);for(let i=0;i<700;i++){const a=rs()*TAU,e=Math.asin(.08+rs()*.92);L.push(120+Math.cos(a)*Math.cos(e)*520,Math.sin(e)*520,Math.sin(a)*Math.cos(e)*520)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(L,3));world.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xdfe6ff,size:1.6,sizeAttenuation:false,fog:false})))}
+ B.done(world);world.traverse(o=>{if(o.isMesh&&o.material===M.cloud)o.castShadow=o.receiveShadow=false})}
+/* the park, alive: the swell, things bobbing on it, riders down the slides, rings on the river, the blob and the helicopter's rotors */
+function parkFrame(t,gdt){const PK=BCH&&BCH.park;if(!PK)return;const PM=parkMats();PM.water.map.offset.x+=gdt*.01;PM.film.map.offset.y-=gdt*1.6;PM.lagoon.map.offset.y+=gdt*.004;
+ if(PK.waves){const P=PK.waves.P;for(let i=0;i<P.count;i++)P.setY(i,PKW(P.getX(i),t));P.needsUpdate=true}
+ for(const f of PK.inf){f.g.position.y=f.y+PKW(f.x,t)*.8;f.g.rotation.z=.06*Math.cos(.5236*(f.x-20)-2.094*t)}
+ /* riders: a go every so often. down the track, off the lip on a ballistic arc, gone at the splash */
+ for(const R of PK.riders){const p=R.p,c=(t+R.ph)%(R.T+12),P=R.sl,ts=P.L/6;
+  if(c<ts){const s=P.L*(c/ts)**1.6,q=slideAt(P,s,_sl),w=areaW(R.A,_v.set(q.x-q.ty*.15,q.y+q.tx*.15,0),_bq);p.x=w.x;p.y=w.y;p.z=w.z;p.ry=R.A.yaw+PI/2;p.hide=false}
+  else if(c<ts+4){const q=slideAt(P,P.L,_sl),u=c-ts,v=Math.min(24,Math.sqrt(2*G*Math.max(1,P.Y[0]-q.y))*.82),x=q.x+q.tx*v*u,y=q.y+q.ty*v*u+1.2*u-.5*G*u*u;
+   if(y<0){p.hide=true}else{const w=areaW(R.A,_v.set(x,y,0),_bq);p.x=w.x;p.y=w.y;p.z=w.z;p.hide=false}}else p.hide=true}
+ for(const g of PK.rings){if(g.p){const w=g.g.getWorldPosition(_bq);g.p.x=w.x;g.p.y=w.y-.05;g.p.z=w.z;g.p.ry=g.k+t*.1;g.p.hide=w.x<-29||w.x>89}}
+ if(PK.heli){PK.heli.rot.rotation.y+=gdt*32;PK.heli.tr.rotation.x+=gdt*58}
+ /* the blob: as you go up, the worker who dropped onto the other end lands there; a few seconds later they're back up their tower */
+ if(PK.jumper){const J=PK.jumper,p=J.p;J.t+=gdt;if(st==='air'&&spot&&spot.blob&&stT<.05&&J.t>1)J.t=0;const u=J.t/.35;
+  if(J.t<.35){p.x=lerp(J.a.x,J.c.x,u);p.z=lerp(J.a.z,J.c.z,u);p.y=lerp(J.a.y,J.c.y,u)+1.2*u*(1-u);p.pose='stand'}else if(J.t<3.5){p.x=J.c.x;p.y=J.c.y;p.z=J.c.z;p.pose='sit'}else{p.x=J.a.x;p.y=J.a.y;p.z=J.a.z;p.pose='stand'}}
+ if(PK.blob){const b=PK.blob;if(st==='air'&&spot&&spot.blob&&stT<.05&&!b.sq)b.sq=1;if(b.sq){b.sq=Math.max(0,b.sq-gdt*2.2);b.m.scale.set(1,1-.35*Math.sin(b.sq*PI),1)}}}
+
 /* ---------- the beach, alive ----------
    people are seven instanced parts posed by hand every frame. everything here lives in beach coordinates; what happens to you arrives in the
    coordinates of the part you're in and is turned into beach coordinates first */
@@ -1769,6 +2099,7 @@ function beachFrame(dt){if(!BCH)return;const gdt=replay||paused?dt:dt*tScale(),t
  for(const e of BCH.fx){const l=areaL(A,e.w,_bq);if(Math.abs(l.x)>140||Math.abs(l.z)>90)continue;BCH.fxA=(BCH.fxA||0)+gdt*(e.k===3?16:9);
   while(BCH.fxA>=1){BCH.fxA--;if(e.k===3)fxEmit(3,l.x+R3()*1.6,l.y+Math.random()*.6,l.z+R3()*1.6,R3()*.8,.5+Math.random()*.8,R3()*.8,2.4,.9+Math.random()*.7,[.92*fxB,.95*fxB,fxB]);
    else fxEmit(4,l.x+R3()*.35,l.y,l.z+R3()*.35,R3()*.3,1.1+Math.random()*1.2,R3()*.3,1.4+Math.random(),.045,[1,.55,.15])}}
+ if(BCH.park)parkFrame(t,gdt);
  /* gull calls now and then, by day */
  if(BCH.K!=='night'&&(BCH.gullT-=gdt)<0){BCH.gullT=4+Math.random()*7;if($('#menu').hidden&&!paused&&!replay)bodySfx.gull()}}
 
@@ -3901,7 +4232,7 @@ const STK=[[1,2],[1,3],[1,4],[3,4],[3,5],[5,7],[4,6],[6,8],[2,9],[2,10],[9,10],[
 const J=()=>lvl.jumps[jIdx];
 let rec=[],recOn=false,replay=null,lastRec=null;
 
-function resetCh(keep){ch.crT=0;{const f=S.face>0?0:PI;if(keep){ch.ph=wrap(ch.ph);ch.ph0=f+Math.round((ch.ph-f)/TAU)*TAU}else ch.ph0=ch.ph=f}ch.tw=false;ch.h=0;ch.hold=false;holds.clear();ch.slot=1;ch.lastFlip=0;ch.al=0;ch.av=0;ch.charge=0;ch.cT=0;ch.lam=0;ch.lv=0;ch.th=spot.t==='hand'?PI:0;ch.bar={x:spot.bx,y:spot.by};ch.catches=0;ch.preH=0;ch.kicks=0;ch.ut=FLIPS.map(()=>0);ch.tl=0;ch.holdT=0;ch.cb=1;ch.ign=[];ch.go=false;ch.kp=0;ch.wd=0;ch.rel=0;ch.ex=0;ch.bnc=0;ch.maxF=0;ch.tb=null;ch.pDn=-9;ch.soft=0;ch.sw=0;ch.pool=0;ch.sev=0;ch.hsum=0;ch.hmax=0;ch.vc=0;ch.ps=0;ch.wb=null;bedsUp();if(spot.t==='rope'){ch.al=spot.al0;ropeEnd()}if(spot.t==='zip'){ch.zs=0;ch.zu=0;zipBar()}ch.barC=spot.mr||null;ch.bmo=ch.barC?[ch.barC.x,ch.barC.y]:null;ch.lbo=null;
+function resetCh(keep){ch.crT=0;{const f=S.face>0?0:PI;if(keep){ch.ph=wrap(ch.ph);ch.ph0=f+Math.round((ch.ph-f)/TAU)*TAU}else ch.ph0=ch.ph=f}ch.tw=false;ch.h=0;ch.hold=false;holds.clear();ch.slot=1;ch.lastFlip=0;ch.al=0;ch.av=0;ch.charge=0;ch.cT=0;ch.lam=0;ch.lv=0;ch.th=spot.t==='hand'?PI:0;ch.bar={x:spot.bx,y:spot.by};ch.catches=0;ch.preH=0;ch.kicks=0;ch.ut=FLIPS.map(()=>0);ch.tl=0;ch.holdT=0;ch.cb=1;ch.ign=[];ch.go=false;ch.kp=0;ch.wd=0;ch.rel=0;ch.ex=0;ch.bnc=0;ch.maxF=0;ch.tb=null;ch.pDn=-9;ch.soft=0;ch.sw=0;ch.pool=0;ch.sev=0;ch.hsum=0;ch.hmax=0;ch.vc=0;ch.ps=0;ch.wb=null;bedsUp();if(spot.t==='rope'){ch.al=spot.al0;ropeEnd()}if(spot.t==='zip'){ch.zs=0;ch.zu=0;zipBar()}if(spot.t==='slide'){ch.zs=0;ch.zu=1.2;ch.popT=null;ch.kp=0}ch.barC=spot.mr||null;ch.bmo=ch.barC?[ch.barC.x,ch.barC.y]:null;ch.lbo=null;
  ch.foot.set(spot.t==='edge'?spot.x-.3:spot.t==='rail'?spot.x-.25:spot.x,spot.t==='rail'?spot.y+1.095:spot.y,0);st='ready';stT=0;rec=[];recOn=false;$('#trick').textContent=''}
 function setupJump(){const j=J(),b=lvl.b[j.from];spot={t:j.type,x:b.x1,y:b.top,bx:j.bx,by:j.by};resetCh();
  zoneMs.forEach((z,i)=>z.material.opacity=i===jIdx?.45:i<jIdx?.12:.18);
@@ -3915,10 +4246,10 @@ function goSpot(si,fromJump){const wasRV=RV;if(RV)turnRound();INFM=0;ch.wk=null;
  /* the beach is in parts that face their own way: a spot in another part, or far along this one, is a quick flight over the beach */
  if(AREAS){if(s.ai!==curArea){if(curArea<0||camSnap)setArea(s.ai);else flyTo(s.ai)}else if(!fromJump&&spot&&Math.hypot(s.x-spot.x,s.y-spot.y)>14)flyTo(s.ai)}
  /* across the city the camera cuts instead of flying through the buildings in between */else if(!fromJump&&spot&&Math.hypot(s.x-spot.x,s.y-spot.y)>40)camSnap=true;
- spot={t:s.t,x:s.x,y:s.y,bx:s.bx!==undefined?s.bx:s.x-.4,by:s.by!==undefined?s.by:s.y+2.3,px:s.px,py:s.py,L:s.L,al0:s.al0,wet:s.wet,zx0:s.zx0,zy0:s.zy0,zL:s.zL,zux:s.zux,zuy:s.zuy};
+ spot={t:s.t,x:s.x,y:s.y,bx:s.bx!==undefined?s.bx:s.x-.4,by:s.by!==undefined?s.by:s.y+2.3,px:s.px,py:s.py,L:s.L,al0:s.al0,wet:s.wet,zx0:s.zx0,zy0:s.zy0,zL:s.zL,zux:s.zux,zuy:s.zuy,sl:s.sl,k:s.k,blob:s.blob,hh:s.hh};
  mvAttach(s);resetCh();
  if(!fromJump){const l=$('#spotLbl');l.innerHTML=`${s.n}<small>${s.a||curMap.n} · ${spotKind(s)} · ${S.spot+1}/${n}</small>`;l.classList.add('on');clearTimeout(lblTO);lblTO=setTimeout(()=>l.classList.remove('on'),2200)}
- $('#fpHint').textContent=spot.t==='tramp'&&!S.seenTr?'Hold in the air to flip. Tap as you land to bounce higher, keep holding to flip straight off it. Hold on the way down to push off. Do nothing and the bounces die down':spot.t==='zip'&&!S.seenZip?'Hold to ride the zipline, let go to fly. Hang on to the end and the stop throws you':S.seenFree?'':spot.t==='bar'||spot.t==='rope'?'Hold to swing, let go to fly. In the air hold anywhere for flip 1, or hold button 2 for flip 2':'Hold to lean out, let go to jump. In the air hold anywhere for flip 1, or hold button 2 for flip 2'}
+ $('#fpHint').textContent=spot.t==='tramp'&&!S.seenTr?'Hold in the air to flip. Tap as you land to bounce higher, keep holding to flip straight off it. Hold on the way down to push off. Do nothing and the bounces die down':spot.t==='zip'&&!S.seenZip?'Hold to ride the zipline, let go to fly. Hang on to the end and the stop throws you':spot.t==='slide'&&!S.seenSl?'Tap to set off down the slide. Tap again just before the lip for a big pop, then hold in the air to flip':S.seenFree?'':spot.t==='bar'||spot.t==='rope'?'Hold to swing, let go to fly. In the air hold anywhere for flip 1, or hold button 2 for flip 2':'Hold to lean out, let go to jump. In the air hold anywhere for flip 1, or hold button 2 for flip 2'}
 
 /* ---------- things that move: the hoist cage, the crane load, the window cleaners' cradle, the helicopter ----------
    each mover is a function of game time: its offset (x,y) in its own part's frame from where it was built. its boxes and bars go with it every step.
@@ -3952,8 +4283,29 @@ function zipStep(dt){const u0=ch.zu,a=-G*spot.zuy-ZDRAG*u0*u0-.12;ch.zu=Math.max
 function launchZip(end){const a=ch.al,u=ch.zu,k=1+.045*S.jp;ch.from=cur.slice();ch.th=wrap(a);ch.base=Math.round(ch.th/PI)*PI;
  ch.P.set(ch.bar.x+.88*Math.sin(a),ch.bar.y-.88*Math.cos(a),0);ch.v.set(u*spot.zux+ch.av*ZR*Math.cos(a),u*spot.zuy+ch.av*ZR*Math.sin(a)+ZPOP*k*(end?1.2:1),0);
  ch.Lm=(S.fl==='back'?1:-1)*(Math.cos(ch.ph0)>0?1:-1)*SPIN0*.9;zipT={s:ch.zs,u:ch.zu,end:!!end};toAir();ch.rel=1;if(end)bodySfx.clunk()}
+/* ---------- waterslides ----------
+   a slide is a track in its part's own side-on plane, sampled every 20 cm (X, Y and arc length S). you sit at the top; a press sets you off and
+   gravity does the rest, less the water's drag and a little rub. the lip is the track's last point: a tap in the last half second before it is the
+   pop (the closer to the lip, the bigger), then you're in the air with the speed and direction you came off it, and flips work as ever */
+const SL_DRAG=.0035,SL_RUB=.35,SL_POP0=.6,SL_POPB=3.4,SL_WIN=.5,_sl={x:0,y:0,tx:1,ty:0},_SP=new V3();let slT=null;
+function slidePath(pts){const X=[],Y=[],S2=[];let s=0,px=null,py=null;
+ for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)],n=Math.max(2,Math.ceil(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/.2));
+  for(let k=i?1:0;k<=n;k++){const t=k/n,t2=t*t,t3=t2*t,f=(a,b,c,d)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3),x=f(p0[0],p1[0],p2[0],p3[0]),y=f(p0[1],p1[1],p2[1],p3[1]);
+   if(px!==null)s+=Math.hypot(x-px,y-py);X.push(x);Y.push(y);S2.push(s);px=x;py=y}}
+ return{X,Y,S:S2,L:s,n:X.length}}
+function slideAt(P,s,o){s=clamp(s,0,P.L);let lo=0,hi=P.n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(P.S[m]<=s)lo=m;else hi=m}
+ const d=P.S[hi]-P.S[lo]||1e-6,u=(s-P.S[lo])/d,tx=(P.X[hi]-P.X[lo])/d,ty=(P.Y[hi]-P.Y[lo])/d;o.x=P.X[lo]+(P.X[hi]-P.X[lo])*u;o.y=P.Y[lo]+(P.Y[hi]-P.Y[lo])*u;o.tx=tx;o.ty=ty;return o}
+/* sat in the trough: the pelvis 14 cm off the track along its normal, the body square to the track */
+function seatDraw(pose,s,lean){const q=slideAt(spot.sl,s,_sl),a=Math.atan2(q.ty,q.tx)+(lean||0);localJoints(pose);toWorld(_SP.set(q.x-q.ty*.14,q.y+q.tx*.14,0),ZERO,a,ch.ph)}
+function slideStep(dt){const P=spot.sl;slideAt(P,ch.zs,_sl);const u0=ch.zu,a=-G*_sl.ty-SL_DRAG*u0*u0-SL_RUB;ch.zu=Math.max(.6,u0+a*dt);ch.zs+=ch.zu*dt;
+ if(ch.zs>=P.L){ch.zs=P.L;slideLaunch();return}
+ /* lean back as it gets fast, arms in */const k=Math.min(1,ch.zu/18);ch.kp+=(k-ch.kp)*Math.min(1,dt*4);cur.splice(0,15,...SEAT);cur[0]=cur[1]=1.42-.2*ch.kp;cur[4]=cur[5]=.75+.5*ch.kp;seatDraw(cur,ch.zs,-.28*ch.kp)}
+function slideTap(){if(st==='swing'&&spot.t==='slide')ch.popT=(spot.sl.L-ch.zs)/Math.max(ch.zu,1)}
+function slideLaunch(){const P=spot.sl,q=slideAt(P,P.L,_sl),u=ch.zu,tb=ch.popT??9,k=1+.045*S.jp,pop=(SL_POP0+SL_POPB*clamp(1-tb/SL_WIN,0,1))*k,a=Math.atan2(q.ty,q.tx);
+ ch.from=cur.slice();ch.th=a;ch.base=0;worldPt(PC,_SP.set(q.x-q.ty*.14,q.y+q.tx*.14,0),ZERO,a,ch.ph,ch.P);ch.v.set(u*q.tx-q.ty*pop,u*q.ty+q.tx*pop,0);
+ ch.Lm=(S.fl==='back'?1:-1)*(Math.cos(ch.ph0)>0?1:-1)*SPIN0*.9;slT={u,pop,good:tb<SL_WIN};toAir();ch.rel=1;if(!S.seenSl){S.seenSl=1;save()}if(tb<SL_WIN&&tb>0)bodySfx.splash(.25,0)}
 /* a spot on a mover starts wherever the mover is now */
-function mvAttach(s){spot.mb=spot.mr=null;spot.mo=null;if(!AREAS||!BCH||!BCH.dyn||s.ai===undefined)return;const A=AREAS[s.ai];if(s.mb==='bus'&&BCH.bus)busToStop(BCH.bus);if(BCH.trn&&s.ai===BCH.trAi&&s.mb&&s.mb.startsWith('tr'))trnToStop()
+function mvAttach(s){spot.mb=spot.mr=null;spot.mo=null;if(!AREAS||!BCH||!BCH.dyn||s.ai===undefined)return;if(BCH.park&&s.hh!==undefined){BCH.park.hh=s.hh;dynSet(simT)}const A=AREAS[s.ai];if(s.mb==='bus'&&BCH.bus)busToStop(BCH.bus);if(BCH.trn&&s.ai===BCH.trAi&&s.mb&&s.mb.startsWith('tr'))trnToStop()
  if(s.mb){const b=A.b.find(q=>q.id===s.mb);if(b){const dx=b.x0-b.bx0,dy=b.top-b.btop;spot.x+=dx;spot.y+=dy;spot.bx+=dx;spot.by+=dy;spot.mb=b;spot.mo=[b.x0,b.top]}}
  if(s.mr){const c=A.cr.find(q=>q.id===s.mr);if(c){const dx=c.x-c.bx,dy=c.y-c.by;spot.x+=dx;spot.y+=dy;spot.bx+=dx;spot.by+=dy;spot.mr=c;spot.mo=[c.x,c.y]}}}
 
@@ -3978,7 +4330,7 @@ function carryOn(){if(rec.length>4)lastRec=rec;recOn=false;const b=ch.lb;ch.lb=n
 function backUp(){if(rec.length>4)lastRec=rec;ch.lb=null;resetCh()}
 /* what you're standing on, if anything */
 const footBox=(x,y)=>CB.find(b=>!b.boat&&Math.abs(b.top-y)<.08&&x>=b.x0-.05&&x<=b.x1+.05&&zLane(b));
-const canTurn=()=>mode==='free'&&S.inf&&st==='ready'&&!replay&&spot&&spot.t!=='bar'&&spot.t!=='rope'&&spot.t!=='zip'&&!spot.mb&&!spot.mr;
+const canTurn=()=>mode==='free'&&S.inf&&st==='ready'&&!replay&&spot&&spot.t!=='bar'&&spot.t!=='rope'&&spot.t!=='zip'&&spot.t!=='slide'&&!spot.mb&&!spot.mr;
 function turnAround(){if(!canTurn())return;const t=spot.t,x=ch.foot.x,y=ch.foot.y;turnRound();ch.ph+=PI;sfx.click();
  if(t==='rail'){spot={t:'rail',x:.5-spot.x,y:spot.y,bx:0,by:0};INFM=1;resetCh(1)}
  else if(t==='tramp'){spot={t:'tramp',x:-spot.x,y:spot.y,bx:0,by:0};INFM=1;resetCh(1)}
@@ -3992,8 +4344,9 @@ function infSet(v){S.inf=v?1:0;save();infSync();tip(v?'Infinite mode<small>Land 
 /* ---------- input ---------- */
 const holds=new Map();
 function press(kind,down){ch.hold=holds.size>0;let sl=1;for(const v of holds.values())sl=v==='s2'?2:1;ch.slot=sl;if(paused||replay)return;if(down)ch.pDn=simT;
- if(down&&st==='ready'){ch.ph=ch.ph0;st=spot.t==='bar'||spot.t==='rope'||spot.t==='zip'?'swing':'charge';stT=0;ch.cT=0;ch.lam=0;ch.lv=LV0;ch.go=false;recOn=true;rec=[];if(BCH&&BCH.trn){rec.trO=BCH.trO;rec.trR=BCH.trR}}
- if(!down&&!ch.hold){if(st==='charge'){if(ch.cT<CROUCH_T)ch.go=true;else launch()}else if(st==='swing')spot.t==='zip'?launchZip(0):launchBar()}}
+ if(down)slideTap();
+ if(down&&st==='ready'){ch.ph=ch.ph0;st=spot.t==='bar'||spot.t==='rope'||spot.t==='zip'||spot.t==='slide'?'swing':'charge';stT=0;ch.cT=0;ch.lam=0;ch.lv=LV0;ch.go=false;recOn=true;rec=[];if(BCH&&BCH.trn){rec.trO=BCH.trO;rec.trR=BCH.trR}}
+ if(!down&&!ch.hold){if(st==='charge'){if(ch.cT<CROUCH_T)ch.go=true;else launch()}else if(st==='swing'&&spot.t!=='slide')spot.t==='zip'?launchZip(0):launchBar()}}
 const T=$('#touch');
 function tapAny(){if(replay){endReplay();return true}if(fly){fly=null;camSnap=true;return true}
  if(mode==='free'&&((st==='landed'&&stT>.3)||(st==='crash'&&stT>.4)||(st==='dive'&&stT>.4))){if(!S.inf)goSpot(S.spot,true);else if(st==='landed'&&ch.lb)carryOn();else{recOn=false;backUp()}return true}return false}
@@ -4136,10 +4489,10 @@ function toAir(){const from=st;st='air';stT=0;ch.tOff=simT;ch.ap=0;ch.pk=0;ch.vo
  if(mode==='level')hint('Hold anywhere for flip 1, or hold button 2 for flip 2. Let go to open up and land');sfx.jump(from)}
 function launch(){const c=ch.charge,jp=1+.045*S.jp,pw=(.72+.28*c)*jp,dir=(S.fl==='back'?1:-1)*(Math.cos(ch.ph0)>0?1:-1),a=jumpAng(spot.t,ch.lam),spinL=-.35*ch.lv;ch.from=cur.slice();
  if(spot.t==='hand'){const v=VHAND*pw;worldPt(PC,_P.set(spot.x-.22,spot.y+.07,0),HP,ch.th,ch.ph,ch.P);ch.v.set(v*Math.cos(a),v*Math.sin(a),0);ch.Lm=dir*SPIN0*(.9+.3*c)+spinL;ch.base=PI}
- else{const v=(spot.t==='flat'?VFLAT:spot.t==='spring'?VFLAT*SPRING_K:spot.t==='tramp'?VFLAT*TRAMP_K:VMAX)*pw,fs=Math.cos(ch.ph)>0?1:-1;
+ else{const v=(spot.t==='flat'?VFLAT:spot.t==='spring'?VFLAT*SPRING_K*(spot.k||1):spot.t==='tramp'?VFLAT*TRAMP_K:VMAX)*pw,fs=Math.cos(ch.ph)>0?1:-1;
   /* take off from where the old ankle-tipped crouch had its centre, so every jump is tuned as before. the body drawn from the hip-folded crouch catches up in the first moment of flight (VOT) */
   worldPt(PC,gP,ZERO,ch.th,ch.ph,_a);chargePose(spot.t,c,ch.lam,fs,0,ch.foot.x,ch.foot.y,ch.ph,1);worldPt(PC,gP,ZERO,ch.th,ch.ph,ch.P);_vo.subVectors(_a,ch.P);chargePose(spot.t,c,ch.lam,fs,0,ch.foot.x,ch.foot.y,ch.ph);
-  ch.v.set(v*Math.cos(a),v*Math.sin(a),0);ch.Lm=dir*SPIN0*(.85+.3*c)+spinL;ch.base=0}
+  ch.v.set(v*Math.cos(a),v*Math.sin(a),0);if(spot.blob)ch.v.x+=3.2;ch.Lm=dir*SPIN0*(.85+.3*c)+spinL;ch.base=0}
  mvKick(spot.mb||spot.mr);ch.sw=spot.t==='tramp'?1:0;toAir();if(spot.t!=='hand')ch.vo.copy(_vo)}
 function launchBar(){const a=ch.al,av=ch.av,rope=spot.t==='rope',rc=.88,rr=rope?spot.L+rc:rc,k=(rope?1.02:1.12)*(1+.045*S.jp);ch.from=cur.slice();ch.th=wrap(a);ch.base=Math.round(ch.th/PI)*PI;
  ch.P.set(ch.bar.x+rc*Math.sin(a),ch.bar.y-rc*Math.cos(a),0);ch.v.set(av*rr*Math.cos(a)*k,av*rr*Math.sin(a)*k,0);
@@ -4165,7 +4518,7 @@ function land(b,nf){if(b.tramp&&st==='air'){bounceIn(b,nf);return}if(b.boat){boa
  st='landed';burst(j.fx,b.top+2.4);sfx.win();const r=score(a,j);lvlScore+=r.pts;lastRes=r;hud();toast(r.prec[0].toUpperCase()+'!','+'+r.pts)}
 /* seconds (game time, so airF() included) until the lower foot reaches the trampoline bed below it, 9 if there isn't one */
 function bedETA(){const fy=Math.min(W[13].y,W[14].y),fx=(W[13].x+W[14].x)/2;for(const b of CB)if(b.tramp&&fx>b.x0-.3&&fx<b.x1+.3&&fy>=b.t0-.05){const v=ch.v.y;return (v+Math.sqrt(v*v+2*G*(fy-b.t0)))/G/airF()}return 9}
-function bedsUp(){for(const b of CB)if(b.tramp){b.top=b.t0;if(b.bed)b.bed.position.y=b.t0}}
+function bedsUp(){for(const b of CB)if(b.tramp){if(b.t0===undefined)b.t0=b.top;b.top=b.t0;if(b.bed)b.bed.position.y=b.t0}}
 /* trampoline: a feet-first touchdown starts a bounce. tap as you touch down to pump higher, hold through it to push off toward the foam pit or mat
    ahead, press nothing and the bounces die down until you stick it. flips from every bounce add up into one combo */
 function bounceIn(b,nf){const a=wrap(ch.th),d=ch.ph-ch.ph0,twOk=Math.abs(d-Math.round(d/PI)*PI)<.55;
@@ -4203,7 +4556,7 @@ function score(a,j){const halves=Math.round(Math.abs(ch.th-ch.base)/PI)+ch.preH,
  const layout=flips>=1&&(!held||dom===2||dom===4),pike=flips>=1&&held&&dom===1,combo=ut.filter(x=>x>=.15).length>=2,tags=[];
  let base=halves*50+tw*45;if(!base)base=20;let m=1;
  const mf=ch.bnc?Math.max(ch.maxF,Math.round(Math.abs(ch.th-ch.base)/TAU)):flips;if(mf>1)m*=1+.25*(mf-1);if(ch.bnc)tags.push(ch.bnc+(ch.bnc>1?' bounces':' bounce'));if(halves&&!back){m*=1.2;tags.push('front ×1.2')}if(Math.cos(ch.ph0)<0){m*=1.3;tags.push('blind ×1.3')}
- if(spot.t==='bar'||ch.catches){m*=1.15;tags.push('bar ×1.15')}if(spot.t==='rope'){m*=1.15;tags.push('rope ×1.15')}if(spot.t==='zip'){m*=1.15;tags.push('zipline ×1.15')}if(ch.catches){const k=+(1+.4*ch.catches).toFixed(1);m*=k;tags.push('catch ×'+k)}if(spot.t==='hand'){m*=1.2;tags.push('handstand ×1.2')}
+ if(spot.t==='bar'||ch.catches){m*=1.15;tags.push('bar ×1.15')}if(spot.t==='rope'){m*=1.15;tags.push('rope ×1.15')}if(spot.t==='zip'){m*=1.15;tags.push('zipline ×1.15')}if(spot.t==='slide'&&slT&&slT.good){m*=1.1;tags.push('slide pop ×1.1')}if(ch.catches){const k=+(1+.4*ch.catches).toFixed(1);m*=k;tags.push('catch ×'+k)}if(spot.t==='hand'){m*=1.2;tags.push('handstand ×1.2')}
  if(layout){m*=1.5;tags.push('layout ×1.5')}else if(pike){m*=1.25;tags.push('pike ×1.25')}else if(sty){m*=sty[1];tags.push(sty[2]+' ×'+sty[1])}else if(ski){m*=1.3;tags.push('off-axis ×1.3')}else if(swan){const k=+(1.3+.1*Math.min(5,ut[dom])).toFixed(1);m*=k;tags.push('swan ×'+k)}if(combo){m*=1.3;tags.push('combo ×1.3')}if(ch.kicks){const k=+(1+.3*ch.kicks).toFixed(1);m*=k;tags.push('wall ×'+k)}if(S.tws!==1&&tw){const k=+(1/S.tws).toFixed(2);m*=k;tags.push('spin speed ×'+k)}if(Math.abs(a)<.2){m*=1.2;tags.push('clean ×1.2')}if(S.spd!==1&&halves){const k=+(1/S.spd).toFixed(2);m*=k;tags.push('flip speed ×'+k)}if(S.slo){m*=.8;tags.push('slow mo ×0.8')}
  let prec=null;if(j){const d=Math.abs(ch.foot.x-j.fx)/((j.z1-j.z0)/2);prec=d<.2?['Perfect',1.5]:d<.5?['Great',1.2]:['Nice',1];m*=prec[1]}
  const RW={1:'Half ',2:'',3:'1½ ',4:'Double ',5:'2½ ',6:'Triple ',7:'3½ ',8:'Quad ',9:'4½ ',10:'Quint '};
@@ -4226,6 +4579,7 @@ function step(dt){stT+=dt;simT+=dt;if(AREAS&&BCH){if(BCH.mb)mbSet(simT);if(BCH.d
   /* on a rope: standing on the take-off, leaning out on it */
   else if(t==='rope'){ch.al=spot.al0;ropeEnd();cur.splice(0,15,...HANG);hangDraw(HANG,ch.al,ch.ph)}
   else if(t==='hand'){ch.th=PI+Math.sin(stT*1.7)*.025;cur.splice(0,15,...HANDP);handDraw(HANDP,ch.th,ch.ph)}
+  else if(t==='slide'){ch.ph=ch.ph0;cur.splice(0,15,...SEAT);seatDraw(cur,0)}
   else{if(ch.ph!==ch.ph0){const d=ch.ph0-ch.ph;ch.ph=Math.abs(d)<dt*9?ch.ph0:ch.ph+Math.sign(d)*dt*9}cur.splice(0,15,...STAND);cur[4]+=Math.sin(stT*2)*.05;cur[5]+=Math.sin(stT*2)*.05;ground(cur,0,ch.ph,ch.foot.x,ch.foot.y)}}
  else if(st==='charge'){ch.cT+=dt*(ch.go?4:1);ch.charge=ease(Math.min(1,ch.cT/CROUCH_T));const c=ch.charge;
   if(!ch.go){ch.lv+=LW*LW*Math.sin(ch.lam)*dt;ch.lam+=ch.lv*dt}const lam=ch.lam,wob=clamp((lam-.5)/.4,0,1);
@@ -4233,6 +4587,7 @@ function step(dt){stT+=dt;simT+=dt;if(AREAS&&BCH){if(BCH.mb)mbSet(simT);if(BCH.d
   if(mode==='level'){const f=Math.min(1,lam/LFALL);$('#meter i').style.width=(f*100).toFixed(1)+'%';$('#meter').classList.toggle('hot',f>.65)}
   if(lam>=LFALL)crash('Leaned too far');else if(ch.go&&ch.cT>=CROUCH_T)launch()}
  else if(st==='swing'&&t==='zip')zipStep(dt);
+ else if(st==='swing'&&t==='slide')slideStep(dt);
  else if(st==='swing'&&t==='rope'){/* a rope is one long pendulum from the branch or beam. hold to pump, it tops out at about 9.5 m/s at the bottom. on a long crane cable
    the push is weaker, or it would beat gravity at the top of the swing and leave you hanging there */
   const R=spot.L+1,pump=ch.hold?Math.min(.6,.3*G/R)*(Math.abs(ch.av)<.05?1:Math.sign(ch.av)):0;ch.av+=(-G/R*Math.sin(ch.al)-.05*ch.av+pump)*dt;const al0=ch.al;ch.al+=ch.av*dt;
@@ -4633,7 +4988,7 @@ function wetFrame(dt){const gdt=replay||paused?dt*(paused?0:1):dt*tScale();fxU.u
    if((k===0&&fxV[q+1]<0&&fxP[q+1]<fxY[i])||(k===1&&fxV[q+1]<0&&fxP[q+1]<fxY[i])||(k===2&&fxP[q+1]>fxY[i]-.02)||fxL[i]>=fxM[i]){fxL[i]=fxM[i];fxP[q+1]=-1e4;continue}live=true}
   for(const n of ['position','aA','aS'])fxG.attributes[n].needsUpdate=true;fxG.attributes.aC.needsUpdate=true;fxOn=live}
  for(const r of RINGS){if(r.t>=1.8)continue;r.t+=gdt;if(r.t<0)continue;r.m.visible=r.t<1.8;r.m.scale.setScalar(r.s*(.35+r.t*1.9));r.m.material.opacity=.5*fxB*(1-r.t/1.8)**1.5}
- ropeFrame(dt);const amb=!!AREAS&&$('#menu').hidden&&!paused;seaSound(amb&&curMap.kind==='beach');citySound(amb&&curMap.kind==='city')}
+ ropeFrame(dt);const amb=!!AREAS&&$('#menu').hidden&&!paused;seaSound(amb&&(curMap.kind==='beach'||curMap.kind==='park'));citySound(amb&&curMap.kind==='city')}
 function wetClear(){fxL.fill(9);fxP.fill(-1e4);fxG.attributes.position.needsUpdate=true;fxOn=false;for(const r of RINGS){r.t=9;r.m.visible=false}prints.count=0;prI=0}
 /* ---------- parts of the beach ---------- */
 const areaW=(A,v,o)=>{const c=Math.cos(A.yaw),s=Math.sin(A.yaw);return o.set(A.o[0]+v.x*c+v.z*s,v.y,A.o[1]-v.x*s+v.z*c)},
@@ -4765,6 +5120,7 @@ function updCam(dt){let sp=3.2;
   else if(st==='dive'){lx=ch.P.x+.3;ly=Math.max(ch.P.y,ch.wb.top-.6);sp=3.5}
   else if(spot.t==='rope'){lx=(spot.x+spot.px)/2;ly=spot.py-spot.L-.2}
   else if(spot.t==='zip'&&(st==='ready'||st==='swing')){lx=ch.bar.x+.6+Math.min(3,ch.zu*.25);ly=ch.bar.y-1;sp=st==='swing'?6:3.2}
+  else if(spot.t==='slide'&&(st==='ready'||st==='swing')){lx=W[2].x+1+Math.min(4,(ch.zu||0)*.25);ly=W[2].y-.6;sp=st==='swing'?7:3.2}
   else if(st==='swing'||spot.t==='bar'){lx=ch.bar.x+.3;ly=ch.bar.y-(st==='swing'?.4:1)}
   else{lx=ch.foot.x+.9;ly=ch.foot.y+.6}
   [lx,ly]=lead(lx,ly);const tc=Math.tan(ccFov()*PI/360),d=Math.max(CCAM.h/tc,CCAM.w/(tc*cam.aspect))*(1+.7*fz),cp=Math.cos(CCAM.pitch),cz=camZ();gl.set(lx,ly,cz);gp.set(lx-d*cp*Math.sin(CCAM.yaw),ly+d*Math.sin(CCAM.pitch),d*cp*Math.cos(CCAM.yaw)+cz)}
@@ -4774,6 +5130,7 @@ function updCam(dt){let sp=3.2;
   else if(st==='dive'){lx=ch.P.x+.6;ly=Math.max(ch.P.y,ch.wb.top-.4);sp=3}
   else if(spot.t==='rope'){lx=(spot.x+spot.px)/2+.5;ly=spot.py-spot.L-.3}
   else if(spot.t==='zip'&&(st==='ready'||st==='swing')){lx=ch.bar.x+1+Math.min(4,ch.zu*.35);ly=ch.bar.y-1.3;sp=st==='swing'?6:3.2}
+  else if(spot.t==='slide'&&(st==='ready'||st==='swing')){lx=W[2].x+1.5+Math.min(5,(ch.zu||0)*.3);ly=W[2].y-.8;sp=st==='swing'?7:3.2}
   else if(st==='swing'||spot.t==='bar'){lx=ch.bar.x+.8;ly=ch.bar.y-1.2}
   else{lx=ch.foot.x+1;ly=ch.foot.y+.8}
   [lx,ly]=lead(lx,ly);const dz=d*(1+.5*fz),cz=camZ();gl.set(lx,ly,cz);gp.set(lx-dz*.3,ly+dz*.7,dz*.8+cz)}

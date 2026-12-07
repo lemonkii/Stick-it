@@ -16,7 +16,9 @@ const SHOTS={'City':{si:18,cam:{p:[-34,76,38],l:[2,60,-6]}},
  /* the beach's camera is in the frame of the spot's part: Kiosk roof is in the promenade, origin (-60,40), facing east */
  'Beach':{si:0,cam:{p:[45,12,-85],l:[-10,8,-35]}},
  /* the streets' camera is in the frame of the main street pavement (origin (250,-88.6), facing west): down the street past the scaffold, hanging off the signal arm */
- 'Streets':{si:4,cam:{p:[-8,5.2,9.5],l:[24,4.2,0]}}};
+ 'Streets':{si:4,cam:{p:[-8,5.2,9.5],l:[24,4.2,0]}},
+ /* the waterpark's camera is in the frame of the Kicker's lane (origin (0,70), facing east): the slide tower, its splash pool, the volcano off behind */
+ 'Waterpark':{si:5,cam:{p:[-3,15,19],l:[30,2,-16]}}};
 const only=process.argv.slice(2);
 (async()=>{fs.mkdirSync(OUT,{recursive:true});
  const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
