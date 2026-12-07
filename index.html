@@ -3336,7 +3336,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
      g.font='900 60px sans-serif';g.lineWidth=7;for(const [t,c,x,y] of [['HOOPZ','#ff4fa3',20,62],['E5','#2fd8c8',150,110]]){g.strokeStyle='#111';g.fillStyle=c;g.strokeText(t,x,y);g.fillText(t,x,y)}})});
     B.add(new THREE.PlaneGeometry(4.5,2.2),tg,x0-.005,1.5,-2.8,{ry:-PI/2})}
    /* the two hoops: a board, the rim (orange, the bar you hang from), a white net; one off the club wall, one off the cage */
-   const hoop=(bx0,rx,d)=>{const bc=bx0+.03,RR=.46;bz(bx0,bx0+.06,2.9,3.95,-.9,.9,M.white,{cast:1});for(const [a,q,c,dd] of [[2.9,2.95,-.9,.9],[3.9,3.95,-.9,.9],[2.9,3.95,-.9,-.85],[2.9,3.95,.85,.9]])bz(bx0-.005,bx0+.065,a,q,c,dd,M.paint,orn);
+   const hoop=(bx0,rx,d)=>{const bc=bx0+.03,RR=.46;bz(bx0,bx0+.06,2.9,3.95,-.9,.9,M.white,{cast:1});for(const [a,q,c,dd] of [[2.893,2.95,-.907,.907],[3.9,3.957,-.907,.907],[2.893,3.957,-.907,-.85],[2.893,3.957,.85,.907]])bz(bx0-.007,bx0+.067,a,q,c,dd,M.paint,orn);
      bz(bx0-.005,bx0+.065,3.12,3.5,-.3,-.27,M.paint,orn);bz(bx0-.005,bx0+.065,3.12,3.5,.27,.3,M.paint,orn);bz(bx0-.005,bx0+.065,3.12,3.15,-.3,.3,M.paint,orn);
      B.add(new THREE.TorusGeometry(RR,.03,6,28),M.paint,rx,3.05,0,Object.assign({rx:PI/2,cast:1},orn));bz(Math.min(bc,rx+d*(RR-.03)),Math.max(bc,rx+d*(RR-.03)),3.0,3.08,-.08,.08,M.paint,orn);
      for(const s of [-1,1])bar(M.paint,bc,2.75,s*.25,rx+d*(RR-.05),3.03,s*.2,.02,orn);B.add(new THREE.CylinderGeometry(RR,RR*.62,.6,16,1,true),M.net,rx,2.75,0)};
@@ -3348,7 +3348,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
      bar(M.galv,ax,.16+h,az,qx,.16+h,qz,.03);bar(M.galv,ax,.3,az,qx,.3,qz,.025)};
     cg(53.55,-9,53.55,9,4.04);cg(23,-9.05,53.55,-9.05,4.04)}
    /* bleachers outside the cage: three rows of planks on a frame */
-   for(const [x0,t] of [[54.5,.6],[55.5,1.05],[56.5,1.5]]){bz(x0,x0+1,.16,t-.06,-4,4,M.paint,Object.assign({cast:1},pc(0x3a5a8a)));bz(x0-.02,x0+1.02,t-.06,t,-4.02,4.02,M.galv,{cast:1});bz(x0-.01,x0+.03,t-.4,t-.06,-4,4,M.galv)}
+   for(const [x0,t] of [[54.5,.6],[55.5,1.05],[56.5,1.5]]){bz(x0,x0+1,.16,t-.06,-4,4,M.paint,Object.assign({cast:1},pc(0x3a5a8a)));bz(x0-.02,x0+1.02,t-.06,t,-4.02,4.02,M.galv,{cast:1});bz(x0-.01,x0+.03,t-.4,t-.06,-4.01,4.01,M.galv)}
    for(const s of [-1,1]){for(const [x,t] of [[54.5,.6],[55.5,1.05],[56.5,1.5],[57.5,1.5]])bz(x-.03,x+.03,.16,t,s*4.03-.03,s*4.03+.03,M.iron);bar(M.iron,54.5,.62,s*4.03,57.5,1.52,s*4.03,.025);bar(M.iron,54.5,.4,s*4.03,57.5,.4,s*4.03,.02)}
    /* the mural wall at the end: brick, a painted face each side */
    {ub(.4,2.24,18,3,M.brkP[0],61.8,1.28,0,{cast:1});bz(61.55,62.05,2.4,2.46,-9.05,9.05,M.cope);
@@ -3710,17 +3710,13 @@ function busFrame(Bu,tc){if(replay)return;const dt=simT-Bu.t;Bu.t=simT;if(!(dt>0
  if(simT-Bu.rt>=1/30){Bu.rt=simT;Bu.hT.push(simT);Bu.hS.push(Bu.s);while(Bu.hT.length>2&&Bu.hT[0]<simT-25){Bu.hT.shift();Bu.hS.shift()}}}
 /* ---------- the train in the cutting ----------
    one train of three cars on the one track, back and forth: a train through every 20 s, all the time, one way then the other at 67 km/h,
-   turning round out of sight in the tunnels. where it is is a function of time like every mover, so a replay has it where it was; BCH.trO
+   turning round out of sight in the tunnels. where it is is a function of time like every mover, so a replay has it where it was, and it keeps to the 20 s whatever you do (dying, respawning, picking spots); BCH.trO
    shifts the timetable. pick the Train roof spot and it's stood at the station instead (from BCH.trR), pulls out 3 s later, and once it's
    gone into the east tunnel it drops back into the 20 s pattern. stand on the track and it hits you; ride the roof and the next bridge does */
 const TRN=(()=>{const a2=1,v1=14,sc=103,s1=290,s0=2*sc-s1,TT=20,vt=(s1-s0)/TT,tA=v1/a2,dA=v1*v1/(2*a2),W0=3,D=W0+tA+(s1-sc-dA)/v1,
   base=t=>{const u=((t%(2*TT))+2*TT)%(2*TT);return u<TT?s0+vt*u:s1-vt*(u-TT)},
   dep=q=>{if(q<W0)return sc;q-=W0;return q<tA?sc+.5*a2*q*q:Math.min(s1,sc+dA+v1*(q-tA))};
  return{sc,TT,D,P:2*TT,at(t,o=BCH.trO,r=BCH.trR){return r!=null&&t>=r&&t<r+D?dep(t-r):base(t+o)}}})();
-/* at a spot in the cutting: you get 5 s with the train nowhere near you (where you stand and the 10 m you'd land in), and one along within
-   14 s. if that isn't how it is now, run the timetable on till it is */
-function trnClear(x){BCH.trR=null;const z0=x-27,z1=x+37,busy=(o,a,b)=>{for(let k=a;k<=b;k++){const s=TRN.at(simT+k*.25,o,null);if(s>z0&&s<z1)return 1}return 0},ok=o=>!busy(o,0,20)&&busy(o,21,56);
- let o=BCH.trO;if(!ok(o))for(let c=.25;c<TRN.P;c+=.25)if(ok(o+c)){o+=c;break}BCH.trO=((o%TRN.P)+TRN.P)%TRN.P;dynSet(simT)}
 /* the Train roof: stood at the station now, and the 20 s pattern picks up with it heading back west out of the east tunnel */
 function trnToStop(){BCH.trR=simT;BCH.trO=((TRN.TT-simT-TRN.D)%TRN.P+TRN.P)%TRN.P;dynSet(simT)}
 function trainFrame(){const d=BCH.dynI&&BCH.dynI.tr;if(!d||replay)return;const s=TRN.at(simT),p=BCH.trS??s;BCH.trS=s;
@@ -3957,7 +3953,7 @@ function launchZip(end){const a=ch.al,u=ch.zu,k=1+.045*S.jp;ch.from=cur.slice();
  ch.P.set(ch.bar.x+.88*Math.sin(a),ch.bar.y-.88*Math.cos(a),0);ch.v.set(u*spot.zux+ch.av*ZR*Math.cos(a),u*spot.zuy+ch.av*ZR*Math.sin(a)+ZPOP*k*(end?1.2:1),0);
  ch.Lm=(S.fl==='back'?1:-1)*(Math.cos(ch.ph0)>0?1:-1)*SPIN0*.9;zipT={s:ch.zs,u:ch.zu,end:!!end};toAir();ch.rel=1;if(end)bodySfx.clunk()}
 /* a spot on a mover starts wherever the mover is now */
-function mvAttach(s){spot.mb=spot.mr=null;spot.mo=null;if(!AREAS||!BCH||!BCH.dyn||s.ai===undefined)return;const A=AREAS[s.ai];if(s.mb==='bus'&&BCH.bus)busToStop(BCH.bus);if(BCH.trn&&s.ai===BCH.trAi){if(s.mb&&s.mb.startsWith('tr'))trnToStop();else trnClear(s.t==='bar'&&s.bx!==undefined?s.bx:s.x)}
+function mvAttach(s){spot.mb=spot.mr=null;spot.mo=null;if(!AREAS||!BCH||!BCH.dyn||s.ai===undefined)return;const A=AREAS[s.ai];if(s.mb==='bus'&&BCH.bus)busToStop(BCH.bus);if(BCH.trn&&s.ai===BCH.trAi&&s.mb&&s.mb.startsWith('tr'))trnToStop()
  if(s.mb){const b=A.b.find(q=>q.id===s.mb);if(b){const dx=b.x0-b.bx0,dy=b.top-b.btop;spot.x+=dx;spot.y+=dy;spot.bx+=dx;spot.by+=dy;spot.mb=b;spot.mo=[b.x0,b.top]}}
  if(s.mr){const c=A.cr.find(q=>q.id===s.mr);if(c){const dx=c.x-c.bx,dy=c.y-c.by;spot.x+=dx;spot.y+=dy;spot.bx+=dx;spot.by+=dy;spot.mr=c;spot.mo=[c.x,c.y]}}}
 
