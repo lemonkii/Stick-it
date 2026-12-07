@@ -76,7 +76,7 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Little slides: one tower, a 5 m mini kicker, an 8 m kicker and an 11 m speed slide into a splash pool
   - Dive well: 1 m and 3 m springboards, and a concrete tower with 5, 7.5 and 10 m platforms over 5 m of water
   - Lagoon: the blob (stand on its far end; as you go a park worker lands on the other from their tower, about 9 m up and out over the water), a 20 m cliff ledge and a 28 m cliff top beside a waterfall, a palm rope swing, and a helicopter hovering over the middle: stand on its skid at 25 m, or pick the high one and it's at 45 m
-  - Volcano: a steel tower in front of a rock cone, a 15 m kicker, a 30 m near-vertical speed drop (about 88 km/h off the end) and the Volcano, a 30 m kicker that throws you 15 m high and 45 m out into the long pool
+  - Volcano: a steel tower in front of a rock cone, a 15 m kicker, a 30 m near-vertical speed drop and the Volcano, a 30 m kicker that throws you 16 to 19 m high and 40 m out into the long pool. Every slide ends in an upturn (40 to 48 degrees), so they all throw you up, not just out
   - Lazy river: a footbridge to drop onto the rubber rings drifting by on the current, a ring to ride, and a rock arch they float under
   - People: sunbathers on loungers, swimmers in every pool, queues on the towers, lifeguards, someone coming down each slide now and then, people riding rings round the river. Tiki torches, pool lights and slide light strips after dark
 

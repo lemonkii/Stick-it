@@ -491,7 +491,7 @@ const L=Array.from({length:15},()=>new V3()),W=Array.from({length:15},()=>new V3
 // pose = [hipL,hipR,kneeL,kneeR,shoulderL,shoulderR,elbowL,elbowR]
 const STAND=[.05,-.05,.08,.1,.12,.08,.25,.3],CROUCH=[1.25,1.2,2.1,2.1,-.7,-.78,.2,.25],OPEN=[.3,.28,.45,.42,1.95,1.85,.3,.3],
  TUCK=[2.35,2.3,2.55,2.55,.55,.5,.1,.1],PIKE=[2.2,2.2,.05,.05,1.35,1.3,0,0],LAYOUT=[-.18,-.14,.05,.05,3,2.95,.05,.05],
- LAND=[1.05,1,1.75,1.75,1.3,1.25,.25,.25],HEAVY=[1.6,1.55,2.4,2.4,.95,.9,.55,.55],HANG=[0,0,.15,.15,PI,PI,0,0],HANDP=[0,0,.05,.05,PI,PI,0,0],SEAT=[1.42,1.42,.16,.16,.75,.75,1.35,1.35];
+ LAND=[1.05,1,1.75,1.75,1.3,1.25,.25,.25],HEAVY=[1.6,1.55,2.4,2.4,.95,.9,.55,.55],HANG=[0,0,.15,.15,PI,PI,0,0],HANDP=[0,0,.05,.05,PI,PI,0,0],SEAT=[1.5,1.5,.04,.04,.45,.45,2,2];
 /* knees giving on a trampoline bed: most of the way to a landing crouch */
 const BNC=LAND.map((v,i)=>v*.6+[.05,-.05,.08,.1,.12,.08,.25,.3][i]*.4);
 /* hand targets for IKT: arms folded across the chest (waterslide style), left hand lower so the forearms stack instead of passing through each other */
@@ -562,8 +562,8 @@ let aC=0;const aUP=[0,1,3,4,5,6,7,8],_ct=new V3();
 const aS=Array.from({length:15},()=>new V3()),aV=Array.from({length:15},()=>new V3()),aW=new Float32Array(15),aB=[new V3(),new V3(),new V3()],aPB=[new V3(),new V3(),new V3()],
  aOm=new V3(),aOmP=new V3(),aAl=new V3(),aLin=new V3(),aPO=new V3(),aPV=new V3(),_q1=new V3(),_q2=new V3(),_q3=new V3();let aOn=false;
 function anim(J,dt){const O=J[2];aB[1].subVectors(J[1],O).normalize();aB[2].subVectors(J[3],J[4]);aB[2].addScaledVector(aB[1],-aB[2].dot(aB[1])).normalize();aB[0].crossVectors(aB[1],aB[2]);
- const crash=st==='crash',air=st==='air',swing=st==='swing'||((spot.t==='bar'||spot.t==='rope'||spot.t==='zip')&&(st==='ready'||st==='menu')),planted=spot.t==='hand'&&(st==='ready'||st==='charge'||st==='menu'),
-  idle=(st==='ready'||st==='menu')&&spot.t!=='bar'&&spot.t!=='hand',jump=!aOn||O.distanceTo(aPO)>.6;
+ const crash=st==='crash',air=st==='air',swing=(st==='swing'&&spot.t!=='slide')||((spot.t==='bar'||spot.t==='rope'||spot.t==='zip')&&(st==='ready'||st==='menu')),planted=spot.t==='hand'&&(st==='ready'||st==='charge'||st==='menu'),
+  idle=(st==='ready'||st==='menu')&&spot.t!=='bar'&&spot.t!=='hand'&&spot.t!=='slide',jump=!aOn||O.distanceTo(aPO)>.6;
  /* how the body frame is spinning and accelerating, in its own axes */
  if(!jump&&dt>0){_q3.set(0,0,0);for(let k=0;k<3;k++)_q3.add(_q1.crossVectors(aPB[k],aB[k]));_q3.multiplyScalar(.5/dt);if(_q3.lengthSq()>1600)_q3.set(0,0,0);
   _q2.set(_q3.dot(aB[0]),_q3.dot(aB[1]),_q3.dot(aB[2]));aAl.subVectors(_q2,aOm).multiplyScalar(1/dt);if(aAl.lengthSq()>1e4)aAl.setLength(100);aOm.copy(_q2);
@@ -925,12 +925,12 @@ function mkBeach(){const spots=[];BEACH.forEach((A,ai)=>A.spots.forEach(q=>{cons
    a slide's spot carries its track (pts, in the part's own x and y); the lip is the last point. lanes side by side (the slides, the boards, the
    volcano's three) are parts of their own a few metres apart, sharing the pool they all land in */
 const PK_D=.5,PK_TRK={
- mini:[[4.6,5.2],[7,4.6],[10,2.6],[13,1.1],[15.5,.8],[17.6,1.2],[19,1.75]],
- kick:[[4.6,8.2],[7,7.6],[10.5,5.2],[14,2.4],[17,1],[19.5,.9],[21.5,1.5],[22.8,2.3]],
- speed:[[4.6,11.2],[6,10.9],[8,8.8],[10,5.4],[12,2.4],[14,1],[17,.8],[20,.8],[21.4,1]],
- v15:[[1.6,15.2],[4,14.6],[8,11.2],[12,7],[16,3.4],[20,1.4],[24,.9],[27,1.5],[29,2.7]],
- drop:[[1.6,30.2],[3,30],[5,27.6],[7,21],[9,14],[11,7.8],[13,3.6],[16,1.4],[20,.9],[30,.8],[34,1],[35.5,1.3]],
- volcano:[[1.6,30.2],[4,29.5],[9,25.5],[15,19],[21,12],[27,6],[32,2.6],[36,1.4],[40,1.6],[43,3],[45,4.6]]};
+ mini:[[4.6,5.2],[7,4.6],[10,2.6],[12.5,1.2],[14.6,.85],[16.4,1.15],[17.7,1.9],[18.6,2.8]],
+ kick:[[4.6,8.2],[7,7.6],[10.5,5.2],[14,2.3],[16.6,1],[18.8,.95],[20.5,1.6],[21.8,2.6],[22.6,3.5]],
+ speed:[[4.6,11.2],[6,10.9],[8,8.8],[10,5.4],[12,2.4],[14,1],[17,.8],[19.5,.9],[21.2,1.6],[22.4,2.6]],
+ v15:[[1.6,15.2],[4,14.6],[8,11.2],[12,7],[16,3.4],[20,1.4],[24,.9],[26.6,1.5],[28.4,2.8],[29.5,4]],
+ drop:[[1.6,30.2],[3,30],[5,27.6],[7,21],[9,14],[11,7.8],[13,3.6],[16,1.4],[20,.9],[28,.8],[31.5,1.3],[33.8,2.6],[35.2,3.9]],
+ volcano:[[1.6,30.2],[4,29.5],[9,25.5],[15,19],[21,12],[27,6],[32,2.6],[36,1.4],[39.5,1.8],[42.2,3.6],[44,5.6]]};
 const PARK=[
  /* the wave pool: the snack bar and the lifeguard tower on the deck, the swell running from the machine at the deep end towards the shallow end */
  {a:'Wave pool',o:[0,0],yaw:0,
@@ -1696,14 +1696,16 @@ function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  /* ---- slides: a fibreglass half-pipe swept along the track, a sheet of water in its bottom, white legs down to the ground or the pool floor ---- */
  const SLC={mini:0x2f9ae0,kick:0xf2c12e,speed:0xe8414f,v15:0x27a37a,drop:0xff7a1a,volcano:0xd8392f};
  const chute=(A,s,col,floorAt)=>{const P=s.sl,R=.62,seg=14,arc=1.9,step=2,rows=[];frame(A);
-  for(let i=0;i<P.n;i+=step){const j=Math.min(P.n-1,i),q=slideAt(P,P.S[j],{x:0,y:0,tx:1,ty:0}),nx=-q.ty,ny=q.tx,cx=q.x+nx*R,cy2=q.y+ny*R,row=[];
+  /* a metre and a half of chute behind the start, so you sit in it, not on its back edge */
+  const q0=slideAt(P,0,{x:0,y:0,tx:1,ty:0}),pre=[-1.6,-1.2,-.8,-.4].map(d=>({x:q0.x+q0.tx*d,y:q0.y+q0.ty*d,tx:q0.tx,ty:q0.ty}));
+  for(let i=-pre.length*step;i<P.n;i+=step){const j=Math.min(P.n-1,i),q=i<0?pre[pre.length+i/step]:slideAt(P,P.S[j],{x:0,y:0,tx:1,ty:0}),nx=-q.ty,ny=q.tx,cx=q.x+nx*R,cy2=q.y+ny*R,row=[];
    for(let k=0;k<=seg;k++){const f=-arc+2*arc*k/seg;row.push([cx-R*Math.cos(f)*nx,cy2-R*Math.cos(f)*ny,R*Math.sin(f)])}rows.push(row);if(j===P.n-1)break}
   const pos=[],idx=[],cols=[],c=new THREE.Color(col),w=new THREE.Color(0xffffff);rows.forEach((row,i)=>row.forEach(([x,y,z],k)=>{pos.push(x,y,z);const e=k===0||k===seg?w:c;cols.push(e.r,e.g,e.b)}));
   for(let i=0;i<rows.length-1;i++)for(let k=0;k<seg;k++){const a=i*(seg+1)+k,b=a+seg+1;idx.push(a,b,a+1,a+1,b,b+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));g.setIndex(idx);g.computeVertexNormals();
   B.add(g,PM.slide,0,0,0,{cast:1});
   /* the water sheet */
-  {const pp=[],ii=[],uu=[];rows.forEach((row,i)=>{const q=slideAt(P,Math.min(P.L,i*step*.2),{x:0,y:0,tx:1,ty:0});for(const zz of [-.3,.3]){pp.push(q.x-q.ty*.02,q.y+q.tx*.02,zz);uu.push(zz>0?1:0,i*step*.2/1.5)}if(i)ii.push((i-1)*2,i*2,(i-1)*2+1,(i-1)*2+1,i*2,i*2+1)});
+  {const pp=[],ii=[],uu=[];rows.slice(pre.length).forEach((row,i)=>{const q=slideAt(P,Math.min(P.L,i*step*.2),{x:0,y:0,tx:1,ty:0});for(const zz of [-.3,.3]){pp.push(q.x-q.ty*.02,q.y+q.tx*.02,zz);uu.push(zz>0?1:0,i*step*.2/1.5)}if(i)ii.push((i-1)*2,i*2,(i-1)*2+1,(i-1)*2+1,i*2,i*2+1)});
    const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(uu,2));fg.setIndex(ii);
    const fm=new THREE.Mesh(fg,PM.film);fm.renderOrder=2;AG[AREAS.indexOf(A)].add(fm)}
   /* legs every 3.5 m where it's off the ground, braced across */
@@ -4296,10 +4298,10 @@ function slidePath(pts){const X=[],Y=[],S2=[];let s=0,px=null,py=null;
 function slideAt(P,s,o){s=clamp(s,0,P.L);let lo=0,hi=P.n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(P.S[m]<=s)lo=m;else hi=m}
  const d=P.S[hi]-P.S[lo]||1e-6,u=(s-P.S[lo])/d,tx=(P.X[hi]-P.X[lo])/d,ty=(P.Y[hi]-P.Y[lo])/d;o.x=P.X[lo]+(P.X[hi]-P.X[lo])*u;o.y=P.Y[lo]+(P.Y[hi]-P.Y[lo])*u;o.tx=tx;o.ty=ty;return o}
 /* sat in the trough: the pelvis 14 cm off the track along its normal, the body square to the track */
-function seatDraw(pose,s,lean){const q=slideAt(spot.sl,s,_sl),a=Math.atan2(q.ty,q.tx)+(lean||0);localJoints(pose);toWorld(_SP.set(q.x-q.ty*.14,q.y+q.tx*.14,0),ZERO,a,ch.ph)}
+function seatDraw(pose,s,lean){const q=slideAt(spot.sl,s,_sl),a=Math.atan2(q.ty,q.tx)+(lean||0)*(Math.cos(ch.ph)>0?1:-1);localJoints(pose);toWorld(_SP.set(q.x-q.ty*.16,q.y+q.tx*.16,0),ZERO,a,ch.ph)}
 function slideStep(dt){const P=spot.sl;slideAt(P,ch.zs,_sl);const u0=ch.zu,a=-G*_sl.ty-SL_DRAG*u0*u0-SL_RUB;ch.zu=Math.max(.6,u0+a*dt);ch.zs+=ch.zu*dt;
  if(ch.zs>=P.L){ch.zs=P.L;slideLaunch();return}
- /* lean back as it gets fast, arms in */const k=Math.min(1,ch.zu/18);ch.kp+=(k-ch.kp)*Math.min(1,dt*4);cur.splice(0,15,...SEAT);cur[0]=cur[1]=1.42-.2*ch.kp;cur[4]=cur[5]=.75+.5*ch.kp;seatDraw(cur,ch.zs,-.28*ch.kp)}
+ /* lean back as it gets fast, arms in */const k=Math.min(1,ch.zu/18);ch.kp+=(k-ch.kp)*Math.min(1,dt*4);cur.splice(0,15,...SEAT);cur[0]=cur[1]=1.5+.15*ch.kp;seatDraw(cur,ch.zs,.18+.22*ch.kp)}
 function slideTap(){if(st==='swing'&&spot.t==='slide')ch.popT=(spot.sl.L-ch.zs)/Math.max(ch.zu,1)}
 function slideLaunch(){const P=spot.sl,q=slideAt(P,P.L,_sl),u=ch.zu,tb=ch.popT??9,k=1+.045*S.jp,pop=(SL_POP0+SL_POPB*clamp(1-tb/SL_WIN,0,1))*k,a=Math.atan2(q.ty,q.tx);
  ch.from=cur.slice();ch.th=a;ch.base=0;worldPt(PC,_SP.set(q.x-q.ty*.14,q.y+q.tx*.14,0),ZERO,a,ch.ph,ch.P);ch.v.set(u*q.tx-q.ty*pop,u*q.ty+q.tx*pop,0);
@@ -4579,7 +4581,7 @@ function step(dt){stT+=dt;simT+=dt;if(AREAS&&BCH){if(BCH.mb)mbSet(simT);if(BCH.d
   /* on a rope: standing on the take-off, leaning out on it */
   else if(t==='rope'){ch.al=spot.al0;ropeEnd();cur.splice(0,15,...HANG);hangDraw(HANG,ch.al,ch.ph)}
   else if(t==='hand'){ch.th=PI+Math.sin(stT*1.7)*.025;cur.splice(0,15,...HANDP);handDraw(HANDP,ch.th,ch.ph)}
-  else if(t==='slide'){ch.ph=ch.ph0;cur.splice(0,15,...SEAT);seatDraw(cur,0)}
+  else if(t==='slide'){ch.ph=ch.ph0;cur.splice(0,15,...SEAT);seatDraw(cur,0,.18)}
   else{if(ch.ph!==ch.ph0){const d=ch.ph0-ch.ph;ch.ph=Math.abs(d)<dt*9?ch.ph0:ch.ph+Math.sign(d)*dt*9}cur.splice(0,15,...STAND);cur[4]+=Math.sin(stT*2)*.05;cur[5]+=Math.sin(stT*2)*.05;ground(cur,0,ch.ph,ch.foot.x,ch.foot.y)}}
  else if(st==='charge'){ch.cT+=dt*(ch.go?4:1);ch.charge=ease(Math.min(1,ch.cT/CROUCH_T));const c=ch.charge;
   if(!ch.go){ch.lv+=LW*LW*Math.sin(ch.lam)*dt;ch.lam+=ch.lv*dt}const lam=ch.lam,wob=clamp((lam-.5)/.4,0,1);
