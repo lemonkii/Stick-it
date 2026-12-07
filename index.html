@@ -267,7 +267,7 @@ const bodySfx={
  /* a body hitting something. the weight comes first: a low thump for headphones, and a dull thud of noise round 150-350 Hz, which is as low as a phone
     speaker goes, so that's where it has to sound heavy. noise, not a note, so it doesn't ring like a drum. then a short slap of body and clothes, and the
     surface's own bit. nothing bright hangs on after the hit */
- hit(k,m){if(!bus())return;const t=AC.currentTime+R1(0,.006),p=R1(.9,1.1),soft=m==='soft'||m==='tramp'||m==='sand',sv=soft?.8:1;
+ hit(k,m){if(!bus())return;const t=AC.currentTime+R1(0,.006),p=R1(.9,1.1),soft=m==='soft'||m==='tramp'||m==='sand'||m==='wet',sv=soft?.8:1;
   sTone({t,f:90*p,f2:40,dur:.16+.2*k,vol:(.1+.26*k)*sv,at:.003});
   sNoise({t,dur:.1+.1*k,vol:(.7+1.3*k)*sv,brown:1,type:'lowpass',f:360*p,f2:150,q:.6,at:.003});
   sNoise({t,dur:.06+.05*k,vol:(.35+.7*k)*sv,f:(soft?200:250)*p,q:.9,at:.002});
@@ -3010,7 +3010,17 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   for(const e of by.values()){const m=new THREE.Mesh(mergeG(e.gs),e.m);m.castShadow=e.c;m.receiveShadow=true;g.add(m);e.gs.forEach(x=>x.dispose())}};
  mrg(BCH.hoist.g,[BCH.hoist.bcn]);for(const d of BCH.dyn)if(d.g&&d.g!==BCH.hoist.g&&d.g!==BCH.heli.g&&d.g!==BCH.cradle.g)mrg(d.g);
  /* the streets: their parts become the physics. the roof parts' frames stay on as BCH.RA (their movers and the pool floats still use them) */
- BCH.RA=AREAS;if(low){const RA=AREAS;AREAS=SA;AREAS.ropes=RA.ropes;AG=AG.concat(SG)}
+ BCH.RA=AREAS;if(low){const RA=AREAS;
+  /* the buildings round each street part, for a bail to roll into: every lot and every block of the roofs map near its line, as boxes in the part's
+     own frame. only the ragdoll uses them (rw). none crosses the line you run along, so they never get in the way of a jump */
+  {const FP=lots.filter(l=>!l[6]).map(l=>[l[0],l[1],l[2],l[3],l[5],undefined]);
+   for(const A of RA){const c=Math.cos(A.yaw),s=Math.sin(A.yaw);for(const b of A.b){const z=b.z||ZD;if(b.id||b.top<3||b.x1-b.x0<2||z[1]-z[0]<2||(b.bot!==undefined&&b.bot>2))continue;
+     const P=[[b.x0,z[0]],[b.x1,z[1]]].map(([x,q])=>[A.o[0]+x*c+q*s,A.o[1]-x*s+q*c]);FP.push([Math.min(P[0][0],P[1][0]),Math.max(P[0][0],P[1][0]),Math.min(P[0][1],P[1][1]),Math.max(P[0][1],P[1][1]),b.top,b.bot])}}
+   for(const A of SA){A.rw=[];const xs=A.b.map(b=>b.x0).concat(A.b.map(b=>b.x1)),lo=Math.min(...xs)-25,hi=Math.max(...xs)+25;
+    const tl=(wx,wz)=>{const c=Math.cos(A.yaw),s=Math.sin(A.yaw),dx=wx-A.o[0],dz=wz-A.o[1];return [dx*c-dz*s,dx*s+dz*c]};
+    for(const f of FP){const P=[tl(f[0],f[2]),tl(f[1],f[3])],x0=Math.min(P[0][0],P[1][0]),x1=Math.max(P[0][0],P[1][0]),z0=Math.min(P[0][1],P[1][1]),z1=Math.max(P[0][1],P[1][1]);
+     if(x1<lo||x0>hi||z1<-25||z0>25||(z0<.4&&z1>-.4))continue;A.rw.push({x0,x1,top:f[4],bot:f[5],k:'wall',z:[z0,z1]})}}}
+  AREAS=SA;AREAS.ropes=RA.ropes;AG=AG.concat(SG)}
  frame(null);const n0=world.children.length;B.done(world);BG.done(world);world.traverse(o=>{if(o.isMesh&&o.material===BMs.cloud)o.castShadow=o.receiveShadow=false});
  /* the little loose things (chairs, pots, parasols, the cranes' moving bits) stop being drawn once they're a couple of pixels across. see cityCull */
  {const bb=new THREE.Box3(),sz=new V3(),cs=[];for(let i=0;i<n0;i++){const o=world.children[i];if(AG.includes(o))cs.push(...o.children);else cs.push(o)}BCH.cull=[];
@@ -3756,7 +3766,12 @@ function step(dt){stT+=dt;simT+=dt;if(AREAS&&BCH){if(BCH.mb)mbSet(simT);if(BCH.d
   else{if(st==='landed'&&u>1.1&&$('#cardWrap').hidden&&!replay){recOn=false;showResult()}if(st==='missed'&&u>1.4)loseHeart();if(st==='short'&&u>1.1)setupJump()}}
  else if(st==='dive'){/* a clean entry: you carry on down in the shape you went in, slow in the water, drift back up and stream bubbles */
   const b=ch.wb,dep=b.top-ch.P.y;ch.v.multiplyScalar(Math.exp(-dt*3.4));ch.v.y+=(dep>1.2?2.6:-2)*dt;ch.P.addScaledVector(ch.v,dt);
-  mix(cur,ch.head?LAYOUT:STAND,Math.min(1,dt*3),cur);localJoints(cur);toWorld(ch.P,PC,ch.th,ch.ph);if(Math.random()<.5)bubble(W[0].x,W[0].y,W[0].z,b.top);
+  mix(cur,ch.head?LAYOUT:STAND,Math.min(1,dt*3),cur);localJoints(cur);toWorld(ch.P,PC,ch.th,ch.ph);
+  /* the bottom: never through a pool's floor or the sea bed, and never out through a pool's sides. touch it and you stop going down */
+  {let lo=1e9,li=0,x0=1e9,x1=-1e9;for(let i=0;i<15;i++){if(W[i].y<lo){lo=W[i].y;li=i}x0=Math.min(x0,W[i].x);x1=Math.max(x1,W[i].x)}
+   const f=wFloor(W[li]),dy=f===null?0:f+.07-lo,dx=x0<b.x0+.12?b.x0+.12-x0:x1>b.x1-.12?b.x1-.12-x1:0;
+   if(dy>0||dx){ch.P.x+=dx;if(dy>0){ch.P.y+=dy;if(ch.v.y<0)ch.v.y*=-.1;ch.v.x*=.9}if(dx)ch.v.x=0;toWorld(ch.P,PC,ch.th,ch.ph)}}
+  if(Math.random()<.5)bubble(W[0].x,W[0].y,W[0].z,b.top);
   if(stT>1.55){recOn=false;S.inf?backUp():goSpot(S.spot,true)}}
  else if(st==='crash'){ragStep(dt);ch.ps=Math.min(RPV[2].length()/dt,ch.ps+2*G*dt);ch.vc=Math.max(ch.vc,ch.ps);for(let i=0;i<15;i++)W[i].copy(rp[i]);bloodPool();if(stT>(ch.soft?1.7:2.1)){recOn=false;mode==='level'?loseHeart():S.inf?backUp():goSpot(S.spot,true)}}
  else if(st==='walk'){const wk=ch.wk;let tx,fy;if(wk){tx=wk.tx;fy=wk.y}else{const j=J(),b=lvl.b[j.from];tx=j.type==='bar'?j.bx-.1:b.x1-.3;fy=b.top}ch.foot.x=Math.min(tx,ch.foot.x+dt*4.2);ch.foot.y=fy;
@@ -3844,9 +3859,18 @@ function boxPush(p,q,r,b,o){const z=b.z||ZD;if(p.z<=z[0]||p.z>=z[1])return false
  /* a moving box: compare with where it was last step, or a cage rising into a body pushes it out of the bottom */
  const qx=q.x+(b.mv?(b.vx||0)*STEP:0),qy=q.y+(b.mv?(b.vy||0)*STEP:0),qt=T-qy,ql=qx-X0,qr=X1-qx,qb=qy-B,m=Math.min(qt,ql,qr,qb);o.set(0,0,0);
  if(m===qt)o.y=T-p.y;else if(m===ql)o.x=X0-p.x;else if(m===qr)o.x=X1-p.x;else o.y=B-p.y;return true}
+/* the same in all three directions, for a ragdoll rolling sideways off the line into a wall: out through whichever face it came in by
+   (the nearest face to where it was last step). used for the streets' buildings and, down on the streets, for every still box */
+function wallPush(p,q,r,b,o){const z=b.z||ZD,X0=b.x0-r,X1=b.x1+r,Z0=z[0]-r,Z1=z[1]+r,T=b.top+r,B=b.bot===undefined?-1e9:b.bot-r;
+ if(p.x<=X0||p.x>=X1||p.z<=Z0||p.z>=Z1||p.y>=T||p.y<=B)return false;
+ const d0=T-q.y,d1=q.x-X0,d2=X1-q.x,d3=q.z-Z0,d4=Z1-q.z,d5=q.y-B,m=Math.min(d0,d1,d2,d3,d4,d5);o.set(0,0,0);
+ if(m===d0)o.y=T-p.y;else if(m===d1)o.x=X0-p.x;else if(m===d2)o.x=X1-p.x;else if(m===d3)o.z=Z0-p.z;else if(m===d4)o.z=Z1-p.z;else o.y=B-p.y;return true}
 function ptPush(p,q,r,o){let hit=false;o.set(0,0,0);
  if(p.y<GY+r){o.y=GY+r-p.y;hit=true;ptK='hard';for(const b of CB)if(b.top<GY+.05&&p.x>b.x0&&p.x<b.x1){ptK=matOf(b);break}}
- for(const b of CB){if(boxPush(_rv.copy(p).add(o),q,r,b,_ro)){o.add(_ro);hit=true;if(b.tramp)ptT=true;ptK=matOf(b);if(b.mv)ptB=b}}
+ /* under water: the pool's floor or the sea bed */
+ if(ptF!==null&&p.y<ptF+r){const d=ptF+r-p.y;if(d>o.y)o.y=d;hit=true;ptK='wet'}
+ for(const b of CB){if((LOWP&&!b.mv&&!b.boat&&!b.foam&&!b.tramp?wallPush:boxPush)(_rv.copy(p).add(o),q,r,b,_ro)){o.add(_ro);hit=true;if(b.tramp)ptT=true;ptK=matOf(b);if(b.mv)ptB=b}}
+ for(const b of RWN)if(wallPush(_rv.copy(p).add(o),q,r,b,_ro)){o.add(_ro);hit=true;ptK=matOf(b)}
  for(const c of CR){const dx=p.x+o.x-c.x,dy=p.y+o.y-c.y,d=Math.hypot(dx,dy),rr=r+c.r;if(d<rr){const k=(rr-d)/(d||1e-6);o.x+=dx*k;o.y+=dy*k;hit=true;ptK=c.mat||'metal'}}
  return hit}
 function bodyFrame(){RU.subVectors(rp[1],rp[2]).normalize();RL.subVectors(rp[3],rp[4]);RL.addScaledVector(RU,-RL.dot(RU)).normalize();RF.crossVectors(RU,RL)}
@@ -3881,17 +3905,17 @@ function ragIter(){
   _rd.addScaledVector(_rs,-t);const d=_rd.length(),rr=.11+RR[i];if(d>=rr||d<1e-6)continue;const wp=RW[i],c=(rr-d)/d/(wp+RTW);
   p.addScaledVector(_rd,c*wp);torMove(-_rd.x*c*RTW,-_rd.y*c*RTW,-_rd.z*c*RTW)}}
  /* joints */
- for(let i=0;i<15;i++){ptT=false;ptB=null;if(ptPush(rp[i],rq[i],RR[i],_rd)){addPush(i,_rd.x,_rd.y,_rd.z);if(ptT)rgT[i]=1;rgK[i]=ptK;if(ptB)rgB[i]=ptB}}
+ for(let i=0;i<15;i++){ptT=false;ptB=null;ptF=wfl[i];if(ptPush(rp[i],rq[i],RR[i],_rd)){addPush(i,_rd.x,_rd.y,_rd.z);if(ptT)rgT[i]=1;rgK[i]=ptK;if(ptB)rgB[i]=ptB}}
  /* torso and limbs as capsules, so a forearm or the middle of the back can't sink between its end joints */
  for(const [i,j,r] of RCP){const wa=RW[i],wb=RW[j];for(const t of RTS){_rs.lerpVectors(rp[i],rp[j],t);_rq.lerpVectors(rq[i],rq[j],t);
-  ptB=null;if(!ptPush(_rs,_rq,r,_rd))continue;rgK[i]=rgK[j]=ptK;if(ptB)rgB[i]=rgB[j]=ptB;const ta=(1-t)*wa,tb=t*wb,k=1/((1-t)*ta+t*tb);addPush(i,_rd.x*ta*k,_rd.y*ta*k,_rd.z*ta*k);addPush(j,_rd.x*tb*k,_rd.y*tb*k,_rd.z*tb*k)}}}
+  ptB=null;{const fa=wfl[i],fb=wfl[j];ptF=fa===null?fb:fb===null?fa:fa+(fb-fa)*t}if(!ptPush(_rs,_rq,r,_rd))continue;rgK[i]=rgK[j]=ptK;if(ptB)rgB[i]=rgB[j]=ptB;const ta=(1-t)*wa,tb=t*wb,k=1/((1-t)*ta+t*tb);addPush(i,_rd.x*ta*k,_rd.y*ta*k,_rd.z*ta*k);addPush(j,_rd.x*tb*k,_rd.y*tb*k,_rd.z*tb*k)}}ptF=null}
 let ptT=false,ptK='hard',ptB=null,hitCD=0;const rgB=Array(15).fill(null),rgK=Array(15).fill('hard'),rgT=new Uint8Array(15),inFoam=p=>FOAMB.some(b=>p.x>b.x0&&p.x<b.x1&&p.y<b.top);
 function ragE(){let e=0;for(let i=0;i<15;i++){const p=rp[i],q=rq[i],vx=p.x-q.x,vy=p.y-q.y,vz=p.z-q.z;e+=RM[i]*(.5*(vx*vx+vy*vy+vz*vz)+G*STEP*STEP*p.y)}return e}
 /* turn this step's contacts into sound. hits closer together than 70 ms merge into one (a body lands on several points at once).
    loudness goes with the log of the energy: a hand slapping down is a pat, the whole body off a roof is a slam */
 function ragSound(e,m,slide,mass){if(replay)return;const soft=ch.soft;
  if(e>6&&simT>=hitCD){const k=clamp((Math.log10(e)-1.2)/2.9,0,1)*(soft?.35:1);hitCD=simT+.07;bodySfx.hit(k,soft?'soft':m);if(!ch.oof&&!soft&&k>.45){ch.oof=1;bodySfx.oof(k)}}
- bodySfx.scrape(mass>3&&!soft?.11*clamp((slide-1)/6,0,1)**1.3:0,m)}
+ bodySfx.scrape(mass>3&&!soft&&m!=='wet'?.11*clamp((slide-1)/6,0,1)**1.3:0,m)}
 function ragStep(dt){const g=G*dt*dt,e0=ragE();
  /* muscle tone: limbs lose a little of their speed relative to the joint they hang off, so the body isn't a wet noodle */
  for(const [a,c] of RTONE){const k=.035;rq[c].x+=k*((rp[c].x-rq[c].x)-(rp[a].x-rq[a].x));rq[c].y+=k*((rp[c].y-rq[c].y)-(rp[a].y-rq[a].y));rq[c].z+=k*((rp[c].z-rq[c].z)-(rp[a].z-rq[a].z))}
@@ -3899,12 +3923,12 @@ function ragStep(dt){const g=G*dt*dt,e0=ragE();
  for(let i=0;i<15;i++){const p=rp[i],q=rq[i],wd=WATER.length?wDep(p):0,fd=wd>0?.955:FOAMB.length&&inFoam(p)?.94:.9995,vx=(p.x-q.x)*fd,vy=(p.y-q.y)*fd,vz=(p.z-q.z)*fd;RPV[i].set(vx,vy,vz);q.copy(p);rgT[i]=0;
   p.x+=vx;p.y+=vy-g+(wd>0?g*Math.min(1.45,.3+wd*5):0);p.z+=vz;RN[i].set(0,0,0);rgB[i]=null;
   if(WATER.length&&!wd&&vy<-.025&&simT>wetCD&&!replay){const d=wDep(p);if(d>0){wetCD=simT+.12;const k=clamp(-vy/STEP/14,0,1);splashAt(p.x,p.y+d,p.z,.25+.5*k,0);if(k>.25)bodySfx.splash(k*.7,0)}}}
- for(let it=0;it<10;it++)ragIter();
+ wflAll();rwNear();for(let it=0;it<10;it++)ragIter();
  /* contact: kill most of the speed into the surface and apply friction proportional to how hard it was pushed */
  let hE=0,hK='hard',hM=0,sv=0,sm=0;
- for(let i=0;i<15;i++){const n=RN[i],P=n.length();rg[i]=P>1e-7;if(!rg[i])continue;n.multiplyScalar(1/P);{const sp=-RPV[i].dot(n)/dt,sand=rgK[i]==='sand';if(!sand&&sp>(Math.abs(n.x)>.7?BLWALL:BLHIT))bloodHit(i,n,sp);if(sand&&sp>1.4&&n.y>.5)sandHit(i,sp);
+ for(let i=0;i<15;i++){const n=RN[i],P=n.length();rg[i]=P>1e-7;if(!rg[i])continue;n.multiplyScalar(1/P);{const sp=-RPV[i].dot(n)/dt,sand=rgK[i]==='sand',wt=rgK[i]==='wet';if(!sand&&!wt&&sp>(Math.abs(n.x)>.7?BLWALL:BLHIT))bloodHit(i,n,sp);if(sand&&sp>1.4&&n.y>.5)sandHit(i,sp);
    /* sound: energy of every part hitting this step, the surface of the heaviest one, and a bone crack for a bad single hit */
-   if(sp>1.2){const e=.5*RM[i]*sp*sp;hE+=e;if(e>hM){hM=e;hK=rgK[i]}if(!ch.soft&&!sand&&S.blood&&ch.cracks<2&&simT>=ch.crT){const h=BINJ(i,sp,Math.abs(n.x)>.7,ch.vc);if(h>.42){ch.cracks++;ch.crT=simT+.15;bodySfx.crack(h)}}}}
+   if(sp>1.2){const e=.5*RM[i]*sp*sp;hE+=e;if(e>hM){hM=e;hK=rgK[i]}if(!ch.soft&&!sand&&!wt&&S.blood&&ch.cracks<2&&simT>=ch.crT){const h=BINJ(i,sp,Math.abs(n.x)>.7,ch.vc);if(h>.42){ch.cracks++;ch.crT=simT+.15;bodySfx.crack(h)}}}}
   const mb=rgB[i],bvx=mb?(mb.vx||0)*dt:0,bvy=mb?(mb.vy||0)*dt:0;_rv.subVectors(rp[i],rq[i]);_rv.x-=bvx;_rv.y-=bvy;let vn=_rv.dot(n);_rv.addScaledVector(n,-vn);
   const tl=_rv.length();sv+=RM[i]*tl/dt;sm+=RM[i];_rv.multiplyScalar(tl>1e-9?Math.max(0,tl-RMU*P)/tl:0);if(vn<0)vn*=rgT[i]?-.55:-.12;_rv.addScaledVector(n,vn);_rv.x+=bvx;_rv.y+=bvy;rq[i].subVectors(rp[i],_rv)}
  ragSound(hE,hK,sm?sv/sm:0,sm);
@@ -3918,7 +3942,7 @@ function ragCapV(vmax){_cv.set(0,0,0);for(let i=0;i<15;i++)_cv.add(_cw.subVector
  for(let i=0;i<15;i++){_cw.subVectors(rp[i],rq[i]).sub(_cv);if(_cw.length()>16*STEP)_cw.setLength(16*STEP);rq[i].copy(rp[i]).sub(_cm).sub(_cw)}}
 function ragSettle(){
  /* first slide the whole body rigidly out of what it's stuck in, so one part isn't wrenched away from the rest */
- for(let k=0;k<4;k++){let up=0,dn=0,lf=0,rt=0;for(let i=0;i<15;i++)if(ptPush(rp[i],rq[i],RR[i],_rd)){up=Math.max(up,_rd.y);dn=Math.min(dn,_rd.y);rt=Math.max(rt,_rd.x);lf=Math.min(lf,_rd.x)}
+ wflAll();rwNear();for(let k=0;k<4;k++){let up=0,dn=0,lf=0,rt=0;for(let i=0;i<15;i++){ptF=wfl[i];if(ptPush(rp[i],rq[i],RR[i],_rd)){up=Math.max(up,_rd.y);dn=Math.min(dn,_rd.y);rt=Math.max(rt,_rd.x);lf=Math.min(lf,_rd.x)}}ptF=null;
   const sy=up||dn,sx=rt&&lf?0:rt||lf;if(!sx&&!sy)break;for(let i=0;i<15;i++){rp[i].x+=sx;rp[i].y+=sy;rq[i].x+=sx;rq[i].y+=sy}}
  for(let i=0;i<15;i++)rb[i].copy(rp[i]);for(let k=0;k<8;k++)ragIter();for(let i=0;i<15;i++){rq[i].add(_rv.subVectors(rp[i],rb[i]));RN[i].set(0,0,0)}}
 
@@ -4024,6 +4048,14 @@ function bloodFrame(dt,g2){const gdt=g2!==undefined?g2:replay?dt:dt*tScale();if(
 /* ---------- water, sand and spray ---------- */
 let wetCD=0,rpA=0,rpV=0,fxB=1,sunW=[0,1,0];
 /* how deep a point is in the water, 0 if it's not in it */
+/* what's under you in the water: a pool's floor, or on the beach the sea bed itself (its ground, where that's above the water box's bottom).
+   null when p isn't in the water. the ragdoll looks it up once a step per joint (wfl), not every time it pushes a point out */
+const _wf=new V3(),wfl=new Array(15).fill(null);let ptF=null;
+/* the buildings round a street part (rw) and, each ragdoll step, the few of them near the body */
+let RWB=[],RWN=[],LOWP=false;function rwNear(){const c=rp[2];RWN=RWB.filter(b=>b.x0<c.x+6&&b.x1>c.x-6&&b.z[0]<c.z+6&&b.z[1]>c.z-6)}
+function wFloor(p){for(const b of WATER){const z=b.z||ZD;if(p.y<b.top+.6&&p.x>b.x0&&p.x<b.x1&&p.z>z[0]&&p.z<z[1]){let f=b.bot===undefined?-1e9:b.bot;
+  if(curMap&&curMap.kind==='beach'&&AA){areaW(AA,p,_wf);const h=beachH(_wf.x,_wf.z);if(h<b.top)f=Math.max(f,h)}return f>-1e8?f:null}}return null}
+function wflAll(){for(let i=0;i<15;i++)wfl[i]=WATER.length?wFloor(rp[i]):null}
 function wDep(p){for(const b of WATER){const z=b.z||ZD;if(p.y<b.top&&p.x>b.x0&&p.x<b.x1&&p.z>z[0]&&p.z<z[1])return b.top-p.y}return 0}
 /* one pool of soft round particles in the part you're in. kinds: 0 spray, 1 sand, 2 bubbles, 3 mist, 4 embers */
 const FXN=900,fxG=new THREE.BufferGeometry(),fxP=new Float32Array(FXN*3).fill(-1e4),fxC=new Float32Array(FXN*3),fxA=new Float32Array(FXN),fxS=new Float32Array(FXN),
@@ -4092,7 +4124,7 @@ function wetClear(){fxL.fill(9);fxP.fill(-1e4);fxG.attributes.position.needsUpda
 const areaW=(A,v,o)=>{const c=Math.cos(A.yaw),s=Math.sin(A.yaw);return o.set(A.o[0]+v.x*c+v.z*s,v.y,A.o[1]-v.x*s+v.z*c)},
  areaL=(A,v,o)=>{const dx=v.x-A.o[0],dz=v.z-A.o[1],c=Math.cos(A.yaw),s=Math.sin(A.yaw);return o.set(dx*c-dz*s,v.y,dx*s+dz*c)};
 /* make part ai the one you're in: its boxes, rods and water become the physics, and the whole beach turns so its line runs along x */
-function frameApply(F){AA=F;if(F.gy!==undefined)GY=F.gy;CB=F.b;CR=F.cr;WATER=F.water;FOAMB=F.foam||[];const c=Math.cos(F.yaw),s=Math.sin(F.yaw);
+function frameApply(F){AA=F;if(F.gy!==undefined)GY=F.gy;CB=F.b;CR=F.cr;WATER=F.water;FOAMB=F.foam||[];RWB=F.rw||[];RWN=[];LOWP=!!F.rw;const c=Math.cos(F.yaw),s=Math.sin(F.yaw);
  world.rotation.y=-F.yaw;world.position.set(-(F.o[0]*c-F.o[1]*s),0,-(F.o[0]*s+F.o[1]*c));world.updateMatrixWorld(true)}
 function setArea(ai){const A=AREAS[ai],c=Math.cos(A.yaw),s=Math.sin(A.yaw);curArea=ai;if(RV){RV=0;keyRV()}frameApply(A);
  SU.uSun.value.set(sunW[0]*c-sunW[2]*s,sunW[1],sunW[0]*s+sunW[2]*c);bloodClear();wetClear();beachArea(ai)}
@@ -4103,7 +4135,7 @@ function setArea(ai){const A=AREAS[ai],c=Math.cos(A.yaw),s=Math.sin(A.yaw);curAr
 const mirZ=z=>[-(z||ZD)[1],-(z||ZD)[0]];
 function mirBox(s,m){m.x0=-s.x1;m.x1=-s.x0;m.top=s.top;m.bot=s.bot;m.z=mirZ(s.z);if(s.push!==undefined)m.push=-s.push;return m}
 function mirFrame(F){if(F.mir)return F.mir;const map=new Map(),mb=b=>{let m=map.get(b);if(!m){m=mirBox(b,Object.assign({},b,{src:b}));map.set(b,m)}return m};
- const M={o:F.o,yaw:F.yaw+PI,b:F.b.map(mb),cr:F.cr.map(c=>Object.assign({},c,{x:-c.x,src:c})),water:F.water.map(mb),foam:(F.foam||[]).map(mb),mir:F};
+ const M={o:F.o,yaw:F.yaw+PI,b:F.b.map(mb),cr:F.cr.map(c=>Object.assign({},c,{x:-c.x,src:c})),water:F.water.map(mb),foam:(F.foam||[]).map(mb),rw:F.rw&&F.rw.map(mb),mir:F};
  M.dyn=F.b.filter(b=>b.boat||b.mv).map(b=>[b,mb(b)]);M.dynR=M.cr.filter(c=>c.src.mv).map(c=>[c.src,c]);return F.mir=M}
 const _qT=new THREE.Quaternion(0,1,0,0),_mT=new THREE.Matrix4().makeRotationY(PI);
 /* everything that lives in physics coordinates rather than on the world group: half a turn about the origin is x and z flipped */
@@ -4280,7 +4312,7 @@ function loop(now){requestAnimationFrame(loop);if(stageEl.clientWidth!==rsW||sta
  if(mode==='level'&&zoneMs[jIdx]&&(st==='ready'||st==='charge'||st==='swing'||st==='air'))zoneMs[jIdx].material.opacity=.35+Math.sin(clock*5)*.12;
  if(camGoal||mode==='free')updCam(dt);R.render(scene,cam)}
 ctrlSync();menuRefresh();requestAnimationFrame(loop);
-window.__g={crash,bodySfx,set AC(v){AC=v;BUS=null;SCR=null;OUTG=null},get AC(){return AC},get OUTG(){return OUTG},ac,get CSB(){return CSB},get CTS(){return CTS},get BUS(){return BUS},cityOne,trickScore:score,get AIR_F(){return airF()},CCAM,get stT(){return stT},bloodFrame,bloodClear,btx,decal,bFace,get decals(){return decals},DBG,anim,rp,rq,RN,STK,ragIter,ragStep,bodyFrame,RU,RF,RL,cam,drawBody,Wd,render(){R.render(scene,cam)},set hearts(v){hearts=v},set jIdx(v){jIdx=v},setupJump,set st(v){st=v},step,launch,launchBar,goSpot,startFree,ch,get st(){return st},get spot(){return spot},get lvl(){return lvl},get jIdx(){return jIdx},startLevel,press,holds,W,get hearts(){return hearts},get score(){return lvlScore},genLevel,S,MAPS,get mode(){return mode},get CR(){return CR},catchBar,rodHit,set paused(v){paused=v},snap(){camSnap=true},CRASHLOG,get rec(){return rec},get lastRec(){return lastRec},get replay(){return replay},startReplay,VJ,shoe,get CB(){return CB},get curMap(){return curMap},get world(){return world},get BCH(){return BCH},get replay(){return replay},get lastRec(){return lastRec},get decals2(){return decals},get RV(){return RV},get INFM(){return INFM},get AA(){return AA},get camP(){return camP},get GLM(){return GLM},get AREAS(){return AREAS},get CM(){return CM},get zipT(){return zipT},get curArea(){return curArea},get simT(){return simT},cityFrame,dynSet,get PPM(){return PPM},get STA(){return STA}};
+window.__g={crash,bodySfx,set AC(v){AC=v;BUS=null;SCR=null;OUTG=null},get AC(){return AC},get OUTG(){return OUTG},wFloor,ac,get CSB(){return CSB},get CTS(){return CTS},get BUS(){return BUS},cityOne,trickScore:score,get AIR_F(){return airF()},CCAM,get stT(){return stT},bloodFrame,bloodClear,btx,decal,bFace,get decals(){return decals},DBG,anim,rp,rq,RN,STK,ragIter,ragStep,bodyFrame,RU,RF,RL,cam,drawBody,Wd,render(){R.render(scene,cam)},set hearts(v){hearts=v},set jIdx(v){jIdx=v},setupJump,set st(v){st=v},step,launch,launchBar,goSpot,startFree,ch,get st(){return st},get spot(){return spot},get lvl(){return lvl},get jIdx(){return jIdx},startLevel,press,holds,W,get hearts(){return hearts},get score(){return lvlScore},genLevel,S,MAPS,get mode(){return mode},get CR(){return CR},catchBar,rodHit,set paused(v){paused=v},snap(){camSnap=true},CRASHLOG,get rec(){return rec},get lastRec(){return lastRec},get replay(){return replay},startReplay,VJ,shoe,get CB(){return CB},get curMap(){return curMap},get world(){return world},get BCH(){return BCH},get replay(){return replay},get lastRec(){return lastRec},get decals2(){return decals},get RV(){return RV},get INFM(){return INFM},get AA(){return AA},get camP(){return camP},get GLM(){return GLM},get AREAS(){return AREAS},get CM(){return CM},get zipT(){return zipT},get curArea(){return curArea},get simT(){return simT},cityFrame,dynSet,get PPM(){return PPM},get STA(){return STA}};
 }
 </script>
 </body></html>
