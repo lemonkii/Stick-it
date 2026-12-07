@@ -84,7 +84,7 @@ Two flip buttons. On the ground, tap one to pick what it does from a grid (keys 
 - **Mute grab** (×1.4): tucked, reaching across to grab the opposite shin, free arm out for style.
 - **Daffy** (×1.3): legs split front and back, arms swinging opposite, the old-school freestyle shape.
 - **Spread eagle** (×1.3): arms and legs out in a star.
-- **Swan dive** (×1.3, up to ×1.8 the longer you hold it): arms out in a T, chest leading, back arched. It doesn't spin like the others. Hold and you tip over head first, always forwards whatever the back/front setting, and hang head down for the plunge. Let go and you snap into a tuck, roll round onto your feet and open up for the landing. Off the Big Drop, let go somewhere around 20 to 60 m above the street. Hold it all the way into water for a head-first rip entry. Its icon is drawn by hand. Under the hood `swanStep` steers the rotation instead of the usual spin.
+- **Swan dive** (×1.3, up to ×1.8 the longer you hold it): arms out in a T, chest leading, back arched. It doesn't spin like the others. Hold and you tip over head first, the way the back/front button points, and hang head down for the plunge. Let go and you snap into a tuck, roll on round the same way onto your feet and open up for the landing. Set to back, it's a **Back swan dive**: you lay back, arch over head first and roll out as a backflip. Off the Big Drop, let go somewhere around 20 to 60 m above the street. Hold it all the way into water for a head-first rip entry. Its icon is drawn by hand. Under the hood `swanStep` steers the rotation instead of the usual spin.
 
 Under the hood a pose is 8 side-on angles plus 6 optional sideways values: how far each hand goes to a target (`IKT`, solved as a two-bone arm), each leg out to the side and each arm out to the side. A flip can also lean the body off its twist axis (`tilt`) for the corks. The flips live in `FLIPS`; the order is what's saved in the two slots, so new ones go on the end.
 
@@ -123,6 +123,8 @@ Hit something hard and you bleed: splats where you hit (walls get drips), a pool
 
 ## Sound
 
+**Volume** is a slider in Settings (Sound and effects), 0 to 100%. Every sound goes through one master gain, set to the slider squared so the middle of the slider sounds like the middle; at 0 nothing is built or played. Saves from before the slider carry over: Sound on is 100%, off is 0.
+
 The body and game sounds are synthesised in the page with WebAudio. Only the City's street sound is recorded (below). Landing, wall kicks, bar grabs, trampoline boings, the foam pit and the UI sounds are unchanged. The rest go through one compressor so a pile-up of hits can't clip.
 
 - **Jump:** a low push-off thump and a soft breath of air that falls in pitch. No shoe squeak and nothing much above 1 kHz, so it's deep rather than shrill, but it stays centred round 300-400 Hz where a phone speaker can still play it. Letting go of a bar plays a soft hand slip instead of the push-off, and a trampoline bounce only plays the air.
@@ -141,6 +143,7 @@ The City plays real recordings, fetched the first time you open it (about 1.2 MB
 - **Horns:** a dozen real car horns, picked at random (never the same one twice in a row), nudged in pitch so they sound like different cars, quieter, duller and more echoey the higher you are. Sometimes a second driver answers.
 - **Sirens** every minute or two (more often at night), drifting across left to right, and a **bus** braking and hissing its air brakes.
 - Horns, sirens and the bus go through a short street echo with a few slaps off the buildings opposite. Their overall level is `CSV` in `index.html`. The background (the traffic beds, the wind, and the fallback hum) is at half level, `CBV`.
+- On **Streets** all of that background (beds, hum, wind, horns, sirens and the bus) plays 20% quieter than up on the roofs: `CAMB` in `index.html`. Your own sounds and anything that hits you are unchanged.
 - `sounds/city-sfx.mp3` is one sheet of clips; their start times and lengths are in `CSX` in `index.html`. The beds' loop lengths and loudness matches are in `CSF`.
 
 All the recordings are CC0 (public domain) from Freesound, cut, looped and levelled for the game:
