@@ -836,7 +836,7 @@ const STREETS=[
   spots:[{n:'Club wall',t:'flat',x:14.7,y:.16,w:1,lbl:'wall flip'},{n:'Club roof',t:'edge',x:23,y:4.2},{n:'Hoop',t:'bar',x:23.9,y:.65,bx:23.9,by:3.05,lbl:'hang off the rim'},
    {n:'Far hoop',t:'bar',x:52.5,y:.65,bx:52.5,by:3.05},{n:'Bleachers',t:'edge',x:57.5,y:1.5},{n:'Mural wall',t:'edge',x:62,y:2.4}]},
  /* the subway: the street a block south of the plaza is a railway cutting between two tunnels, under two road bridges and a footbridge, with a
-   station. trains come through both ways and stop. stand on the track and one will hit you; ride one and get off before a bridge does */
+   station. a train every 20 s, both ways, most straight through, every fifth one stopping. stand on the track and one will hit you; ride one and get off before a bridge does */
  {a:'Subway',o:[-103,-160],yaw:0,gy:-5.75,
   b:[{x0:0,x1:14,top:.09,bot:-1.8,k:'road',z:[-8,8],v:'cutting'},{x0:13.55,x1:14,top:1.2,k:'stone',z:[-8,8]},{x0:192,x1:206,top:.09,bot:-1.8,k:'road',z:[-8,8]},{x0:192,x1:192.45,top:1.2,k:'stone',z:[-8,8]},{x0:-20,x1:226,top:-5.75,k:'stone',z:[-6.5,6.5]},
    ...[64,128].flatMap(a=>[{x0:a,x1:a+14,top:.09,bot:-1.4,k:'road',z:[-8,8],v:'cbridge'},{x0:a,x1:a+.45,top:1.25,k:'conc',z:[-8,8]},{x0:a+13.55,x1:a+14,top:1.25,k:'conc',z:[-8,8]}]),
@@ -3373,8 +3373,14 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
      B.add(g,pal,(a+q)/2,1.25,s*6.7);for(let x=a+.2;x<q;x+=2.6)bar(M.paint,x,.2,s*6.72,x,2.3,s*6.72,.04,gr)}}
    /* the track: ballast, sleepers, two rails; drains either side; it all runs on into the tunnels */
    ub(206,.35,4.4,2,M.gravel,103,Y-.175,0);for(const s of [-1,1])pl(0,206,s>0?2.2:-6.5,s>0?6.5:-2.2,Y-.12,M.dconc,4);
-   {const sl=new THREE.MeshStandardMaterial({color:0x5a5550,roughness:.95});for(let x=-10;x<216;x+=.65)bz(x-.13,x+.13,Y-.06,Y+.05,-1.25,1.25,sl);
-    for(const s of [-1,1]){bz(-10,216,Y+.05,Y+.2,s*.72-.035,s*.72+.035,M.steel);bz(-10,216,Y+.18,Y+.2,s*.72-.032,s*.72+.032,M.galv)}}
+   /* the sleepers are painted into a strip on the ballast too, mipmapped, so far down the line they blur into one colour instead of crawling;
+      real ones only round the bridges and the station where you see them close. the rail head sits on the web, not level with its top (they fought) */
+   {const sl=new THREE.MeshStandardMaterial({color:0x5a5550,roughness:.95}),P0=.65,n=348,
+     stT=cTex(64,128,(g,w,h)=>{g.fillStyle='#8d8a84';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){const v=110+sr()*100|0;g.fillStyle=`rgb(${v},${v-3},${v-8})`;g.fillRect(sr()*w,sr()*h,1+sr()*2,1+sr()*2)}
+      g.fillStyle='#5a5550';g.fillRect(19,5,26,118);g.fillStyle='rgba(0,0,0,.16)';g.fillRect(45,5,3,118)});stT.repeat.set(n,1);stT.anisotropy=8;
+    B.add(new THREE.PlaneGeometry(n*P0,2.8).rotateX(-PI/2),new THREE.MeshStandardMaterial({map:stT,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),-10-P0/2+n*P0/2,Y+.004,0);
+    for(let x=-10;x<216;x+=P0)if(x>56&&x<150)bz(x-.13,x+.13,Y-.06,Y+.05,-1.25,1.25,sl);
+    for(const s of [-1,1]){bz(-10,216,Y+.05,Y+.18,s*.72-.03,s*.72+.03,M.steel);bz(-10,216,Y+.18,Y+.205,s*.72-.036,s*.72+.036,M.galv)}}
    /* the portals: a concrete face with the tunnel mouth in it, the parapet you stand on above, and the dark inside */
    for(const [xf,d] of [[XA,1],[XB,-1]]){const xb=xf-d*.6,a=Math.min(xf,xb),q=Math.max(xf,xb);bz(a,q,Y,-1.8,-6.5,-4,M.conc,{cast:1});bz(a,q,Y,-1.8,4,6.5,M.conc,{cast:1});bz(a,q,-1.8,0,-6.5,6.5,M.conc,{cast:1});
     bz(xf-d*.03,xf+d*.03,-2.05,-1.8,-4.05,4.05,M.paint,pc(0xf2c12e));const pa=d>0?xf-.45:xf;bz(pa,pa+.45,0,1.2,-7,7,M.stone,{cast:1});bz(pa-.04,pa+.49,1.14,1.22,-7.04,7.04,M.cope);
@@ -3692,26 +3698,33 @@ function busFrame(Bu,tc){if(replay)return;const dt=simT-Bu.t;Bu.t=simT;if(!(dt>0
      _tw.set(v2*1.15,2.2+v2*.14,0);for(let k=0;k<15;k++)rq[k].addScaledVector(_tw,-STEP);camKick(2+3*clamp(v2/12,0,1));Bu.dw=Math.max(Bu.dw,4);bodySfx.carHit(clamp(v2/10,.4,1));break}}}}
  if(simT-Bu.rt>=1/30){Bu.rt=simT;Bu.hT.push(simT);Bu.hS.push(Bu.s);while(Bu.hT.length>2&&Bu.hT[0]<simT-25){Bu.hT.shift();Bu.hS.shift()}}}
 /* ---------- the train in the cutting ----------
-   one train of three cars on the one track, back and forth: in from a tunnel, a stop at the station, out the other way, a gap, then back again.
-   where it is is a function of time like every mover, so a replay has it where it was; BCH.trO shifts the timetable (pick the Train roof spot
-   and it's just pulled in). stand on the track and it hits you; ride the roof and the next bridge does */
-const TRN=(()=>{const v0=13,a1=1.1,a2=.9,v1=14,dw=16,gap=14,s0=-80,sc=103,s1=290,dB=v0*v0/(2*a1),tC=(sc-dB-s0)/v0,tIn=tC+v0/a1,tA=v1/a2,dA=v1*v1/(2*a2),tOut=tA+(s1-sc-dA)/v1,H=tIn+dw+tOut+gap;
- return{sc,tIn,dw,H,P:2*H,at(t){let u=((t%(2*H))+2*H)%(2*H),d=1;if(u>=H){u-=H;d=-1}let s;
-  if(u<tC)s=s0+v0*u;else if(u<tIn){const q=u-tC;s=sc-dB+v0*q-.5*a1*q*q}else if(u<tIn+dw)s=sc;else{const q=u-tIn-dw;s=q<tA?sc+.5*a2*q*q:Math.min(s1,sc+dA+v1*(q-tA))}
-  return d>0?s:2*sc-s}}})();
-/* at a spot in the cutting: if the train would be on you within 6 s, start its run again from back in the west tunnel */
-function trnClear(x){for(let k=0;k<=24;k++){const s=TRN.at(simT+k*.25+BCH.trO);if(x>s-26.5&&x<s+26.5){BCH.trO=((-simT)%TRN.P+TRN.P)%TRN.P;break}}dynSet(simT)}
+   one train of three cars on the one track, back and forth, a train through every 20 s. most run straight through at 67 km/h, one way then the
+   other, turning round out of sight in the tunnels; every fifth slows in, stops at the station for 12 s and pulls out. where it is is a function
+   of time like every mover, so a replay has it where it was; BCH.trO shifts the timetable (pick the Train roof spot and the stopping one has
+   just pulled in). stand on the track and it hits you; ride the roof and the next bridge does */
+const TRN=(()=>{const v0=14,a1=1.2,a2=1,v1=14,dw=12,sc=103,s1=290,s0=2*sc-s1,N=4,TT=20,vt=(s1-s0)/TT,dB=v0*v0/(2*a1),tC=(sc-dB-s0)/v0,tIn=tC+v0/a1,tA=v1/a2,dA=v1*v1/(2*a2),
+  tOut=tA+(s1-sc-dA)/v1,TS=tIn+dw+tOut,H=TS+N*TT,
+  /* half a cycle: the stopper west to east, then N through trains, west first; the other half is the same run mirrored about the station */
+  half=u=>{if(u<TS){if(u<tC)return s0+v0*u;if(u<tIn){const q=u-tC;return sc-dB+v0*q-.5*a1*q*q}if(u<tIn+dw)return sc;const q=u-tIn-dw;return q<tA?sc+.5*a2*q*q:Math.min(s1,sc+dA+v1*(q-tA))}
+   const k=Math.min(N-1,Math.floor((u-TS)/TT)),q=u-TS-k*TT;return k%2?s0+vt*q:s1-vt*q};
+ return{sc,tIn,P:2*H,at(t){const u=((t%(2*H))+2*H)%(2*H);return u<H?half(u):2*sc-half(u-H)},stops(t){const u=((t%H)+H)%H;return u<TS}}})();
+/* at a spot in the cutting: you get 8 s with the train nowhere near you (where you stand and the 10 m you'd land in), and one along within
+   22 s, so you're never stood there through the stopping train's long dwell. if that isn't how it is now, run the timetable on till it is */
+function trnClear(x){const z0=x-27,z1=x+37,busy=(o,a,b)=>{for(let k=a;k<=b;k++){const s=TRN.at(simT+o+k*.25);if(s>z0&&s<z1)return 1}return 0},ok=o=>!busy(o,0,32)&&busy(o,33,88);
+ let o=BCH.trO;if(!ok(o))for(let c=.25;c<TRN.P;c+=.25)if(ok(o+c)){o+=c;break}BCH.trO=((o%TRN.P)+TRN.P)%TRN.P;dynSet(simT)}
 function trnToStop(){BCH.trO=((TRN.tIn+1-simT)%TRN.P+TRN.P)%TRN.P;dynSet(simT)}
 function trainFrame(){const d=BCH.dynI&&BCH.dynI.tr;if(!d||replay)return;const s=TRN.at(simT+BCH.trO),p=BCH.trS??s;BCH.trS=s;
- if(curArea!==BCH.trAi||mode!=='free'||!AREAS)return;if((p<-10&&s>=-10)||(p>216&&s<=216))bodySfx.horn();
+ if(curArea!==BCH.trAi||mode!=='free'||!AREAS)return;
+ /* it sounds its horn coming out of the tunnel: the stopping train always, the through ones only if you're down in the cutting */
+ if(((p<-10&&s>=-10)||(p>216&&s<=216))&&(TRN.stops(simT+BCH.trO)||W[0].y<-1))bodySfx.horn();
  if(st==='crash'||st==='dive'||st==='menu')return;const v=d.vx||0,A=AREAS[curArea],on=b=>!!b&&d.bx.includes(b);
  /* riding it: a bridge, the tunnel mouth, anything fixed over the track, takes you off the roof */
  const ride=(spot&&on(spot.mb)&&(st==='ready'||st==='charge'))||(st==='walk'&&ch.wk&&on(ch.wk.sp.mb))||(st==='landed'&&on(ch.lb));
  if(ride){if(Math.abs(v)<.3)return;for(let i=0;i<15;i++){const q=W[i];for(const b of A.b){if(b.mv||b.bot===undefined)continue;const z=b.z||ZD;
    if(q.x>b.x0&&q.x<b.x1&&q.y>b.bot&&q.y<b.top&&q.z>z[0]&&q.z<z[1]){crash('bridge');_tw.set(-v*.9,1,0);for(let k=0;k<15;k++)rq[k].addScaledVector(_tw,-STEP);camKick(3);bodySfx.carHit(.7);return}}}return}
  /* on the track: it hits you, and throws you the way it's going */
- if(Math.abs(v)<1)return;for(const b of d.bx)for(let i=0;i<15;i++){const q=W[i];if(q.x>b.x0-.05&&q.x<b.x1+.05&&q.y<b.top-.55&&q.y>b.bot&&q.z>-1.45&&q.z<1.45){const sp=Math.abs(v);crash('train');
-  _tw.set(v*1.2,2.4+sp*.12,0);for(let k=0;k<15;k++)rq[k].addScaledVector(_tw,-STEP);camKick(2+3*clamp(sp/12,0,1));bodySfx.carHit(clamp(sp/10,.4,1));bodySfx.horn();return}}}
+ if(Math.abs(v)<1)return;for(const b of d.bx)for(let i=0;i<15;i++){const q=W[i];if(q.x>b.x0-.05&&q.x<b.x1+.05&&q.y<b.top-.55&&q.y>b.bot&&q.z>-1.45&&q.z<1.45){const sp=Math.min(Math.abs(v),14);crash('train');
+  _tw.set(Math.sign(v)*sp*1.2,2.4+sp*.12,0);for(let k=0;k<15;k++)rq[k].addScaledVector(_tw,-STEP);camKick(2+3*clamp(sp/12,0,1));bodySfx.carHit(clamp(sp/10,.4,1));bodySfx.horn();return}}}
 /* a car on a dead end, or wherever it got stuck: back in at the edge of the streets, where nobody's looking */
 function tvRespawn(T,c){(c.C?c.C.cars:c.L.cars).splice((c.C?c.C.cars:c.L.cars).indexOf(c),1);c.C=null;
  for(let n=0;n<12;n++){const L=T.edges[T.rnd()*T.edges.length|0];if(L.cars.every(o=>o.u>14)){c.L=L;c.u=0;c.v=c.v0*.7;L.cars.push(c);tvNext(c,T.rnd);tvPos(c);return}}
