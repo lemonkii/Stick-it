@@ -1778,7 +1778,7 @@ function beachFrame(dt){if(!BCH)return;const gdt=replay||paused?dt:dt*tScale(),t
    painted the first time Streets is built and kept after that: day, dusk and night share it. slot(key,w,h,draw) paints a piece once and gives back
    where it is ([u0,v0,u1,v1]). each piece gets its own random numbers from its key, so it comes out the same whatever order things are built in */
 let STA=null;
-function stAtlas(){if(STA)return STA;const S=2048,SH=3072,P=3,img=new ImageData(S,SH),tex=new THREE.Texture(img),map=new Map(),sh=[];let ny=0;tex.anisotropy=4;tex.needsUpdate=true;
+function stAtlas(){if(STA)return STA;const S=2048,SH=3456,P=3,img=new ImageData(S,SH),tex=new THREE.Texture(img),map=new Map(),sh=[];let ny=0;tex.anisotropy=4;tex.needsUpdate=true;
  const slot=(key,w,h,draw)=>{let u=map.get(key);if(u)return u;w=Math.max(4,Math.round(w));h=Math.max(4,Math.round(h));const W=w+2*P,H=h+2*P;
   let s=null;for(const q of sh)if(q.h>=H&&q.h<=H*1.3+6&&q.x+W<=S&&(!s||q.h<s.h))s=q;if(!s){if(ny+H>SH){console.warn('sign sheet full: '+key);return[0,1-1/SH,1/S,1]}sh.push(s={y:ny,h:H,x:0});ny+=H}
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',CX);let hs=7;for(let i=0;i<key.length;i++)hs=Math.imul(hs^key.charCodeAt(i),16777619);
@@ -3113,7 +3113,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    gadd=G=>(geo,mt,x,y,z,o={})=>{const m=new THREE.Mesh(geo,mt);m.position.set(x,y,z);m.rotation.set(o.rx||0,o.ry||0,o.rz||0);m.castShadow=!!o.cast;m.receiveShadow=true;G.add(m);return m},
    soff=new THREE.MeshStandardMaterial({color:0x4e4038,roughness:.95,side:THREE.DoubleSide}),dark=new THREE.MeshBasicMaterial({color:0x050607}),
    tunM=new THREE.MeshStandardMaterial({color:0x1a1b1e,roughness:1,side:THREE.BackSide}),
-   wtrM=new THREE.MeshStandardMaterial({color:day?0x6a8a78:dusk?0x5a625c:0x34505a,roughness:.15,metalness:.3,transparent:true,opacity:.9,depthWrite:false,
+   wtrM=new THREE.MeshStandardMaterial({color:day?0x6a8a78:dusk?0x5a625c:0x34505a,roughness:.32,metalness:.2,transparent:true,opacity:.9,depthWrite:false,
     map:cTex(128,128,(g,w,h)=>{g.fillStyle='#8a8a8a';g.fillRect(0,0,w,h);for(let i=0;i<110;i++){const v=sr()<.5?255:0;g.strokeStyle=`rgba(${v},${v},${v},${.04+sr()*.09})`;g.lineWidth=1+sr()*1.5;const x=sr()*w,y=sr()*h,l=8+sr()*30;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+l/2,y+(sr()-.5)*5,x+l,y);g.stroke()}})}),
    /* a brick arch under a road: its faces (both, or only the west or east one) with a ring of stone round each, and the soffit between. hw is half the span,
       from the springing at yw to the crown at yc; yt the face's top */
@@ -3149,13 +3149,13 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    /* the walls: full height between the bridges, under them down to below the road; a stone coping and the north bank's railings where it's open */
    const OPEN=[[-50,0],[14,64],[78,128]];
    for(const s of [-1,1]){for(const [a,q] of OPEN){ub(q-a,6.1,.6,3,M.brkP[0],(a+q)/2,-5.95+3.05,s*6.78,{cast:1});bx(q-a,.1,.5,M.cope,(a+q)/2,.21,s*6.7)}
-    for(const [a,q] of BR)ub(q-a,6,.6,3,M.brkP[0],(a+q)/2,-5.95+3,s*6.78)}
+    for(const [a,q] of BR)ub(q-a,5.92,.6,3,M.brkP[0],(a+q)/2,-5.95+2.96,s*6.78)}
    for(const [a,q] of [[-49.6,-24.3],[-20.7,-.3],[14.3,63.7],[78.3,90.7],[123.3,127.7]])railRun(a,-6.85,q,-6.85,.16,M.iron,2,.025);
    /* the water and the bed: the upper pound, the lock (narrower, half a metre down), the lower pound */
    for(const [a,q,y,w] of [[-53.4,91,-2.6,6.5],[91,96.3,-2.6,3.6],[96.3,117.7,-3.1,3.6],[117.7,123,-3.6,3.6],[123,142.1,-3.6,6.5]])B.add(uvS(new THREE.PlaneGeometry(q-a,2*w).rotateX(-PI/2),(q-a)/7,2*w/7),wtrM,(a+q)/2,y,0);
    for(const [a,q,y,w] of [[-53.4,96.3,-4.8,6.5],[96.3,117.7,-5.3,3.6],[117.7,142.1,-5.8,6.5]])pl(a,q,-w,w,y,M.paint,4,pc(0x2a3228));
    /* the bridges: brick arches under the junctions, the parapets (on the line) brick with a coping. the third one's far face is the way in to the tunnel */
-   for(const [a,q,yw] of BR){arch(a,q,yw,-.62,6.5,.08,0);for(const x of [a,q===141.5?142:q]){const xa=x===a?a:x-.45;ub(.45,1.06,16,3,M.brkP[0],xa+.225,.09+.53,0,{cast:1});bx(.55,.1,16.1,M.cope,xa+.225,1.2,0)}}
+   for(const [a,q,yw] of BR){arch(a,q,yw,-.62,6.5,-.02,0);for(const x of [a,q===141.5?142:q]){const xa=x===a?a:x-.45;ub(.45,1.06,16,3,M.brkP[0],xa+.225,.09+.53,0,{cast:1});bx(.55,.1,16.1,M.cope,xa+.225,1.2,0)}}
    hole(141.9,-3.6,-.62,6.5,-PI/2);
    /* the west portal: the old town's junction over the tunnel's mouth, its parapet, the date */
    arch(-53.4,-50,-2.6,-1.1,6.05,.08,2);hole(-53.2,-2.6,-1.1,6.05,PI/2);
@@ -3228,7 +3228,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]])ad(new THREE.BoxGeometry(.08,2.5,.08),s2,x*.96,1.55,z*.96);for(const s of [-1,1]){ad(new THREE.BoxGeometry(1.9,2.4,.02),M.glassP,0,1.55,s*.97);ad(new THREE.BoxGeometry(.02,2.4,1.9),M.glassP,s*.97,1.55,0)}
     ad(new THREE.BoxGeometry(1.8,.04,.04),mc(0xc8c8c8),0,1.1,-.9);g.position.set(25,0,0);G6.add(g);Object.assign(d,{g,gx:25,gy:0,gz:0})}
    /* banners down from the roof on the far side, a directory, benches, a phone cart, the noodle bar by the food court */
-   for(const [x,i] of [[21,0],[30,1],[47,1],[56,0]]){const u=AT.slot('BAN|'+i,96,320,(g,W,H)=>{g.fillStyle=i?'#d8392f':'#1d3d6b';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.rotate(-PI/2);
+   for(const [x,i] of [[21,0],[30,1],[47,1],[56,0]]){const u=AT.slot('BAN|'+i,64,214,(g,W,H)=>{g.fillStyle=i?'#d8392f':'#1d3d6b';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.rotate(-PI/2);
       sTxt(g,i?'SUMMER SALE':'MERIDIAN',0,-8,H*.86,W*.4,'900','heavy','#fff');sTxt(g,i?'UP TO 50% OFF':'SHOP · EAT · MEET',0,W*.28,H*.8,W*.16,'bold','sans','#f2c12e');g.restore()});
     pin(u,1.2,4,x,12.7,-5.4,0,1);pin(u,1.2,4,x,12.7,-5.41,PI,1);bar(M.iron,x-.62,14.7,-5.4,x+.62,14.7,-5.4,.02);for(const s of [-1,1])bar(M.iron,x+s*.55,14.7,-5.4,x+s*.55,15.1,-5.4,.005)}
    bz(17.6,18.4,.16,2.5,-5.5,-5.3,M.paint,pc(0x1d2a3a));pin(AT.slot('MDIR',64,200,(g,W,H)=>{g.fillStyle='#1d2a3a';g.fillRect(0,0,W,H);sTxt(g,'MERIDIAN',W/2,18,W*.86,14,'bold','geo','#f2e6c8');
@@ -3284,7 +3284,8 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    /* the bays: white lines on every floor, the north rows nose to the wall, numbers; cars parked (off the line below the roof, on it on the roof) */
    for(const [t,y] of [[0,.2],[1,3.412],[2,6.662],[3,9.912]]){for(let x=23.6;x<60;x+=2.8){if(t&&x>RX0-1&&x<RX1+1)continue;line(x-.05,x+.05,-12.5,-7.8,y+.005);line(x-.05,x+.05,-25,-20.3,y+.005)}
     if(t===3)for(const x of [24.2,27,29.8,33.2,36.2,39,42.4,45.2,48,51.6,54.4,57.2,60])line(x-.05,x+.05,-1.6,3.2,y+.005);line(X0+1,X1-1,-5.2,-5.1,y+.005)}
-   {const T=tvModels(),q=rng(m.seed*41+3),col=[0xd8392f,0x2f6fd8,0xf4f4f0,0x1c1c22,0x8a8f98,0x27a37a,0x6a1d2a,0xc8c4bc,0x3a4a6a],car=(k,x,y,z,ry,c)=>{const M2=T.T[k];
+   {const T=tvModels(),q=rng(m.seed*41+3),col=[0xd8392f,0x2f6fd8,0xf4f4f0,0x1c1c22,0x8a8f98,0x27a37a,0x6a1d2a,0xc8c4bc,0x3a4a6a],car=(k,x,y,z,ry,c)=>{const M2=T.T[k];if(Math.abs(z)>4){const g=M2.g[0];if(!g.boundingBox)g.computeBoundingBox();const bb=g.boundingBox,f=ry?-1:1,ax=bb.min.x*f,bx=bb.max.x*f,az=bb.min.z*f,bz2=bb.max.z*f;
+       (S7.rwx=S7.rwx||[]).push({x0:x+Math.min(ax,bx),x1:x+Math.max(ax,bx),z:[z+Math.min(az,bz2),z+Math.max(az,bz2)],top:y+bb.max.y-.15,bot:y,k:'metal'})}
       B.add(M2.g[0],M.paint,x,y,z,{keep:1,ry,cast:1,c:new THREE.Color(c)});B.add(M2.g[1],TVM.mt2,x,y,z,{keep:1,ry,cast:1})};
     for(const [t,y] of [[0,.16],[1,3.4],[2,6.65],[3,9.9]])for(let x=25,i=0;x<59;x+=2.8,i++){if(t&&x>RX0-1&&x<RX1+1)continue;for(const z of [-10.3,-22.6])if(q()<(t===3?.35:.7))car(q()<.85?0:2,x,y,z+(q()-.5)*.2,z<-15?PI:0,col[q()*col.length|0])}
     for(const b of S7.b)if(b.v==='rcar')car(b.i===2?2:0,(b.x0+b.x1)/2,9.9,b.i===2?.7:.85,b.i%2?PI:0,[0xd8392f,0xf4f4f0,0xf4f4f0,0x2f6fd8,0x1c1c22,0x27a37a,0xc8c4bc,0x6a1d2a][b.i])}
@@ -3339,7 +3340,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     cg(53.55,-9,53.55,9,4.04);cg(23,-9.05,53.55,-9.05,4.04)}
    /* bleachers outside the cage: three rows of planks on a frame */
    for(const [x0,t] of [[54.5,.6],[55.5,1.05],[56.5,1.5]]){bz(x0,x0+1,.16,t-.06,-4,4,M.paint,Object.assign({cast:1},pc(0x3a5a8a)));bz(x0-.02,x0+1.02,t-.06,t,-4.02,4.02,M.galv,{cast:1});bz(x0-.01,x0+.03,t-.4,t-.06,-4,4,M.galv)}
-   for(const s of [-1,1])bz(54.45,57.55,.16,1.52,s*4-.03,s*4+.03,M.iron);
+   for(const s of [-1,1]){for(const [x,t] of [[54.5,.6],[55.5,1.05],[56.5,1.5],[57.5,1.5]])bz(x-.03,x+.03,.16,t,s*4.03-.03,s*4.03+.03,M.iron);bar(M.iron,54.5,.62,s*4.03,57.5,1.52,s*4.03,.025);bar(M.iron,54.5,.4,s*4.03,57.5,.4,s*4.03,.02)}
    /* the mural wall at the end: brick, a painted face each side */
    {ub(.4,2.24,18,3,M.brkP[0],61.8,1.28,0,{cast:1});bz(61.55,62.05,2.4,2.46,-9.05,9.05,M.cope);
     const mur=(seed,flip)=>new THREE.MeshStandardMaterial({roughness:.85,polygonOffset:true,polygonOffsetFactor:-2,map:cTex(1024,128,(g,w,h)=>{const q=rng(seed);
@@ -3399,7 +3400,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     const nm=AT.slot('LOCKLANE',320,64,(g,W,H)=>{g.fillStyle='#1d4f7a';g.fillRect(0,0,W,H);g.fillStyle='#f4f4f0';g.fillRect(4,4,W-8,H-8);g.fillStyle='#1d4f7a';g.fillRect(8,8,W-16,H-16);
      sTxt(g,'LOCK LANE',W/2,H*.44,W*.84,H*.46,'bold','sans','#fff');sTxt(g,'CITY LINE · BOTH WAYS',W/2,H*.8,W*.7,H*.16,'bold','sans','#bfe0f0')});
     for(const x of [88,103,118]){pin(nm,2.2,.44,x,-2.25,-2.4,0,1)}pin(nm,3.2,.64,96,-3,-6.48,0,1);
-    for(const [x,i] of [[86,1],[91,5],[101,2],[106,7]])ad(i,2.4,1.6,x,-3.3,-6.48,0);
+    for(const [x,i] of [[84,1],[90,5],[102,2],[108,7]])ad(i,3.2,1.5,x,-3.1,-6.48,0);
     for(const x of [89,99,109]){bz(x-.9,x+.9,PY+.42,PY+.48,-6.2,-5.75,M.wood,{cast:1});bz(x-.9,x+.9,PY+.48,PY+.9,-6.25,-6.2,M.wood);for(const s of [-1,1])bz(x+s*.75-.04,x+s*.75+.04,PY,PY+.42,-6.15,-5.8,M.iron)}
     {const n=30,x0=114.5,x1=124,y0=.3,dx=(x1-x0)/n,dy=(y0-PY)/n;for(let i=0;i<n;i++){const xa=x0+i*dx;bz(xa,xa+dx+.01,PY,y0-i*dy,-6.45,-5.25,i%2?M.conc:M.dconc)}
      bar(M.galv,x0,y0+1,-5.22,x1,PY+1,-5.22,.03);for(let k=0;k<=6;k++){const t=k/6;bar(M.galv,lerp(x0,x1,t),lerp(y0,PY,t),-5.22,lerp(x0,x1,t),lerp(y0,PY,t)+1,-5.22,.025)}}
@@ -3459,6 +3460,33 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     const tl=(wx,wz)=>{const c=Math.cos(A.yaw),s=Math.sin(A.yaw),dx=wx-A.o[0],dz=wz-A.o[1];return [dx*c-dz*s,dx*s+dz*c]};
     for(const f of FP){const P=[tl(f[0],f[2]),tl(f[1],f[3])],x0=Math.min(P[0][0],P[1][0]),x1=Math.max(P[0][0],P[1][0]),z0=Math.min(P[0][1],P[1][1]),z1=Math.max(P[0][1],P[1][1]);
      if(x1<lo||x0>hi||z1<-25||z0>25||(z0<.4&&z1>-.4))continue;A.rw.push({x0,x1,top:f[4],bot:f[5],k:'wall',z:[z0,z1]})}}}
+  /* drop 2's own: what stands round each part's line that a bail can roll into (shopfronts, galleries, rails, columns, parked cars, the canal's and the
+     cutting's walls, the platform), and the ground off the line where a part's lowest ground is under the street (the canal, the mall, the subway).
+     each is [x0,x1,z0,z1,top,k,bot]; MZ adds its twin the other side of the line */
+  {const R=(n,a)=>{const A=SA.find(A=>A.a===n);if(!A)return;for(const [x0,x1,z0,z1,top,k,bot] of a)A.rw.push({x0,x1,z:[z0,z1],top,k:k||'wall',bot});if(A.rwx)A.rw.push(...A.rwx)},
+    MZ=a=>a.flatMap(b=>[b,[b[0],b[1],-b[3],-b[2],b[4],b[5],b[6]]]);
+   {const a=[[16,62,-25,-10,15.5,'stone'],[16,62,21,21.4,15.5,'stone'],
+     ...[16,61.6].flatMap(x=>[[x,x+.4,-25,-4.6,3.3,'stone'],[x,x+.4,4.6,21,3.3,'stone'],[x+.15,x+.25,-4.5,-2.4,3.2,'glass'],[x+.15,x+.25,2.4,4.5,3.2,'glass']]),
+     ...[5.16,10.16].flatMap(y=>{const [ga,gq]=y>8?[26,32]:[44,50];return [[16.4,61.6,-10,-7,y,'tile',y-.5],[16.4,61.6,9,21,y,'tile',y-.5],
+      ...[[16.4,ga],[gq,61.6]].flatMap(([a,q])=>[[a,q,-7.2,-7.1,y+1.08,'glass',y],[a,q,9.1,9.2,y+1.08,'glass',y]])]}),
+     ...[21,30,39,48,57].flatMap(x=>[-7.7,9.7].map(z=>[x-.3,x+.3,z-.3,z+.3,15.1,'stone'])),
+     [32.6,43.4,-4,-3.6,.75,'stone'],[32.6,43.4,3.6,4,.75,'stone'],[32.6,43.4,-25,-4,.16,'tile'],[32.6,43.4,4,21,.16,'tile'],
+     [27.1,28.9,-5.75,-5.25,.5,'wood'],[46.6,48.4,-5.75,-5.25,.5,'wood'],[52.6,54.4,-6.1,-5.1,1.1,'metal'],[52.45,54.55,-6.25,-4.95,2.4,'metal',2.3],
+     [55.5,61,-6.1,-4.7,1.16,'metal'],[17.6,18.4,-5.5,-5.3,2.5,'metal'],[58.8,60,2.4,3.6,.75,'wood'],[58.8,60,-3.6,-2.4,.75,'wood'],
+     ...[23.85,26.15].flatMap(x=>[-1.15,1.15].map(z=>[x-.06,x+.06,z-.06,z+.06,15.1,'metal'])),
+     ...MZ([[.5,13.5,8,30,.03,'road'],[64.5,77.5,8,30,.03,'road'],[-1.5,.5,8,30,.16,'pave'],[77.5,80,8,30,.16,'pave']])];R('Shopping centre',a)}
+   R('Canal & bridges',MZ([[-50,0,6.48,20,.16],[14,64,6.48,20,.16],[78,128,6.48,20,.16],[0,14,8,20,.09,'road'],[64,78,8,20,.09,'road'],[128,142,8,20,.09,'road'],
+     [91,123,3.6,6.5,.165,'stone'],[91.4,96,4.15,4.45,1.05,'wood',.75],[118,122.6,4.15,4.45,1.05,'wood',.75],[96.05,96.55,2.7,3.1,1,'metal'],[117.45,117.95,2.7,3.1,1,'metal'],
+     [38.9,39.1,8.5,8.7,3.3,'metal'],[38.1,39.9,7.3,7.5,3.1,'metal']]).concat([[-49.6,-24.3],[-20.7,-.3],[14.3,63.7],[78.3,90.7],[123.3,127.7]].map(([a,q])=>[a,q,-6.9,-6.8,1.2,'metal'])));
+   R('Car park',[...[21.3,31.5,41.7,51.9,61.75].flatMap(x=>[3.15,-7.5,-18,-28.5,-39.6].filter(z=>!(x>26&&x<40&&z<-30.7&&z>-36.3)).map(z=>[x-.25,x+.25,z-.25,z+.25,9.6,'stone'])),
+     ...[3.4,6.65].flatMap(t=>[[21.2,61.6,3.25,3.5,t+1.06,'stone',t],[21,62,-40,-39.7,t+1.1,'stone',t]]),[21.2,61.6,3.3,3.5,11,'stone',9.9],[21,62,-40,-39.7,11,'stone',9.9],
+     [30.65,31.35,-6.05,-5.55,11.5,'metal',9.9],...[25,37,49,60].map(x=>[x-.25,x+.25,-6.25,-5.75,15,'metal',9.9]),[62.6,63.2,-6.4,-5.8,1.25,'metal'],[62.93,63.07,3.13,3.27,2.75,'metal'],[62.93,63.07,-3.27,-3.13,2.75,'metal']]);
+   R('Basketball court',[[23,53.6,-9.12,-8.98,4.2,'metal'],...[25,38,51].map(x=>[x-.1,x+.1,-9.7,-9.5,8,'metal'])]);
+   {const PY=-4.9,a=[...MZ([[-20,14,8,20,.03,'road'],[192,226,8,20,.03,'road'],[14,64,6.5,20,.2,'stone'],[78,128,6.5,20,.2,'stone'],[142,192,6.5,20,.2,'stone'],[64,78,8,20,.03,'road'],[128,142,8,20,.03,'road'],
+      [14,64,6.62,6.82,2.3,'metal',-.15],[78,128,6.62,6.82,2.3,'metal',-.15],[142,192,6.62,6.82,2.3,'metal',-.15]]),
+     [82,124,-6.5,-1.65,PY,'stone'],[83,123,-6.5,-2.4,-1.58,'metal',-1.72],...[85,91,97,103,109,115,121].map(x=>[x-.07,x+.07,-4.47,-4.33,-1.72,'metal']),
+     ...[89,99,109].map(x=>[x-.9,x+.9,-6.25,-5.75,PY+.9,'wood'])];
+    for(let i=0;i<30;i++){const dx=9.5/30,xa=114.5+i*dx;a.push([xa,xa+dx,-6.45,-5.25,.3-i*(.3-PY)/30,'stone'])}R('Subway',a)}}
   AREAS=SA;AREAS.ropes=RA.ropes;AG=AG.concat(SG)}
  frame(null);const n0=world.children.length;B.done(world);BG.done(world);world.traverse(o=>{if(o.isMesh&&o.material===BMs.cloud)o.castShadow=o.receiveShadow=false});
  /* the little loose things (chairs, pots, parasols, the cranes' moving bits) stop being drawn once they're a couple of pixels across. see cityCull */
