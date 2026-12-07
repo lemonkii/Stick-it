@@ -3395,20 +3395,22 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     for(const [z,f,on] of [[2.6,-1,M.grnL],[-2.6,1,M.redL]]){bar(M.galv,x,-1.4,z,x,-1.7,z,.03);bz(x-.17,x+.17,-2.7,-1.7,z-.2,z+.2,M.black,{cast:1});bz(x-.02,x+.02,-2.85,-1.55,z-.32,z+.32,M.black);
      for(let k=0;k<3;k++){const y=-1.95-k*.32;B.add(new THREE.CircleGeometry(.09,12),k===(on===M.redL?0:2)?on:M.dconc,x+f*.175,y,z,{ry:f*PI/2})}}}
    /* the footbridge: steel, plate sides with a rail along the top, a gap in the north end of the east side for the stairs down to the platform */
-   {const a=112,q=114.5,sc=pc(0x2f4f3c);bz(a,q,-.2,.3,-7,7,M.paint,Object.assign({cast:1},sc));pl(a+.35,q-.35,-7,7,.31,M.grate,1);
-    for(const [x0,x1,segs] of [[a,a+.35,[[-7,7]]],[q-.35,q,[[-7,-6.45],[-5.25,7]]]])for(const [c,d] of segs){bz(x0,x1,.3,.45,c,d,M.paint,Object.assign({cast:1},sc));bz(x0-.03,x1+.03,1.3,1.4,c,d,M.paint,pc(0x1c1c22));const g=new THREE.PlaneGeometry(d-c,.85),uv=g.attributes.uv;
+   {const a=112,q=114.5,sc=pc(0x2f4f3c);bz(a,q,-.2,.27,-7,7,M.paint,Object.assign({cast:1},sc));pl(a+.35,q-.35,-7,7,.31,M.grate,1);
+    for(const [x0,x1,segs] of [[a,a+.35,[[-7,7]]],[q-.35,q,[[-7,-6.45],[-5.25,7]]]])for(const [c,d] of segs){bz(x0,x1,.27,.45,c,d,M.paint,Object.assign({cast:1},sc));bz(x0-.03,x1+.03,1.3,1.4,c,d,M.paint,pc(0x1c1c22));const g=new THREE.PlaneGeometry(d-c,.85),uv=g.attributes.uv;
       for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(d-c)/1.2,uv.getY(i)*.7);B.add(g,M.mesh,(x0+x1)/2,.875,(c+d)/2,{ry:PI/2});for(let z=c;z<=d+.01;z+=Math.max(.5,(d-c)/Math.max(1,Math.round((d-c)/1.6))))bz(x0+.1,x1-.1,.45,1.3,z-.05,z+.05,M.paint,sc)}}
    /* the station: the platform along the north wall, a canopy on posts, its name, benches, ads, the stairs up, lights */
    {const P0=82,P1=124,PY=-4.9;bz(P0,P1,Y-.1,PY,-6.5,-1.65,M.dconc,{cast:1});pl(P0,P1,-6.5,-2.1,PY+.012,M.pave,2);pl(P0,P1,-2.1,-1.95,PY+.012,M.yel,99);pl(P0,P1,-1.95,-1.65,PY+.012,M.white,99);
-    for(const x of [P0,P1])bz(x-.01,x+.01,PY-.4,PY+1.05,-6.5,-1.7,M.galv);
+    for(const x of [P0,P1])bz(x===P0?x-.02:x,x===P0?x:x+.02,PY-.4,PY+1.05,-6.5,-1.7,M.galv);
     for(let x=P0+3;x<P1-1;x+=6){bar(M.paint,x,PY,-4.4,x,-1.72,-4.4,.07,Object.assign({cast:1},pc(0x2f4f3c)));if(!day)glow(x,-1.95,-3.6)}
-    bz(P0+1,P1-1,-1.72,-1.58,-6.5,-2.4,M.paint,Object.assign({cast:1},pc(0xe8e4dc)));bz(P0+1,P1-1,-1.9,-1.58,-2.46,-2.4,M.paint,pc(0x2f4f3c));
+    /* the canopy, with a well cut out over the stairs (they come down through it); its green fascia hung in front of its edge, not in it */
+    {const cw=pc(0xe8e4dc),gn=pc(0x2f4f3c);bz(P0+1,P1-1,-1.72,-1.58,-5.1,-2.4,M.paint,Object.assign({cast:1},cw));bz(P0+1,113.5,-1.72,-1.58,-6.5,-5.1,M.paint,Object.assign({cast:1},cw));
+     bz(P0+1-.06,P1-1+.06,-1.9,-1.55,-2.4,-2.34,M.paint,gn);bz(113.5,P1-1,-1.78,-1.56,-5.16,-5.1,M.paint,gn);bz(113.5,113.56,-1.78,-1.56,-6.5,-5.16,M.paint,gn)}
     const nm=AT.slot('LOCKLANE',320,64,(g,W,H)=>{g.fillStyle='#1d4f7a';g.fillRect(0,0,W,H);g.fillStyle='#f4f4f0';g.fillRect(4,4,W-8,H-8);g.fillStyle='#1d4f7a';g.fillRect(8,8,W-16,H-16);
      sTxt(g,'LOCK LANE',W/2,H*.44,W*.84,H*.46,'bold','sans','#fff');sTxt(g,'CITY LINE · BOTH WAYS',W/2,H*.8,W*.7,H*.16,'bold','sans','#bfe0f0')});
     for(const x of [88,103,118]){pin(nm,2.2,.44,x,-2.25,-2.4,0,1)}pin(nm,3.2,.64,96,-3,-6.48,0,1);
     for(const [x,i] of [[84,1],[90,5],[102,2],[108,7]])ad(i,3.2,1.5,x,-3.1,-6.48,0);
     for(const x of [89,99,109]){bz(x-.9,x+.9,PY+.42,PY+.48,-6.2,-5.75,M.wood,{cast:1});bz(x-.9,x+.9,PY+.48,PY+.9,-6.25,-6.2,M.wood);for(const s of [-1,1])bz(x+s*.75-.04,x+s*.75+.04,PY,PY+.42,-6.15,-5.8,M.iron)}
-    {const n=30,x0=114.5,x1=124,y0=.3,dx=(x1-x0)/n,dy=(y0-PY)/n;for(let i=0;i<n;i++){const xa=x0+i*dx;bz(xa,xa+dx+.01,PY,y0-i*dy,-6.45,-5.25,i%2?M.conc:M.dconc)}
+    {const n=30,x0=114.5,x1=124,y0=.3,dx=(x1-x0)/n,dy=(y0-PY)/n;for(let i=0;i<n;i++){const xa=x0+i*dx;bz(xa,i===n-1?x1:x0+(i+1)*dx,PY,y0-i*dy,-6.45,-5.25,i%2?M.conc:M.dconc)}
      bar(M.galv,x0,y0+1,-5.22,x1,PY+1,-5.22,.03);for(let k=0;k<=6;k++){const t=k/6;bar(M.galv,lerp(x0,x1,t),lerp(y0,PY,t),-5.22,lerp(x0,x1,t),lerp(y0,PY,t)+1,-5.22,.025)}}
     if(!day)for(let x=P0+4;x<P1;x+=8)pools.push(gw(x,PY+.02,-4))}}
   /* the train: three cars on the one track, the body one mesh, the windows another (lit after dark). its boxes and this move together */
@@ -3490,7 +3492,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    R('Basketball court',[[23,53.6,-9.12,-8.98,4.2,'metal'],...[25,38,51].map(x=>[x-.1,x+.1,-9.7,-9.5,8,'metal'])]);
    {const PY=-4.9,a=[...MZ([[-20,14,8,20,.03,'road'],[192,226,8,20,.03,'road'],[14,64,6.5,20,.2,'stone'],[78,128,6.5,20,.2,'stone'],[142,192,6.5,20,.2,'stone'],[64,78,8,20,.03,'road'],[128,142,8,20,.03,'road'],
       [14,64,6.62,6.82,2.3,'metal',-.15],[78,128,6.62,6.82,2.3,'metal',-.15],[142,192,6.62,6.82,2.3,'metal',-.15]]),
-     [82,124,-6.5,-1.65,PY,'stone'],[83,123,-6.5,-2.4,-1.58,'metal',-1.72],...[85,91,97,103,109,115,121].map(x=>[x-.07,x+.07,-4.47,-4.33,-1.72,'metal']),
+     [82,124,-6.5,-1.65,PY,'stone'],[83,123,-5.1,-2.4,-1.58,'metal',-1.72],[83,113.5,-6.5,-5.1,-1.58,'metal',-1.72],...[85,91,97,103,109,115,121].map(x=>[x-.07,x+.07,-4.47,-4.33,-1.72,'metal']),
      ...[89,99,109].map(x=>[x-.9,x+.9,-6.25,-5.75,PY+.9,'wood'])];
     for(let i=0;i<30;i++){const dx=9.5/30,xa=114.5+i*dx;a.push([xa,xa+dx,-6.45,-5.25,.3-i*(.3-PY)/30,'stone'])}R('Subway',a)}}
   AREAS=SA;AREAS.ropes=RA.ropes;AG=AG.concat(SG)}
