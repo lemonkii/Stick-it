@@ -799,7 +799,7 @@ const STREETS=[
   water:[{x0:-50,x1:96.3,top:-2.6,bot:-4.8,z:[-6.5,6.5]},{x0:96.3,x1:117.7,top:-3.1,bot:-5.3,z:[-3.6,3.6]},{x0:117.7,x1:142,top:-3.6,bot:-5.8,z:[-6.5,6.5]}],
   spots:[{n:'Canal tunnel',t:'edge',x:-50,y:1.2,lbl:'over the canal'},{n:'Moored boat',t:'edge',x:-33,y:-.9},{n:'Footbridge',t:'edge',x:-21,y:1.3},
    {n:'Bridge parapet',t:'edge',x:14,y:1.25,lbl:'dive in, or catch the boat'},{n:'Narrowboat',t:'edge',x:28,y:-.9,mb:'nb',lbl:'moving'},{n:'Water main',t:'bar',x:39,y:.8,bx:39,by:3.2},
-   {n:'Canal bridge',t:'edge',x:78,y:1.25},{n:'Lock gate',t:'edge',x:96.6,y:.3},{n:'Lock boat',t:'edge',x:113,y:-1.4}]},
+   {n:'Canal bridge',t:'hand',x:77.78,y:1.25,lbl:'handstand on the parapet'},{n:'Lock gate',t:'edge',x:96.6,y:.3},{n:'Lock boat',t:'edge',x:113,y:-1.4}]},
  /* the shopping centre, a block to itself: three floors of shops round a glass-roofed atrium, bridges across it, a glass lift, a fountain to dive in.
    in off the street through the west doors and out the east ones */
  {a:'Shopping centre',o:[-39,-62],yaw:0,gy:-1.6,
@@ -825,7 +825,7 @@ const STREETS=[
    {x0:61.6,x1:62,top:11,bot:9.9,k:'conc',z:[-40,3.5]},{x0:61.6,x1:62,top:4.5,bot:3.4,k:'conc',z:[-40,3.5]},{x0:61.6,x1:62,top:7.75,bot:6.65,k:'conc',z:[-40,3.5]},{x0:64.5,x1:77.5,top:.03,k:'road',z:[-8,8]},{x0:77.5,x1:80,top:.16,k:'pave',z:[-8,8]},
    ...[[24.4,0],[27.2,1],[33.4,2],[36.4,3],[42.6,4],[45.4,5],[51.8,6],[54.6,7]].map(([x,i])=>({x0:x,x1:x+(i===2?2:1.8),top:9.9+(i===2?2.25:1.42),k:'metal',z:[-1.4,3.1],v:'rcar',i}))],
   spots:[{n:'Stair tower wall',t:'flat',x:14.2,y:.16,w:1,lbl:'wall flip'},{n:'Stair tower',t:'edge',x:21,y:13},{n:'Car roofs',t:'edge',x:29,y:11.32,lbl:'car to car'},
-   {n:'Van roof',t:'edge',x:35.4,y:12.15},{n:'Roof edge',t:'edge',x:62,y:11,lbl:'10 m down to the street'},{n:'Height bar',t:'bar',x:63,y:.16,bx:63,by:2.3}]},
+   {n:'Van roof',t:'edge',x:35.4,y:12.15},{n:'Roof edge',t:'edge',x:62,y:11,lbl:'10 m down to the street'},{n:'Height bar',t:'bar',x:64.1,y:.16,bx:64.1,by:2.3}]},
  /* the basketball court behind the canal: the youth club's wall with a hoop on it, the court in its cage, the bleachers and the mural wall */
  {a:'Basketball court',o:[-39,-12],yaw:0,
   b:[{x0:-1.5,x1:.5,top:.16,k:'pave',z:[-8,8]},{x0:.5,x1:13.5,top:.03,k:'road',z:[-8,8]},{x0:13.5,x1:64.5,top:.16,k:'pave',z:[-8,8]},
@@ -833,15 +833,16 @@ const STREETS=[
    {x0:52.94,x1:53,top:3.95,bot:2.9,k:'board',z:[-.9,.9]},{x0:53.5,x1:53.6,top:4.2,k:'metal',z:[-9,9],v:'cage'},
    {x0:54.5,x1:55.5,top:.6,k:'metal',z:[-4,4],v:'bleach'},{x0:55.5,x1:56.5,top:1.05,k:'metal',z:[-4,4]},{x0:56.5,x1:57.5,top:1.5,k:'metal',z:[-4,4]},
    {x0:61.6,x1:62,top:2.4,k:'brick',z:[-9,9],v:'mural'},{x0:64.5,x1:77.5,top:.03,k:'road',z:[-8,8]},{x0:77.5,x1:80,top:.16,k:'pave',z:[-8,8]}],
-  spots:[{n:'Club wall',t:'flat',x:14.7,y:.16,w:1,lbl:'wall flip'},{n:'Club roof',t:'edge',x:23,y:4.2},{n:'Hoop',t:'bar',x:23.9,y:.65,bx:23.9,by:3.05,lbl:'hang off the rim'},
-   {n:'Far hoop',t:'bar',x:52.5,y:.65,bx:52.5,by:3.05},{n:'Bleachers',t:'edge',x:57.5,y:1.5},{n:'Mural wall',t:'edge',x:62,y:2.4}]},
+  spots:[{n:'Club wall',t:'flat',x:14.7,y:.16,w:1,lbl:'wall flip'},{n:'Club roof',t:'edge',x:23,y:4.2},{n:'Hoop',t:'bar',x:24.56,y:.65,bx:24.56,by:3.05,lbl:'hang off the rim'},
+   {n:'Far hoop',t:'bar',x:51.94,y:.65,bx:51.94,by:3.05},{n:'Bleachers',t:'edge',x:57.5,y:1.5},{n:'Mural wall',t:'edge',x:62,y:2.4}]},
  /* the subway: the street a block south of the plaza is a railway cutting between two tunnels, under two road bridges and a footbridge, with a
    station. a train every 20 s, both ways, straight through. stand on the track and one will hit you; ride one and get off before a bridge does */
  {a:'Subway',o:[-103,-160],yaw:0,gy:-5.75,
   b:[{x0:0,x1:14,top:.09,bot:-1.8,k:'road',z:[-8,8],v:'cutting'},{x0:13.55,x1:14,top:1.2,k:'stone',z:[-8,8]},{x0:192,x1:206,top:.09,bot:-1.8,k:'road',z:[-8,8]},{x0:192,x1:192.45,top:1.2,k:'stone',z:[-8,8]},{x0:-20,x1:226,top:-5.75,k:'stone',z:[-6.5,6.5]},
    ...[64,128].flatMap(a=>[{x0:a,x1:a+14,top:.09,bot:-1.4,k:'road',z:[-8,8],v:'cbridge'},{x0:a,x1:a+.45,top:1.25,k:'conc',z:[-8,8]},{x0:a+13.55,x1:a+14,top:1.25,k:'conc',z:[-8,8]}]),
    {x0:112,x1:114.5,top:.3,bot:-.2,k:'metal',z:[-7,7],v:'sfoot'},{x0:112,x1:112.35,top:1.4,bot:.3,k:'metal',z:[-7,7]},{x0:114.15,x1:114.5,top:1.4,bot:.3,k:'metal',z:[-7,7]},
-   ...[0,1,2].map(i=>({x0:79.15+i*16.3,x1:94.65+i*16.3,top:-2.4,bot:-5.6,k:'metal',z:[-1.4,1.4],id:'tr'+i}))],
+   ...[0,1,2].map(i=>({x0:79.15+i*16.3,x1:94.65+i*16.3,top:-2.4,bot:-5.6,k:'metal',z:[-1.4,1.4],id:'tr'+i})),
+   ...[0,1].map(i=>({x0:94.65+i*16.3,x1:95.45+i*16.3,top:-2.45,bot:-4.55,k:'metal',z:[-.85,.85],id:'tr'+(3+i)}))],
   spots:[{n:'Tunnel portal',t:'edge',x:14,y:1.2,lbl:'7 m down to the track'},{n:'Signal gantry',t:'bar',x:40,y:-3.8,bx:40,by:-1.4,lbl:'mind the trains'},{n:'Road bridge',t:'edge',x:78,y:1.25},
    {n:'Train roof',t:'edge',x:94.65,y:-2.4,mb:'tr0',lbl:'get off before a bridge'},{n:'Station footbridge',t:'edge',x:114.5,y:1.4},{n:'Far bridge',t:'edge',x:142,y:1.25}]}];
 function mkStreets(){const spots=cSpots(STREETS);for(const A of STREETS)A.foam=A.b.filter(b=>b.foam);
@@ -2751,7 +2752,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  if(low){const all=SA.flatMap(A=>A.b),dI=BCH.dynI={},mk=(k,ids,f,o)=>{const d=Object.assign({f,bx:all.filter(b=>ids.includes(b.id)),cr:[],g:null,gx:0,gy:0,gz:0},o);BCH.dyn.push(d);dI[k]=d;return d};
   mk('nb',['nb'],(t,o)=>o.set(31*pp(t+5,60,.08),.025*Math.sin(t*1.3),0));
   mk('lift',['lift'],(t,o)=>o.set(0,10*pp(t+4,26,.15),0));
-  BCH.trO=0;BCH.trn=1;BCH.trAi=SA.findIndex(A=>A.b.some(b=>b.id==='tr0'));mk('tr',['tr0','tr1','tr2'],(t,o)=>o.set(TRN.at(t)-103,0,0),{upd:(t,d)=>{if(d.g)d.g.visible=Math.abs(d.ox)<140}})}
+  BCH.trO=0;BCH.trn=1;BCH.trAi=SA.findIndex(A=>A.b.some(b=>b.id==='tr0'));mk('tr',['tr0','tr1','tr2','tr3','tr4'],(t,o)=>o.set(TRN.at(t)-103,0,0),{upd:(t,d)=>{if(d.g)d.g.visible=Math.abs(d.ox)<140}})}
  if(low){const [T0,,T2,T3,T4]=SA,wl=(A,a,b,z,y,n)=>{for(let i=0;i<n;i++)WK(A,a,z,b,z,y)},ST=[8,13,18,28,33,70,75,80,96,101];
   for(const [a,b] of [[-19.4,17.6],[56,82.5],[97.5,146]])wl(T0,a,b,-1.75,.16,day?3:2);for(const [a,b] of [[-30,18.5],[33.5,82.5],[97.5,146]])wl(T0,a,b,16.4,.16,day?3:1);
   for(const x of [45.3,46.5])PL(T0,x,.16,-2.05,0,'sitH',{h:.49});PL(T0,48.4,.16,-1.3,-.3,'stand');PL(T0,-25.4,.16,-.75,.4,'stand');PL(T0,81.6,.16,-1.4,-.5,'stand');
@@ -2771,7 +2772,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   PL(C6,58.45,.185,3,PI/2,'sitH',{h:.78});PL(C6,60.35,.185,-3,-PI/2,'sitH',{h:.78});PL(C6,58,.185,-6.5,0,'stand');PL(C6,53.5,.185,-4.6,PI,'stand');
   WK(C7,22,-4.6,60,-4.6,9.9);w2(C7,23,60,-16,.16,1);if(day)PL(C7,48,9.9,-1.6,0,'stand');
   for(const [x,z,r,k] of [[30,4.5,-.6,0],[33,-4,2.5,1],[45,5,.3,0],[47,-3.2,2.9,0]])if(day||!k)PL(C8,x,.185,z,r,'stand',{kid:k});
-  for(const [x,y,z] of [[55.2,.16,2.6],[56.2,.6,-2.8],[57.1,1.05,3.1],[56.1,.6,3.4]])PL(C8,x,y,z,-PI/2,'sitH',{h:.44});w2(C8,15,60,-12.6,.16,1+nd);
+  for(const [x,y,z] of [[54.56,.16,2.6],[55.56,.6,-2.8],[56.56,1.05,3.1],[55.56,.6,3.4]])PL(C8,x,y,z,-PI/2,'sitH',{h:y>.5?.45:.44});w2(C8,15,60,-12.6,.16,1+nd);
   for(const x of [86,93.5,97,104.5,111,120])if(day||x<100)PL(C9,x,-4.9,-3.2+rq()*.3,rq()*.8-.4,'stand',{keep:rq()<.6});PL(C9,99,-4.9,-5.95,0,'sitH',{h:.48});PL(C9,113.2,.3,-3,PI/2,'stand')}
  pplBlk(low?AREAS.concat(SA):AREAS,pbl,lots);
  pplInit(world);for(const p of BCH.ppl){if(p.pool){p.R=Math.min(p.R,2.4);p.cx=clamp(p.cx,201.5+2.5,208.5-2.5);p.cz=clamp(p.cz,-14+2.5,4-2.5)}
@@ -2895,7 +2896,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     if(S.ic&&(q()<.6||C.k==='pub')&&!(na&&na(cx))){const pb=C.k==='pub',x=cx+dir*(w/2-.32),sw=pb?.8:.58,sh=pb?1:.58,y=top+.28+sh/2,zc=z+.35+sw/2,
       u=pb?AT.slot('PUB',120,150,(g,W,H,R)=>sPub(g,W,H,R,S)):AT.slot('B|'+S.name,112,112,(g,W,H,R)=>sBlade(g,W,H,R,S));
      bar(M.iron,x,y+sh/2+.08,z,x,y+sh/2+.08,z+sw+.5,.02);bar(M.iron,x,y-sh/2+.1,z,x,y+sh/2+.08,z+.3,.012);for(const s of [-1,1])bar(M.iron,x,y+sh/2+.08,zc+s*sw*.4,x,y+sh/2,zc+s*sw*.4,.008);
-     bx(.04,sh+.04,sw+.04,M.paint,x,y,zc,pc(hx(S.fg)));pin(u,sw,sh,x+.021,y,zc,PI/2,1);pin(u,sw,sh,x-.021,y,zc,-PI/2,1)}
+     bx(.04,sh+.04,sw+.04,M.paint,x,y,zc,pc(hx(S.fg)));pin(u,sw,sh,x+.032,y,zc,PI/2,1);pin(u,sw,sh,x-.032,y,zc,-PI/2,1)}
     if(C.out&&!(np&&np(cx)))OUT[C.out]({S,cx,w,iw,z,q,dir,dx,wx:cx+dir*.525,ww:iw-1.05,G:st.G})}};
   /* every ground floor facing a part from across its line, 1.5 to 16 m back: a row of shops */
   const fronts=(A,xa,xb,skip,st)=>{const na=skip?cx=>skip.some(q=>cx>q[0]&&cx<q[1]):null;const fx=Math.sin(A.yaw),fz=Math.cos(A.yaw),F=[];frame(A);
@@ -2939,7 +2940,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
      bx(q-a,.18,.03,M.paint,(a+q)/2,t+.09,zf+.05,pc(0xf2c12e))}
     for(let x=0;x<16;x+=4)bar(M.galv,x,.3,zb,x+4,3.6,zb,.022);bx(16,.12,3.9,M.paint,8,2.38,-1.6,pc(0x6a6a70));plate('KESTREL SCAFFOLDING · 0800 555 014','#1d3d6b','#ffffff',9,.34,8,2.26,.4);
     for(const [a,q,t] of [[0,6,8.2],[6,10,6],[10,16,3.8]])B.add(uvS(new THREE.PlaneGeometry(q-a,t-.2),(q-a)/2,(t-.2)/2),M.net,(a+q)/2,.2+(t-.2)/2,zb-.08);if(!day)for(let x=2;x<16;x+=4)bulb(x,2.3,-1.6)},
-   planter:b=>{const cx=(b.x0+b.x1)/2,cz=(b.z[0]+b.z[1]-.05)/2,w=b.x1-b.x0,d=b.z[1]-b.z[0]-.05,h=b.top-.16;bx(w,h,d,M.stone,cx,.16+h/2,cz,{cast:1});bx(w+.1,.06,d+.1,M.cope,cx,b.top-.03,cz);
+   planter:b=>{const cx=(b.x0+b.x1)/2,cz=(b.z[0]+b.z[1]-.05)/2,w=b.x1-b.x0,d=b.z[1]-b.z[0]-.05,h=b.top-.16;bx(w,h-.06,d,M.stone,cx,.16+(h-.06)/2,cz,{cast:1});bx(w+.1,.06,d+.1,M.cope,cx,b.top-.03,cz);
     B.add(new THREE.BoxGeometry(w-.2,.04,d-.2),M.dirt,cx,b.top+.01,cz);for(let i=0;i<7;i++)B.add(new THREE.SphereGeometry(Q(.25,.45),8,6),M.leaf,cx+Q(-w/2+.4,w/2-.4),b.top+.2,cz+Q(-d/2+.4,d/2-.4),{cast:1});tree(cx,cz-.4,b.top,.8)},
    shelter:b=>{const x0=b.x0,x1=b.x1,cx=(x0+x1)/2,w=x1-x0,zb=b.z[0]+.1,zf=b.z[1]-.1,cz=(zb+zf)/2,d=zf-zb;
     bx(w+.1,.1,d+.2,M.paint,cx,b.top-.05,cz,Object.assign({cast:1},pc(0x2a2d33)));for(const x of [x0+.1,x1-.1])for(const z of [zb,zf-.3])cy(.04,.04,2.2,M.galv,x,1.26,z);
@@ -2992,8 +2993,8 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    for(const x of [27,65.6,84,99])for(let i=0;i<2;i++)V.wheelie({x0:x+i*.75,x1:x+i*.75+.7,top:1.1,z:[2.4,3.1]})}
   /* ---- Plaza & park ---- */
   frame(S3);zebra(50.5,63.5);
-  B.add(uvS(new THREE.PlaneGeometry(51,51).rotateX(-PI/2),12,12),BMs.grass,25,.168,-10);B.add(uvS(new THREE.PlaneGeometry(51,3).rotateX(-PI/2),12,1),M.pave,25,.171,0);
-  B.add(uvS(new THREE.PlaneGeometry(3,33.5).rotateX(-PI/2),1,8),M.pave,24,.171,-18.25);
+  B.add(uvS(new THREE.PlaneGeometry(51,51).rotateX(-PI/2),12,12),BMs.grass,25,.17,-10);B.add(uvS(new THREE.PlaneGeometry(51,3).rotateX(-PI/2),12,1),M.pave,25,.182,0);
+  B.add(uvS(new THREE.PlaneGeometry(3,33.5).rotateX(-PI/2),1,8),M.pave,24,.183,-18.25);
   railRun(-.4,-35.4,-.4,-2,.16,M.iron,1.2,.02);railRun(-.4,2,-.4,15.4,.16,M.iron,1.2,.02);railRun(50.4,-35.4,50.4,-2,.16,M.iron,1.2,.02);railRun(50.4,2,50.4,15.4,.16,M.iron,1.2,.02);
   for(const [x,z] of [[2,-9],[12,-14],[22,-7],[40,-12],[48,-6],[6,-25],[30,-24],[44,-28],[16,6],[38,7]])tree(x,z,.17,Q(.9,1.25));
   Object.assign(V,{
@@ -3003,7 +3004,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     /* the monkey bars beside it: two ladders and rungs across to grab, every one of them */
     for(const x of [11,15])for(const z of [-.5,.5])cy(.05,.05,2.3,M.paint,x,.17+1.15,z,pc(0x27a37a));for(const z of [-.5,.5])bar(M.paint,11,2.3,z,15,2.3,z,.035,pc(0x27a37a));
     for(let x=11.4;x<14.8;x+=.4){bar(M.galv,x,2.3,-.5,x,2.3,.5,.025);if(x>11.5)S3.cr.push({x,y:2.3,r:.03,grab:true})}
-    B.add(new THREE.PlaneGeometry(14,8).rotateX(-PI/2),M.dirt,9,.175,0)},
+    B.add(new THREE.PlaneGeometry(14,8).rotateX(-PI/2),M.dirt,9,.194,0)},
    swings:b=>{for(const x of [b.x0,b.x1])for(const s of [-1,1])bar(M.paint,x,.17,s*1.3,x,b.top-.06,0,.05,pc(0xd8392f));bar(M.paint,b.x0,b.top-.06,0,b.x1,b.top-.06,0,.06,pc(0xd8392f));
     for(const x of [b.x0+1.5,(b.x0+b.x1)/2,b.x1-1.5]){for(const s of [-.25,.25])bar(M.iron,x+s,b.top-.1,0,x+s,.6,0,.008);bx(.6,.04,.25,M.black,x,.58,0)}},
    bandstand:b=>{const cx=(b.x0+b.x1)/2;B.add(new THREE.CylinderGeometry(4,4,.73,8),M.stone,cx,.17+.36,0,{cast:1});B.add(new THREE.CylinderGeometry(4.05,4.05,.06,8),M.wood,cx,.9,0);
@@ -3014,8 +3015,8 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    statue:b=>{const cx=(b.x0+b.x1)/2,h=b.top-.17;bx(2,h-.03,2,M.stone,cx,.17+(h-.03)/2,0,{cast:1});bx(2.3,.2,2.3,M.stone,cx,.27,0);bx(2.15,.12,2.15,M.cope,cx,b.top-.06,0);
     const br=M.paint,bc=pc(0x5a4a2a),y=b.top,z=-.55,fx=cx-.45;bx(.5,.3,.5,br,fx,y+.15,z,bc);cy(.12,.1,.9,br,fx-.12,y+.75,z,bc);cy(.12,.1,.9,br,fx+.12,y+.75,z,bc);cy(.26,.2,.8,br,fx,y+1.6,z,Object.assign({cast:1},bc));
     B.add(new THREE.SphereGeometry(.17,10,8),br,fx,y+2.18,z,bc);bar(br,fx-.25,y+1.9,z,fx-.6,y+2.6,z+.1,.06,bc);bar(br,fx+.25,y+1.9,z,fx+.45,y+1.3,z,.06,bc);plate('THE FOUNDER','#3a3a3a','#d8c8a0',1.2,.2,cx,1.2,1.01)},
-   terrace:b=>{const z0=b.z[0],z1=b.z[1],cz=(z0+z1)/2,d=z1-z0,w=b.x1-b.x0,cx=(b.x0+b.x1)/2,h=b.top-.16;bx(w,h,d,M.stone,cx,.16+h/2,cz,{cast:1});
-    B.add(uvS(new THREE.PlaneGeometry(w,d).rotateX(-PI/2),w/4,d/4),M.pave,cx,b.top+.005,cz);bx(w+.1,.1,.4,M.cope,cx,b.top-.05,z1-.2);bx(.4,.1,d,M.cope,b.x0+.2,b.top-.05,cz);
+   terrace:b=>{const z0=b.z[0],z1=b.z[1],cz=(z0+z1)/2,d=z1-z0,w=b.x1-b.x0,cx=(b.x0+b.x1)/2,h=b.top-.16;bx(w,h-.01,d,M.stone,cx,.16+(h-.01)/2,cz,{cast:1});
+    B.add(uvS(new THREE.PlaneGeometry(w,d).rotateX(-PI/2),w/4,d/4),M.pave,cx,b.top+.005,cz);bx(w+.1,.1,.4,M.cope,cx,b.top-.03,z1-.2);bx(.4,.1,d,M.cope,b.x0+.2,b.top-.03,cz);
     for(let k=0;k<8;k++){const t=1.62-(k+1)*.18;bx(.6,t-.16,9,M.stone,b.x1+.3+k*.6,.16+(t-.16)/2,-1.5);bx(.62,.03,9,M.pave,b.x1+.3+k*.6,t,-1.5)}
     for(const [x,z] of [[71,-5.5],[75,-5.5],[79,-5.5]]){pbR(x,z,.85,.45,b.top+.76);cy(.4,.4,.04,M.white,x,b.top+.74,z);cy(.04,.04,.72,M.galv,x,b.top+.37,z);tipper(stool,x+.6,b.top,z,0);tipper(stool,x-.6,b.top,z,PI)}
     for(const x of [69,77])tree(x,-7,b.top,.8);
@@ -3132,7 +3133,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    nbG=(add,cx,top,col,nm,tagQ)=>{const wl=top-1.7,gl=wl+.55,L=14.8,H=new THREE.BoxGeometry(L,1.15,2.1,12,1,1),p=H.attributes.position;
     for(let i=0;i<p.count;i++){const x=p.getX(i),t=clamp((x-(L/2-2.6))/2.6,0,1),t2=clamp((-L/2+.9-x)/.9,0,1);p.setZ(i,p.getZ(i)*(1-.94*t*t)*(1-.3*t2))}H.computeVertexNormals();
     add(H,mc(0x1c1c20),cx,wl-.03,0,{cast:1});add(new THREE.BoxGeometry(12.6,.16,2.13),mc(col),cx-.3,gl-.07,0);
-    add(new THREE.BoxGeometry(12,1.16,1.9),mc(col),cx,gl+.57,0,{cast:1});add(new THREE.BoxGeometry(12.08,.05,1.96),mc(0x9a948a),cx,top-.025,0);
+    add(new THREE.BoxGeometry(12,1.13,1.9),mc(col),cx,gl+.555,0,{cast:1});add(new THREE.BoxGeometry(12.08,.05,1.96),mc(0x9a948a),cx,top-.025,0);
     add(new THREE.BoxGeometry(12.04,.1,1.94),mc(0xe8d9a8),cx,gl+1.02,0);
     for(const x of [-5.2,-3.8,-2.4,2.2,3.6,5])for(const s of [-1,1])add(new THREE.BoxGeometry(.62,.36,.02),NBW||mc(0x1a2028),cx+x,gl+.66,s*.955);
     for(const s of [-1,1])add(new THREE.BoxGeometry(.06,.9,.02),mc(0x1c1c20),cx-5.95,gl+.5,s*.955);
@@ -3159,7 +3160,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    hole(141.9,-3.6,-.62,6.5,-PI/2);
    /* the west portal: the old town's junction over the tunnel's mouth, its parapet, the date */
    arch(-53.4,-50,-2.6,-1.1,6.05,.08,2);hole(-53.2,-2.6,-1.1,6.05,PI/2);
-   ub(.45,1.11,16,3,M.brkP[0],-50.225,.09+.555,0,{cast:1});bx(.55,.1,16.1,M.cope,-50.225,1.15,0);
+   ub(.45,1.01,16,3,M.brkP[0],-50.225,.09+.505,0,{cast:1});bx(.55,.1,16.1,M.cope,-50.225,1.15,0);
    tplate('HALFPENNY CUT · 1824','#2e2a26','#d8c8a0',3.2,.42,-49.97,-.3,0,PI/2,0,'serif');
    /* the footbridge: green plate girders for sides, a timber deck, steps down to each bank */
    {const c=pc(0x2a4a3a);bz(-24,-21,-.1,.3,-7,7,M.paint,Object.assign({cast:1},c));pl(-23.65,-21.35,-7,7,.31,M.wood,1.5);
@@ -3173,8 +3174,8 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    /* the lock: its walls inside the canal's, paved on top, the gates' balance beams out over them, a sign and the paddle gear */
    for(const s of [-1,1]){ub(32,6.01,2.9,3,M.brkP[1],107,-2.845,s*5.05,{cast:1});pl(91,123,s>0?3.6:-6.5,s>0?6.5:-3.6,.165,M.pave,3);bx(32,.1,.4,M.cope,107,.21,s*3.82)}
    Object.assign(V,{
-    lockgate:b=>{const up=b.x0<100,cx=(b.x0+b.x1)/2;bz(b.x0,b.x1,-5.85,.25,-3.6,3.6,M.dwood,{cast:1});bz(b.x0-.05,b.x1+.05,.25,.3,-3.66,3.66,M.wood);bz(b.x0-.01,b.x1+.01,-.2,.25,-3.61,3.61,M.paint,pc(0x1c1c20));
-     for(const s of [-1,1]){const xa=up?b.x0-4.8:b.x1,xb=up?b.x0:b.x1+4.8;bz(xa,xb,.75,1.05,s*4.3-.15,s*4.3+.15,M.paint,Object.assign({cast:1},pc(0x1c1c22)));const xt=up?xa:xb-.4;bz(xt,xt+.4,.749,1.051,s*4.3-.151,s*4.3+.151,M.white);
+    lockgate:b=>{const up=b.x0<100,cx=(b.x0+b.x1)/2;bz(b.x0,b.x1,-5.85,.25,-3.6,3.6,M.dwood,{cast:1});bz(b.x0-.05,b.x1+.05,.25,.3,-3.66,3.66,M.wood);bz(b.x0-.01,b.x1+.01,-.2,.24,-3.61,3.61,M.paint,pc(0x1c1c20));
+     for(const s of [-1,1]){const xa=up?b.x0-4.8:b.x1,xb=up?b.x0:b.x1+4.8;bz(xa,xb,.75,1.05,s*4.3-.15,s*4.3+.15,M.paint,Object.assign({cast:1},pc(0x1c1c22)));const xt=up?xa:xb-.4;bz(xt-(up?.01:0),xt+.4+(up?0:.01),.74,1.06,s*4.3-.16,s*4.3+.16,M.white);
       bz(cx-.25,cx+.25,.3,.75,s*2.9-.2,s*2.9+.2,M.paint,pc(0x1c1c22));bar(M.iron,cx,.75,s*2.9,cx,1,s*2.9,.04)}},
     nboat:b=>nbG(B.add,(b.x0+b.x1)/2,b.top,b.c,b.c===0x6a1d2a?'KINGFISHER':'SLOW POKE',nbTag(b.c===0x6a1d2a?'KINGFISHER':'SLOW POKE')),
     fbridge:()=>{},canal:()=>{},rbridge:()=>{}});
@@ -3205,12 +3206,12 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    shopsL(16.6,61.4,Z1+.4,6,null,{no:1,G:G6},null);bz(X0+1,X1-1,5.4,9.6,Z1+.4,Z1+.44,M.paint,pc(0x24303c));for(let x=X0+1;x<=X1-1+.01;x+=2.75)bz(x-.05,x+.05,5.4,9.6,Z1+.4,Z1+.48,M.iron);
    pin(AT.slot('MERID-L',512,72,(g,W,H)=>{g.fillStyle='#1d2a3a';g.fillRect(0,0,W,H);sTxt(g,'MERIDIAN',W/2,H/2+3,W*.9,H*.78,'300','geo','#f2e6c8')}),15,2.1,39,12.4,Z1+.42,0,1);
    /* the roof: flat over the galleries, a glass barrel vault over the atrium on steel arches */
-   for(const [c,d] of [[Z0-.4,-7],[9,Z1+.4]]){bz(X0,X1,15.1,15.5,c,d,M.conc,{cast:1});pl(X0,X1,c,d,15.51,M.memb,4)}for(const [c,d] of [[Z0-.4,Z0],[Z1,Z1+.4]])bz(X0,X1,15.5,16.2,c,d,M.cope);
+   for(const [c,d] of [[Z0,-7],[9,Z1]]){bz(X0+.4,X1-.4,15.1,15.47,c,d,M.conc,{cast:1});pl(X0+.4,X1-.4,c,d,15.5,M.memb,4)}for(const [c,d] of [[Z0-.4,Z0],[Z1,Z1+.4]])bz(X0,X1,15.5,16.2,c,d,M.cope);
    B.add(new THREE.CylinderGeometry(8,8,X1-X0-.8,28,1,true,PI,PI).rotateZ(-PI/2),glV,39,15.5,1);for(let x=X0+.4;x<=X1-.39;x+=3.2)B.add(new THREE.TorusGeometry(8,.07,5,28,PI).rotateY(PI/2),M.galv,x,15.5,1);
    bar(M.galv,X0+.4,23.5,1,X1-.4,23.5,1,.08);for(const x of [X0+.4,X1-.4])B.add(new THREE.CircleGeometry(8,24,0,PI).rotateY(x<39?PI/2:-PI/2),M.glassP,x,15.5,1);
    for(const [x,z] of [[22,-16],[34,-18],[50,-15],[30,15],[47,16]]){bz(x-1,x+1,15.5,16.6,z-.8,z+.8,M.galv,{cast:1});cy(.45,.45,.05,M.black,x,16.63,z)}
    /* the galleries: slabs either side of the void, white edges, glass rails, columns, and a row of shops each floor on the far side */
-   for(const y of [5.16,10.16]){ub(X1-X0-.8,.5,Z1-9,2,fl,39,y-.25,(9+Z1)/2);ub(X1-X0-.8,.5,-7-Z0,2,fl,39,y-.25,(Z0-7)/2);for(const z of [-7.03,9.03])bz(X0+.4,X1-.4,y-.62,y+.02,z-.03,z+.03,M.white);
+   for(const y of [5.16,10.16]){ub(X1-X0-.8,.5,Z1-9,2,fl,39,y-.25,(9+Z1)/2);ub(X1-X0-.8,.5,-7-Z0,2,fl,39,y-.25,(Z0-7)/2);for(const z of [-6.97,8.97])bz(X0+.4,X1-.4,y-.62,y+.02,z-.03,z+.03,M.white);
     const [ga,gq]=y>8?[26,32]:[44,50];for(const zb of [-7.15,9.15])for(const [a,q] of [[X0+.4,ga],[gq,X1-.4]]){bz(a,q,y,y+1.02,zb-.01,zb+.01,M.glassP);bar(M.galv,a,y+1.06,zb,q,y+1.06,zb,.03)}}
    for(const x of [21,30,39,48,57])for(const z of [-7.7,9.7])cy(.3,.3,15,M.white,x,.16+7.5,z,{cast:1});
    {const st={no:2,G:G6};for(const y of [0,5,10]){frame(Object.assign({},S6,{y}));shopsL(16.9,61.1,-10,6,()=>1,st,()=>1);bz(X0+.4,X1-.4,3.88,y>8?5.1:4.66,-10.06,-9.98,M.white);
@@ -3241,13 +3242,13 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    if(!day)for(let x=20;x<60;x+=8){glow(x,4.2,8.6);glow(x,14.6,-8.6)}
    Object.assign(V,{
     mall:()=>{},
-    mplant:b=>{const cx=(b.x0+b.x1)/2;bz(b.x0,b.x1,.16,b.top,-1.2,1.2,M.stone,{cast:1});bz(b.x0-.05,b.x1+.05,b.top-.06,b.top,-1.25,1.25,M.cope);pl(b.x0+.1,b.x1-.1,-1.1,1.1,b.top+.005,M.dirt,1);tree(b.x0+.7,-.2,b.top,.55);for(let i=0;i<5;i++)B.add(new THREE.SphereGeometry(.3,8,6),M.leaf,b.x0+1.1+i*.28,b.top+.18,i%2?.82:-.82,{sy:.7,cast:1})},
+    mplant:b=>{const cx=(b.x0+b.x1)/2;bz(b.x0,b.x1,.16,b.top-.06,-1.2,1.2,M.stone,{cast:1});bz(b.x0-.05,b.x1+.05,b.top-.06,b.top,-1.25,1.25,M.cope);pl(b.x0+.1,b.x1-.1,-1.1,1.1,b.top+.015,M.dirt,1);tree(b.x0+.7,-.2,b.top,.55);for(let i=0;i<5;i++)B.add(new THREE.SphereGeometry(.3,8,6),M.leaf,b.x0+1.1+i*.28,b.top+.18,i%2?.82:-.82,{sy:.7,cast:1})},
     mbridge:b=>{const t=b.top,cx=(b.x0+b.x1)/2,hi=t>8;ub(6,.5,16,2,fl,cx,t-.25,1,{cast:1});for(const x of [b.x0,b.x1])bz(x-.03,x+.03,t-.62,t+.02,-7,9,M.white);
      const sx=hi?b.x1-.2:b.x0+.15,ox=hi?b.x0:b.x1,ow=hi?1.2:.7;bz(sx-.01,sx+.01,t,t+1,-7,9,M.glassP);bz(hi?b.x1-.4:b.x0,hi?b.x1:b.x0+.3,t+1,t+1.1,-7,9,M.dwood);
      for(const [a,q] of [[-7,-ow],[ow,9]]){bz(ox-.01,ox+.01,t,t+1,a,q,M.glassP);bar(M.galv,ox,t+1.06,a,ox,t+1.06,q,.03)}},
     fountain:()=>{},
-    escal:b=>{const ang=Math.atan2(5,7.2),L=Math.hypot(5,7.2);for(let k=0;k<9;k++){const x0=50+k*.8,t=4.66-k*.5;bz(x0,x0+.8,t-.5,t,-.5,.5,M.galv);bz(x0,x0+.03,t-.5,t+.002,-.5,.5,M.black)}
-     B.add(new THREE.BoxGeometry(L+1,.7,1.3),M.paint,53.6,2.3,0,Object.assign({rz:-ang},pc(0x5a5e66)));
+    escal:b=>{const ang=Math.atan2(5,7.2),L=Math.hypot(5,7.2);for(let k=0;k<9;k++){const x0=50+k*.8,t=4.66-k*.5;bz(x0,x0+.8,t-.5,t,-.5,.5,M.galv);bz(x0-.008,x0+.03,t-.5,t+.002,-.5,.5,M.black)}
+     B.add(new THREE.BoxGeometry(L-1.2,.7,1.3),M.paint,53.8,1.9,0,Object.assign({rz:-ang},pc(0x5a5e66)));
      for(const s of [-1,1]){B.add(new THREE.BoxGeometry(L,.95,.02),M.glassP,53.6,3.25,s*.63,{rz:-ang});bar(M.black,49.3,6.2,s*.63,50,6.2,s*.63,.045);bar(M.black,50,6.2,s*.63,57.2,1.2,s*.63,.045);bar(M.black,57.2,1.2,s*.63,58,1.2,s*.63,.045)}
      bz(57.2,58.2,.16,.2,-.6,.6,M.galv)},
     ftable:b=>{const cx=(b.x0+b.x1)/2;for(const z of [0,-3,3]){bz(cx-.6,cx+.6,.71,.75,z-.6,z+.6,M.wood,{cast:1});cy(.05,.05,.55,M.galv,cx,.44,z);cy(.25,.25,.03,M.galv,cx,.18,z);if(z)for(const s of [-1,1])tipper(stool,cx+s*.95,.16,z,0)}
@@ -3297,25 +3298,33 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    if(!day)for(const t of [3.1,6.35,9.6])for(let x=25;x<60;x+=8)for(const z of [-5,-16,-27])glow(x,t-.15,z);
    /* the way out onto the street: a hazard-striped height bar between two posts (it's the bar you swing from), the barrier and the ticket machine */
    {const hz=new THREE.MeshStandardMaterial({roughness:.5,map:cTex(64,8,(g,w,h)=>{for(let i=0;i<4;i++){g.fillStyle=i%2?'#1c1c22':'#f2c12e';g.fillRect(i*16,0,16,h)}})});
-    for(const s of [-1,1]){bar(M.paint,63,.16,s*3.2,63,2.75,s*3.2,.07,Object.assign({cast:1},pc(0xf2c12e)));cy(.12,.12,.08,M.galv,63,.2,s*3.2)}
-    const hb=new THREE.CylinderGeometry(.055,.055,6.4,10).rotateX(PI/2),uv=hb.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*.6),uv.setY(i,uv.getY(i)*12);B.add(hb,hz,63,2.3,0,{cast:1});
-    for(const s of [-1,1])bar(M.iron,63,2.3,s*3.15,63,2.75,s*3.15,.012);tplate('MAX HEADROOM 2.1 m','#1c1c22','#f2c12e',1.6,.2,63,2.6,0,PI/2,0);
+    const HX=64.1;for(const s of [-1,1]){bar(M.paint,HX,.16,s*3.2,HX,2.75,s*3.2,.07,Object.assign({cast:1},pc(0xf2c12e)));cy(.12,.12,.08,M.galv,HX,.2,s*3.2)}
+    const hb=new THREE.CylinderGeometry(.055,.055,6.4,10).rotateX(PI/2),uv=hb.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*.6),uv.setY(i,uv.getY(i)*12);B.add(hb,hz,HX,2.3,0,{cast:1});
+    for(const s of [-1,1])bar(M.iron,HX,2.3,s*3.15,HX,2.75,s*3.15,.012);tplate('MAX HEADROOM 2.1 m','#1c1c22','#f2c12e',1.6,.2,HX,2.6,0,PI/2,0);
     bz(62.6,63.2,.16,1.25,-6.4,-5.8,M.paint,pc(0xf2c12e));bz(62.7,63.1,.6,.9,-5.8,-5.78,M.black)}}
   Object.assign(V,{cpark:()=>{},rcar:()=>{}});
   /* ---- Basketball court ---- */
   frame(S8);
   {const CX0=23,CX1=53.5,CZ=9,orn=pc(0xe8601c),
-    ct=new THREE.MeshStandardMaterial({roughness:.75,map:cTex(1024,604,(g,W,H)=>{const u=x=>(x-CX0)/(CX1-CX0)*W,v=z=>(z+CZ)/(2*CZ)*H,k=W/(CX1-CX0);
-      g.fillStyle='#2e5a46';g.fillRect(0,0,W,H);g.fillStyle='#2f5d8a';g.fillRect(u(23.4),v(-7.5),u(53.1)-u(23.4),v(7.5)-v(-7.5));
-      for(let i=0;i<2600;i++){g.fillStyle=`rgba(255,255,255,${sr()*.05})`;g.fillRect(sr()*W,sr()*H,2,2)}
-      g.strokeStyle='#f4f4f0';g.lineWidth=.05*k;g.strokeRect(u(23.4),v(-7.5),u(53.1)-u(23.4),v(7.5)-v(-7.5));g.beginPath();g.moveTo(u(38.25),v(-7.5));g.lineTo(u(38.25),v(7.5));g.stroke();
-      g.beginPath();g.arc(u(38.25),v(0),1.8*k,0,TAU);g.stroke();
-      for(const [bl,rc,d] of [[23.4,23.95,1],[53.1,52.55,-1]]){g.fillStyle='#b8402e';const kx=bl+d*5.8;g.fillRect(Math.min(u(bl),u(kx)),v(-2.45),Math.abs(u(kx)-u(bl)),v(2.45)-v(-2.45));
+    /* the floor: maple boards along the court, a navy-stained border, navy keys, white lines, the club's name in the centre circle */
+    ct=new THREE.MeshStandardMaterial({roughness:.52,metalness:.02,map:cTex(2048,1208,(g,W,H)=>{const u=x=>(x-CX0)/(CX1-CX0)*W,v=z=>(z+CZ)/(2*CZ)*H,k=W/(CX1-CX0),bw=.06*k;
+      for(let y=0;y<H;y+=bw){let x=-sr()*2.5*k;while(x<W){const L=(1.2+sr()*2.2)*k,t=sr()*22-11|0,r=222+t,gg=176+t,b=116+t*.8|0;g.fillStyle=`rgb(${r},${gg},${b})`;g.fillRect(x,y,L,bw+1);
+        for(let n=0;n<3;n++){g.fillStyle=`rgba(150,100,50,${.05+sr()*.07})`;g.fillRect(x+sr()*L,y+sr()*bw,(.2+sr()*.8)*k,1)}
+        g.fillStyle='rgba(90,60,30,.35)';g.fillRect(x,y,1,bw);x+=L}g.fillStyle='rgba(90,60,30,.22)';g.fillRect(0,y,W,1)}
+      const X0=u(23.4),X1=u(53.1),Z0=v(-7.5),Z1=v(7.5);g.fillStyle='rgba(22,46,84,.86)';g.fillRect(0,0,W,Z0);g.fillRect(0,Z1,W,H-Z1);g.fillRect(0,Z0,X0,Z1-Z0);g.fillRect(X1,Z0,W-X1,Z1-Z0);
+      g.strokeStyle='#f6f4ee';g.lineWidth=.05*k;
+      for(const [bl,rc,d] of [[23.4,23.95,1],[53.1,52.55,-1]]){const kx=bl+d*5.8;g.fillStyle='rgba(22,46,84,.88)';g.fillRect(Math.min(u(bl),u(kx)),v(-2.45),Math.abs(u(kx)-u(bl)),v(2.45)-v(-2.45));
        g.strokeRect(Math.min(u(bl),u(kx)),v(-2.45),Math.abs(u(kx)-u(bl)),v(2.45)-v(-2.45));g.beginPath();g.arc(u(kx),v(0),1.8*k,d>0?-PI/2:PI/2,d>0?PI/2:PI*1.5);g.stroke();
+       g.setLineDash([.4*k,.3*k]);g.beginPath();g.arc(u(kx),v(0),1.8*k,d>0?PI/2:-PI/2,d>0?PI*1.5:PI/2);g.stroke();g.setLineDash([]);
+       for(const z of [-2.45,2.45])for(const o of [1.75,2.6,3.45])g.fillRect(u(bl+d*o)-.05*k,v(z)+(z<0?-.1*k:0),.1*k,.1*k);
+       g.beginPath();g.arc(u(rc),v(0),1.25*k,d>0?-PI/2:PI/2,d>0?PI/2:PI*1.5);g.stroke();
        const R=6.75*k,a2=Math.asin(6.6/6.75),ex=u(rc)+d*Math.sqrt(6.75*6.75-6.6*6.6)*k;for(const z of [-6.6,6.6]){g.beginPath();g.moveTo(u(bl),v(z));g.lineTo(ex,v(z));g.stroke()}
        g.beginPath();if(d>0)g.arc(u(rc),v(0),R,-a2,a2);else g.arc(u(rc),v(0),R,PI-a2,PI+a2);g.stroke()}
-      g.save();g.translate(u(38.25),v(0));g.rotate(-PI/2);sTxt(g,'EASTSIDE',0,0,2.9*k,.9*k,'900','heavy','rgba(244,244,240,.85)');g.restore()})});
-   pl(CX0,CX1,-CZ,CZ,.185,ct,99);
+      g.strokeRect(X0,Z0,X1-X0,Z1-Z0);g.beginPath();g.moveTo(u(38.25),Z0);g.lineTo(u(38.25),Z1);g.stroke();
+      g.fillStyle='rgba(22,46,84,.88)';g.beginPath();g.arc(u(38.25),v(0),1.8*k,0,TAU);g.fill();g.stroke();g.beginPath();g.arc(u(38.25),v(0),.6*k,0,TAU);g.stroke();
+      g.save();g.translate(u(38.25),v(0));g.rotate(-PI/2);sTxt(g,'EASTSIDE',0,0,2.9*k,.8*k,'900','heavy','#f2c12e');g.restore();
+      for(const d of [-1,1]){g.save();g.translate(u(38.25+d*9.5),d<0?v(-7.5)-.5*k:v(7.5)+.5*k);g.rotate(d<0?0:PI);sTxt(g,'EASTSIDE YOUTH CLUB',0,0,8*k,.55*k,'bold','heavy','rgba(246,244,238,.9)');g.restore()}})});
+   B.add(new THREE.PlaneGeometry(CX1-CX0,2*CZ).rotateX(-PI/2),ct,(CX0+CX1)/2,.185,0);
    /* the youth club: brick, a tar roof, barred windows, the door round the side by the court, its name; the hoop on its end wall */
    {const x0=16.5,x1=23,z0=-9,z1=4,t=4.2;ub(x1-x0,t-.16,z1-z0,3,M.brkP[0],(x0+x1)/2,.16+(t-.16)/2,(z0+z1)/2,{cast:1});pl(x0,x1,z0,z1,t+.004,M.tar,4);
     for(const [a,q,c,d] of [[x0-.04,x1+.04,z1-.16,z1+.04],[x0-.04,x1+.04,z0-.04,z0+.16],[x0-.04,x0+.16,z0,z1],[x1-.16,x1+.04,z0,z1]])bz(a,q,t-.02,t+.05,c,d,M.cope);
@@ -3327,12 +3336,12 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
      g.font='900 60px sans-serif';g.lineWidth=7;for(const [t,c,x,y] of [['HOOPZ','#ff4fa3',20,62],['E5','#2fd8c8',150,110]]){g.strokeStyle='#111';g.fillStyle=c;g.strokeText(t,x,y);g.fillText(t,x,y)}})});
     B.add(new THREE.PlaneGeometry(4.5,2.2),tg,x0-.005,1.5,-2.8,{ry:-PI/2})}
    /* the two hoops: a board, the rim (orange, the bar you hang from), a white net; one off the club wall, one off the cage */
-   const hoop=(bx0,rx,d)=>{const bc=bx0+.03;bz(bx0,bx0+.06,2.9,3.95,-.9,.9,M.white,{cast:1});for(const [a,q,c,dd] of [[2.9,2.95,-.9,.9],[3.9,3.95,-.9,.9],[2.9,3.95,-.9,-.85],[2.9,3.95,.85,.9]])bz(bx0-.005,bx0+.065,a,q,c,dd,M.paint,orn);
+   const hoop=(bx0,rx,d)=>{const bc=bx0+.03,RR=.46;bz(bx0,bx0+.06,2.9,3.95,-.9,.9,M.white,{cast:1});for(const [a,q,c,dd] of [[2.9,2.95,-.9,.9],[3.9,3.95,-.9,.9],[2.9,3.95,-.9,-.85],[2.9,3.95,.85,.9]])bz(bx0-.005,bx0+.065,a,q,c,dd,M.paint,orn);
      bz(bx0-.005,bx0+.065,3.12,3.5,-.3,-.27,M.paint,orn);bz(bx0-.005,bx0+.065,3.12,3.5,.27,.3,M.paint,orn);bz(bx0-.005,bx0+.065,3.12,3.15,-.3,.3,M.paint,orn);
-     B.add(new THREE.TorusGeometry(.23,.02,6,20),M.paint,rx,3.05,0,Object.assign({rx:PI/2,cast:1},orn));bz(Math.min(bc,rx+d*.2),Math.max(bc,rx+d*.2),3.0,3.07,-.06,.06,M.paint,orn);
-     B.add(new THREE.CylinderGeometry(.23,.14,.42,12,1,true),M.net,rx,2.84,0)};
-   hoop(23.5,23.95,-1);for(const s of [-1,1])for(const y of [3.25,3.75])bar(M.iron,23,y,s*.55,23.5,y,s*.55,.03);
-   hoop(52.94,52.55,1);for(const s of [-1,1])for(const y of [3.15,3.8])bar(M.iron,53,y,s*.55,53.5,y,s*.55,.03);
+     B.add(new THREE.TorusGeometry(RR,.03,6,28),M.paint,rx,3.05,0,Object.assign({rx:PI/2,cast:1},orn));bz(Math.min(bc,rx+d*(RR-.03)),Math.max(bc,rx+d*(RR-.03)),3.0,3.08,-.08,.08,M.paint,orn);
+     for(const s of [-1,1])bar(M.paint,bc,2.75,s*.25,rx+d*(RR-.05),3.03,s*.2,.02,orn);B.add(new THREE.CylinderGeometry(RR,RR*.62,.6,16,1,true),M.net,rx,2.75,0)};
+   hoop(23.5,24.1,-1);for(const s of [-1,1])for(const y of [3.25,3.75])bar(M.iron,23,y,s*.55,23.5,y,s*.55,.03);
+   hoop(52.94,52.4,1);for(const s of [-1,1])for(const y of [3.15,3.8])bar(M.iron,53,y,s*.55,53.5,y,s*.55,.03);
    /* the cage: chain link on posts round the court's far end and its back */
    {const cg=(ax,az,qx,qz,h)=>{const L=Math.hypot(qx-ax,qz-az),g=new THREE.PlaneGeometry(L,h);uvK(g,1);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*L/1.2,uv.getY(i)*h/1.2);
      B.add(g,M.mesh,(ax+qx)/2,.16+h/2,(az+qz)/2,{ry:Math.atan2(-(qz-az),qx-ax)});const n=Math.round(L/3);for(let i=0;i<=n;i++){const t=i/n;bar(M.galv,lerp(ax,qx,t),.16,lerp(az,qz,t),lerp(ax,qx,t),.16+h,lerp(az,qz,t),.04)}
@@ -3389,13 +3398,13 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    /* the road bridges: a concrete deck on the walls, its parapets the ones you stand on, a strip of paint along each face */
    for(const a of [64,128]){ub(14,1.4,14,4,M.conc,a+7,-.7,0,{cast:1});for(const s of [-1,1])bz(a,a+14,-1.1,-.75,s*7-.02,s*7+.02,M.paint,pc(0x2f4f3c));
     for(const x of [a,a+13.55]){bz(x,x+.45,0,1.25,-8,8,M.conc,{cast:1});bz(x-.04,x+.49,1.19,1.27,-8.04,8.04,M.cope)}
-    for(let x=a+1.5;x<a+13;x+=2.5)bz(x-.15,x+.15,-1.4,-1.1,-6.5,6.5,M.dconc);if(!day)for(const s of [-1,1])glow(a+7,-1.6,s*5.5)}
+    for(let x=a+1.5;x<a+13;x+=2.5)bz(x-.15,x+.15,-1.6,-1.4,-6.5,6.5,M.dconc);if(!day)for(const s of [-1,1])glow(a+7,-1.6,s*5.5)}
    /* the signal gantry: two posts and one tube across (the bar), a head each way hung off it, off the line */
    {const x=40;for(const s of [-1,1]){bar(M.galv,x,Y,s*6.1,x,-1.2,s*6.1,.12,{cast:1});bz(x-.3,x+.3,Y,Y+.25,s*6.1-.3,s*6.1+.3,M.conc)}bar(M.galv,x,-1.4,-6.1,x,-1.4,6.1,.05,{cast:1});
     for(const [z,f,on] of [[2.6,-1,M.grnL],[-2.6,1,M.redL]]){bar(M.galv,x,-1.4,z,x,-1.7,z,.03);bz(x-.17,x+.17,-2.7,-1.7,z-.2,z+.2,M.black,{cast:1});bz(x-.02,x+.02,-2.85,-1.55,z-.32,z+.32,M.black);
      for(let k=0;k<3;k++){const y=-1.95-k*.32;B.add(new THREE.CircleGeometry(.09,12),k===(on===M.redL?0:2)?on:M.dconc,x+f*.175,y,z,{ry:f*PI/2})}}}
    /* the footbridge: steel, plate sides with a rail along the top, a gap in the north end of the east side for the stairs down to the platform */
-   {const a=112,q=114.5,sc=pc(0x2f4f3c);bz(a,q,-.2,.27,-7,7,M.paint,Object.assign({cast:1},sc));pl(a+.35,q-.35,-7,7,.31,M.grate,1);
+   {const a=112,q=114.5,sc=pc(0x2f4f3c);bz(a,q,-.2,.27,-7.02,7.02,M.paint,Object.assign({cast:1},sc));pl(a+.35,q-.35,-7,7,.31,M.grate,1);
     for(const [x0,x1,segs] of [[a,a+.35,[[-7,7]]],[q-.35,q,[[-7,-6.45],[-5.25,7]]]])for(const [c,d] of segs){bz(x0,x1,.27,.45,c,d,M.paint,Object.assign({cast:1},sc));bz(x0-.03,x1+.03,1.3,1.4,c,d,M.paint,pc(0x1c1c22));const g=new THREE.PlaneGeometry(d-c,.85),uv=g.attributes.uv;
       for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*(d-c)/1.2,uv.getY(i)*.7);B.add(g,M.mesh,(x0+x1)/2,.875,(c+d)/2,{ry:PI/2});for(let z=c;z<=d+.01;z+=Math.max(.5,(d-c)/Math.max(1,Math.round((d-c)/1.6))))bz(x0+.1,x1-.1,.45,1.3,z-.05,z+.05,M.paint,sc)}}
    /* the station: the platform along the north wall, a canopy on posts, its name, benches, ads, the stairs up, lights */
@@ -3409,7 +3418,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
      sTxt(g,'LOCK LANE',W/2,H*.44,W*.84,H*.46,'bold','sans','#fff');sTxt(g,'CITY LINE · BOTH WAYS',W/2,H*.8,W*.7,H*.16,'bold','sans','#bfe0f0')});
     for(const x of [88,103,118]){pin(nm,2.2,.44,x,-2.25,-2.4,0,1)}pin(nm,3.2,.64,96,-3,-6.48,0,1);
     for(const [x,i] of [[84,1],[90,5],[102,2],[108,7]])ad(i,3.2,1.5,x,-3.1,-6.48,0);
-    for(const x of [89,99,109]){bz(x-.9,x+.9,PY+.42,PY+.48,-6.2,-5.75,M.wood,{cast:1});bz(x-.9,x+.9,PY+.48,PY+.9,-6.25,-6.2,M.wood);for(const s of [-1,1])bz(x+s*.75-.04,x+s*.75+.04,PY,PY+.42,-6.15,-5.8,M.iron)}
+    for(const x of [89,99,109]){bz(x-.9,x+.9,PY+.42,PY+.48,-6.2,-5.75,M.wood,{cast:1});bz(x-.9,x+.9,PY+.48,PY+.9,-6.22,-6.17,M.wood);for(const s of [-1,1])bz(x+s*.75-.04,x+s*.75+.04,PY,PY+.42,-6.15,-5.8,M.iron)}
     {const n=30,x0=114.5,x1=124,y0=.3,dx=(x1-x0)/n,dy=(y0-PY)/n;for(let i=0;i<n;i++){const xa=x0+i*dx;bz(xa,i===n-1?x1:x0+(i+1)*dx,PY,y0-i*dy,-6.45,-5.25,i%2?M.conc:M.dconc)}
      bar(M.galv,x0,y0+1,-5.22,x1,PY+1,-5.22,.03);for(let k=0;k<=6;k++){const t=k/6;bar(M.galv,lerp(x0,x1,t),lerp(y0,PY,t),-5.22,lerp(x0,x1,t),lerp(y0,PY,t)+1,-5.22,.025)}}
     if(!day)for(let x=P0+4;x<P1;x+=8)pools.push(gw(x,PY+.02,-4))}}
@@ -3421,7 +3430,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     for(const x of [-3.9,3.9])for(const s of [-1,1])L1.push([Bx(1.3,1.95,.03,c+x,-3.45,s*1.41),TE],[Bx(.5,.6,.035,c+x-.32,-3.05,s*1.41),0x1b222c],[Bx(.5,.6,.035,c+x+.32,-3.05,s*1.41),0x1b222c]);
     for(const b of [-5.2,5.2]){L1.push([Bx(2.6,.45,2.2,c+b,R+.5,0),0x1c1c20]);for(const w of [-.95,.95])for(const s of [-1,1])L1.push([W2(c+b+w,s*.72),0x141416])}
     L2.push(Bx(L-.3,.72,2.78,c,-3.17,0));
-    if(i<2)L1.push([Bx(.9,2.3,1.7,c+L/2+.4,-3.4,0),0x1c1c20]);
+    if(i<2)L1.push([Bx(.9,2.1,1.7,c+L/2+.4,-3.5,0),0x1c1c20]);
     if(i!==1){const e=i?1:-1,x=c+e*L/2;L1.push([Bx(.06,1.1,2.8,x+e*.03,-3.8,0),YE],[Bx(.06,.8,2.5,x+e*.03,-2.95,0),0x1b222c],[Bx(.07,.14,.3,x+e*.035,-4.1,.9),0xfff4d0],[Bx(.07,.14,.3,x+e*.035,-4.1,-.9),0xfff4d0],
      [Bx(.07,.1,.18,x+e*.035,-4.35,1.15),0xc81e1e],[Bx(.07,.1,.18,x+e*.035,-4.35,-1.15),0xc81e1e])}});
    const body=new THREE.Mesh(cmG(L1),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.25})),
@@ -3488,7 +3497,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
      [38.9,39.1,8.5,8.7,3.3,'metal'],[38.1,39.9,7.3,7.5,3.1,'metal']]).concat([[-49.6,-24.3],[-20.7,-.3],[14.3,63.7],[78.3,90.7],[123.3,127.7]].map(([a,q])=>[a,q,-6.9,-6.8,1.2,'metal'])));
    R('Car park',[...[21.3,31.5,41.7,51.9,61.75].flatMap(x=>[3.15,-7.5,-18,-28.5,-39.6].filter(z=>!(x>26&&x<40&&z<-30.7&&z>-36.3)).map(z=>[x-.25,x+.25,z-.25,z+.25,9.6,'stone'])),
      ...[3.4,6.65].flatMap(t=>[[21.2,61.6,3.25,3.5,t+1.06,'stone',t],[21,62,-40,-39.7,t+1.1,'stone',t]]),[21.2,61.6,3.3,3.5,11,'stone',9.9],[21,62,-40,-39.7,11,'stone',9.9],
-     [30.65,31.35,-6.05,-5.55,11.5,'metal',9.9],...[25,37,49,60].map(x=>[x-.25,x+.25,-6.25,-5.75,15,'metal',9.9]),[62.6,63.2,-6.4,-5.8,1.25,'metal'],[62.93,63.07,3.13,3.27,2.75,'metal'],[62.93,63.07,-3.27,-3.13,2.75,'metal']]);
+     [30.65,31.35,-6.05,-5.55,11.5,'metal',9.9],...[25,37,49,60].map(x=>[x-.25,x+.25,-6.25,-5.75,15,'metal',9.9]),[62.6,63.2,-6.4,-5.8,1.25,'metal'],[64.03,64.17,3.13,3.27,2.75,'metal'],[64.03,64.17,-3.27,-3.13,2.75,'metal']]);
    R('Basketball court',[[23,53.6,-9.12,-8.98,4.2,'metal'],...[25,38,51].map(x=>[x-.1,x+.1,-9.7,-9.5,8,'metal'])]);
    {const PY=-4.9,a=[...MZ([[-20,14,8,20,.03,'road'],[192,226,8,20,.03,'road'],[14,64,6.5,20,.2,'stone'],[78,128,6.5,20,.2,'stone'],[142,192,6.5,20,.2,'stone'],[64,78,8,20,.03,'road'],[128,142,8,20,.03,'road'],
       [14,64,6.62,6.82,2.3,'metal',-.15],[78,128,6.62,6.82,2.3,'metal',-.15],[142,192,6.62,6.82,2.3,'metal',-.15]]),
@@ -4555,7 +4564,14 @@ let wetCD=0,rpA=0,rpV=0,fxB=1,sunW=[0,1,0];
    null when p isn't in the water. the ragdoll looks it up once a step per joint (wfl), not every time it pushes a point out */
 const _wf=new V3(),wfl=new Array(15).fill(null);let ptF=null;
 /* the buildings round a street part (rw) and, each ragdoll step, the few of them near the body */
-let RWB=[],RWN=[],LOWP=false;function rwNear(){const c=rp[2];RWN=RWB.filter(b=>b.x0<c.x+6&&b.x1>c.x-6&&b.z[0]<c.z+6&&b.z[1]>c.z-6)}
+let RWB=[],RWN=[],LOWP=false;const _cb=[];
+/* what's round the body: the part's own boxes near it, and on the Streets any traffic within 9 m, each car as a low body the full length and a cabin
+   over its middle (vans and trucks one box), boxed square to the scene (a car mid-turn gets a slightly bigger box than it is). they move, so a car rolling into you shoves you */
+function rwNear(){const c=rp[2];RWN=RWB.filter(b=>b.x0<c.x+6&&b.x1>c.x-6&&b.z[0]<c.z+6&&b.z[1]>c.z-6);const T=LOWP&&BCH&&BCH.tv;if(!T)return;
+ const e=world.matrixWorld.elements;let n=0;for(const v of T.cars){const px=e[0]*v.x+e[8]*v.z+e[12],pz=e[2]*v.x+e[10]*v.z+e[14];if(Math.abs(px-c.x)>9||Math.abs(pz-c.z)>9)continue;
+  const py=e[13],sx=Math.abs(e[0]*v.hx+e[8]*v.hz),sz=Math.abs(e[2]*v.hx+e[10]*v.hz),w=v.t.w/2;
+  for(const [l,y0,y1] of v.t.k==='car'||v.t.k==='taxi'?[[v.t.l/2,.12,v.t.h*.6],[v.t.l*.27,v.t.h*.6,v.t.h-.06]]:[[v.t.l/2,.12,v.t.h-.05]]){const b=_cb[n]||(_cb[n]={z:[0,0],k:'metal'}),ex=sx*l+sz*w,ez=sz*l+sx*w;n++;
+   b.x0=px-ex;b.x1=px+ex;b.z[0]=pz-ez;b.z[1]=pz+ez;b.bot=py+y0;b.top=py+y1;RWN.push(b)}}}
 function wFloor(p){for(const b of WATER){const z=b.z||ZD;if(p.y<b.top+.6&&p.x>b.x0&&p.x<b.x1&&p.z>z[0]&&p.z<z[1]){let f=b.bot===undefined?-1e9:b.bot;
   if(curMap&&curMap.kind==='beach'&&AA){areaW(AA,p,_wf);const h=beachH(_wf.x,_wf.z);if(h<b.top)f=Math.max(f,h)}return f>-1e8?f:null}}return null}
 function wflAll(){for(let i=0;i<15;i++)wfl[i]=WATER.length?wFloor(rp[i]):null}
