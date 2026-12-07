@@ -714,7 +714,7 @@ const STREETS=[
   b:[{x0:-31.5,x1:19.5,top:.16,k:'pave',z:[-6,.4]},{x0:19.5,x1:32.5,top:.03,k:'road',z:[-6,14]},{x0:32.5,x1:83.5,top:.16,k:'pave',z:[-6,.4]},
    {x0:83.5,x1:96.5,top:.03,k:'road',z:[-6,14]},{x0:96.5,x1:147.5,top:.16,k:'pave',z:[-6,.4]},{x0:-31.5,x1:147.5,top:.03,k:'road',z:[.4,14]},
    {x0:-24,x1:-20.5,top:2.7,k:'kiosk',z:[-2.4,.3],v:'kiosk'},
-   {x0:0,x1:16,top:2.75,bot:2.45,k:'plank',z:[-3.6,.35],v:'scaf'},{x0:0,x1:11,top:4.95,bot:4.75,k:'plank',z:[-3.6,.35]},{x0:0,x1:6,top:7.15,bot:6.95,k:'plank',z:[-3.6,.35]},
+   {x0:0,x1:16,top:2.75,bot:2.45,k:'plank',z:[-3.6,.35],v:'scaf'},{x0:0,x1:10,top:4.95,bot:4.75,k:'plank',z:[-3.6,.35]},{x0:0,x1:6,top:7.15,bot:6.95,k:'plank',z:[-3.6,.35]},
    {x0:34,x1:38,top:.75,k:'stone',z:[-2.2,.45],v:'planter'},
    {x0:43.5,x1:49.5,top:2.55,bot:2.35,k:'metal',z:[-2.6,.3],v:'shelter'},
    {x0:58,x1:76,top:4.3,bot:4.1,k:'glass',z:[-3.6,.4],v:'canopy'},
@@ -722,7 +722,7 @@ const STREETS=[
    {x0:100,x1:101.2,top:.76,k:'crate',z:[-.6,.6],v:'crate'},{x0:101.2,x1:102.4,top:1.36,k:'crate',z:[-.6,.6],v:'crate'},{x0:102.4,x1:103.6,top:1.96,k:'crate',z:[-.6,.6],v:'crate'},
    {x0:112,x1:130,top:2.4,k:'board',z:[-1.2,.25],v:'hoarding'}],
   spots:[{n:'Newsstand',t:'edge',x:-20.5,y:2.7},{n:'Scaffold top',t:'edge',x:6,y:7.15},{n:'Scaffold',t:'edge',x:16,y:2.75,lbl:'over the junction'},
-   {n:'Scaffold tube',t:'bar',x:16,y:2.75,bx:16.3,by:5.15},{n:'Signal arm',t:'bar',x:18.4,y:3.2,bx:18.4,by:5.6,lbl:'swing over the junction'},
+   {n:'Signal arm',t:'bar',x:18.4,y:3.2,bx:18.4,by:5.6,lbl:'swing over the junction'},
    {n:'Bus shelter',t:'edge',x:49.5,y:2.55},{n:'Shop canopy',t:'edge',x:76,y:4.3},{n:'Phone box',t:'hand',x:79.55,y:2.45},
    {n:'Delivery',t:'edge',x:103.6,y:1.96},{n:'Hoarding wall',t:'flat',x:110.2,y:.16,w:1},{n:'Hoarding',t:'edge',x:130,y:2.4}]},
  {a:'Main street',o:[250,-90.35],yaw:PI,
@@ -730,26 +730,25 @@ const STREETS=[
   spots:[{n:'Bus roof',t:'edge',x:52.6,y:3,mb:'bus',lbl:'moving, jump off it'}]},
  {a:'Back alleys',o:[-217,-3],yaw:0,
   b:[{x0:-.5,x1:50.5,top:.16,k:'pave',z:[-1,8]},{x0:50.5,x1:63.5,top:.03,k:'road',z:[-8,8]},{x0:63.5,x1:114.5,top:.16,k:'pave',z:[-1,8]},
-   {x0:114.5,x1:127.5,top:.03,k:'road',z:[-8,8]},{x0:127.5,x1:145,top:.16,k:'pave',z:[-8,8]},
-   {x0:2,x1:4,top:1.35,k:'dumpster',z:[-.95,.9],v:'dumpster'},
+   {x0:114.5,x1:127.5,top:.03,k:'road',z:[-8,8]},{x0:127.5,x1:128,top:.16,k:'pave',z:[-8,8]},
    {x0:6,x1:12,top:3.63,bot:3.55,k:'grate',z:[-1,.2],v:'fire'},{x0:6,x1:12,top:7.03,bot:6.95,k:'grate',z:[-1,.2]},{x0:6,x1:12,top:10.43,bot:10.35,k:'grate',z:[-1,.2]},
    {x0:18,x1:20,top:3,k:'brick',z:[-1,1.6],v:'shed'},{x0:23,x1:25.5,top:3.8,k:'brick',z:[-1,1.6],v:'shed'},
-   {x0:30,x1:34,top:2.3,k:'wood',z:[-1,1.4],v:'leanto'},
+   {x0:30,x1:34,top:2.3,k:'wood',z:[-1,1.4],v:'leanto'},{x0:39.5,x1:41.5,top:1.35,k:'dumpster',z:[-.95,.9],v:'dumpster'},
    {x0:48.2,x1:48.6,top:2.2,k:'brick',z:[-1,3.2],v:'gate'},
    {x0:55.6,x1:57.4,top:1.42,k:'metal',z:[-2.15,2.15],v:'parked'},
    {x0:70,x1:76,top:3.63,bot:3.55,k:'grate',z:[-1,.2],v:'fire'},{x0:70,x1:76,top:7.03,bot:6.95,k:'grate',z:[-1,.2]},{x0:70,x1:76,top:10.43,bot:10.35,k:'grate',z:[-1,.2]},{x0:70,x1:76,top:13.83,bot:13.75,k:'grate',z:[-1,.2]},
    {x0:80,x1:80.7,top:1.1,k:'metal',z:[-.4,.4],v:'wheelie'},{x0:81,x1:81.7,top:1.1,k:'metal',z:[-.4,.4],v:'wheelie'},
    {x0:88,x1:96,top:1.25,k:'conc',z:[-1,1.2],v:'dock'},
    {x0:100,x1:104,top:1.6,k:'metal',z:[-1,1],v:'skip'},
-   {x0:132,x1:140,top:3.2,k:'brick',z:[-8,8],v:'endwall'}],
-  spots:[{n:'Dumpster',t:'edge',x:4,y:1.35},{n:'Fire escape',t:'edge',x:12,y:10.43},{n:'Washing line',t:'bar',x:15,y:1.8,bx:15,by:4.2},
-   {n:'The gap',t:'edge',x:20,y:3,lbl:'kick up the other wall'},{n:'Lean-to',t:'edge',x:34,y:2.3},{n:'Car roof',t:'edge',x:57.4,y:1.42},
-   {n:'High fire escape',t:'edge',x:76,y:13.83},{n:'Loading dock',t:'edge',x:96,y:1.25},{n:'Graffiti wall',t:'flat',x:130.2,y:.16,w:1}]},
+   {x0:108.6,x1:109.4,top:3.2,k:'brick',z:[-1,15],v:'endwall'}],
+  spots:[{n:'Fire escape',t:'edge',x:12,y:10.43},{n:'Washing line',t:'bar',x:15,y:1.8,bx:15,by:4.2},
+   {n:'The gap',t:'edge',x:20,y:3,lbl:'kick up the other wall'},{n:'Lean-to',t:'edge',x:34,y:2.3},{n:'Dumpster',t:'edge',x:41.5,y:1.35},{n:'Car roof',t:'edge',x:57.4,y:1.42},
+   {n:'High fire escape',t:'edge',x:76,y:13.83},{n:'Loading dock',t:'edge',x:96,y:1.25},{n:'Graffiti wall',t:'flat',x:106.8,y:.16,w:1}]},
  {a:'Plaza & park',o:[103,-118],yaw:0,
   b:[{x0:-.5,x1:50.5,top:.17,k:'grass',z:[-8,8]},{x0:50.5,x1:63.5,top:.03,k:'road',z:[-8,8]},{x0:63.5,x1:128,top:.16,k:'pave',z:[-8,8]},
    {x0:3,x1:9,top:2.45,bot:2.35,k:'metal',z:[-1.2,1.2],v:'frame'},
    {x0:18,x1:24,top:2.45,bot:2.33,k:'metal',z:[-.15,.15],v:'swings'},
-   {x0:27,x1:35,top:.9,k:'wood',z:[-4,4],v:'bandstand'},{x0:28.5,x1:33.5,top:4.15,bot:3.7,k:'roof',z:[-2.5,2.5]},
+   {x0:27,x1:35,top:.9,k:'wood',z:[-4,4],v:'bandstand'},{x0:28.4,x1:33.6,top:4.15,bot:3.7,k:'roof',z:[-2.5,2.5]},{x0:27.4,x1:34.6,top:4.02,bot:3.7,k:'roof',z:[-3.4,3.4]},{x0:26.4,x1:35.6,top:3.8,bot:3.62,k:'roof',z:[-4.3,4.3]},
    {x0:38.5,x1:40.3,top:.5,k:'wood',z:[-.35,.35],v:'bench'},
    {x0:45,x1:47,top:2.4,k:'stone',z:[-1,1],v:'statue'},
    {x0:67,x1:83,top:1.62,k:'stone',z:[-8,4],v:'terrace'},
@@ -757,7 +756,7 @@ const STREETS=[
    {x0:90,x1:92.4,top:.6,k:'stone',z:[-.5,.5],v:'block'},{x0:94,x1:96.4,top:.6,k:'stone',z:[-.5,.5],v:'block'},
    {x0:112,x1:116,top:.85,k:'stone',z:[-2,2],v:'treebed'}],
   spots:[{n:'Climbing frame',t:'edge',x:9,y:2.45},{n:'Monkey bars',t:'bar',x:11.4,y:.17,bx:11.4,by:2.3},{n:'Swing beam',t:'rail',x:24,y:1.4},
-   {n:'Bandstand',t:'edge',x:33.5,y:4.15},{n:'Statue',t:'hand',x:46.55,y:2.4},{n:'Terrace wall',t:'flat',x:65.2,y:.16,w:1,lbl:'wall flip'},
+   {n:'Bandstand',t:'edge',x:35.6,y:3.8},{n:'Statue',t:'hand',x:46.55,y:2.4},{n:'Terrace wall',t:'flat',x:65.2,y:.16,w:1,lbl:'wall flip'},
    {n:'Stair set',t:'edge',x:83,y:1.62},{n:'Sculpture',t:'bar',x:104,y:2,bx:104,by:4.4}]},
  {a:'Market street',o:[-100,34],yaw:PI,
   b:[{x0:0,x1:122,top:.11,k:'pave',z:[-5,9]},
@@ -902,7 +901,9 @@ function buildWorld(lv){newWorld();CB=lv.b;FOAMB=[];const r=rng(lv.n*31+5);
  rodClear();ghost=new THREE.Mesh(new THREE.BoxGeometry(.06,.04,2.4),new THREE.MeshBasicMaterial({color:0xff3d7f}));ghost.visible=false;world.add(ghost)}
 /* the city is big and you're often high above the roof under you: a wider shadow (44 m, not 28), the light further back so the crane and the
    helicopter overhead still cast, deep enough to reach the street from the top of the towers */
-function shadowFor(m){const c=m.kind==='city',h=c?22:14;KD=c?3:1;Object.assign(key.shadow.camera,{left:-h,right:h,top:h,bottom:-h,far:c?220:80});key.shadow.bias=c?-.0003:-.0008;key.shadow.camera.updateProjectionMatrix()}
+/* in the city the light sits 340 m back from you, above the tallest tower and mast, so nothing that throws a shadow on you is cut off by the shadow's near
+   plane. (64 m back, a tower's shadow on the street ended where that plane sliced it, and the slice moved up and down with you as you jumped) */
+function shadowFor(m){const c=m.kind==='city',h=c?22:14;KD=c?16:1;Object.assign(key.shadow.camera,{left:-h,right:h,top:h,bottom:-h,far:c?480:80});key.shadow.bias=c?-.00014:-.0008;key.shadow.camera.updateProjectionMatrix()}
 function buildMap(m){shadowFor(m);ROPE.material.color.set(0xc9a66b);RPR=.028;if(m.kind==='gym'){buildGym(m);CR.forEach(c=>c.mat='wood')}else if(m.kind==='beach')buildBeach(m);else if(m.kind==='city')buildCity(m);warmGL()}
 /* compile every shader and upload every mesh and texture the map uses now, while it loads. left to themselves they happen the first time
    each thing comes into view, and on a phone that's a visible hitch (the big board at the Catwalk was the worst) */
@@ -2251,6 +2252,11 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  /* street lights along every street near the parts, and trees on the wide ones */
  {const L=[];for(let i=GX0;i<GX1;i++)for(let z=64*GZ0;z<64*GZ1;z+=32){const x=64*i+32;if(Math.hypot(x-60,z+20)>520||inJ(x,z))continue;L.push([x-7.6,z,PI/2],[x+7.6,z+16,-PI/2])}
   for(let j=GZ0;j<GZ1;j++)for(let x=64*GX0;x<64*GX1;x+=32){const z=64*j+32;if(Math.hypot(x-60,z+20)>520||inJ(x,z))continue;L.push([x+8,z-7.6,0],[x+24,z+7.6,PI])}
+  /* a pole stands only on a pavement: not out in a junction, not inside a building (a block's or one of the parts'), and down on the streets not on a line you run along */
+  {const HB=lots.filter(l=>!l[6]),road=v=>Math.abs((v%64+64)%64-32)<7.2;for(const A of AREAS){const c=Math.cos(A.yaw),s=Math.sin(A.yaw);for(const b of A.b){const z=b.z||ZD;if(b.id||b.top<3||b.x1-b.x0<3||z[1]-z[0]<3)continue;
+    const P=[[b.x0,z[0]],[b.x1,z[1]]].map(([x,q])=>[A.o[0]+x*c+q*s,A.o[1]-x*s+q*c]);HB.push([Math.min(P[0][0],P[1][0]),Math.max(P[0][0],P[1][0]),Math.min(P[0][1],P[1][1]),Math.max(P[0][1],P[1][1])])}}
+   const ok=([x,z])=>!road(x)&&!road(z)&&!HB.some(h=>x>h[0]-.3&&x<h[1]+.3&&z>h[2]-.3&&z<h[3]+.3)&&!SA.some(A=>{const c=Math.cos(A.yaw),s=Math.sin(A.yaw),dx=x-A.o[0],dz=z-A.o[1],lx=dx*c-dz*s,lz=dx*s+dz*c;
+    return Math.abs(lz)<1.6&&A.b.some(b=>lx>b.x0-1&&lx<b.x1+1)});for(let k=L.length-1;k>=0;k--)if(!ok(L[k]))L.splice(k,1)}
   const pole=mergeG([new THREE.CylinderGeometry(.08,.12,7,6).translate(0,3.5,0),new THREE.CylinderGeometry(.05,.05,1.6,5).rotateX(PI/2).translate(0,6.9,.8),new THREE.BoxGeometry(.3,.12,.5).translate(0,6.85,1.55)].map(g=>g.index?g.toNonIndexed():g)),
    im=new THREE.InstancedMesh(pole,M.iron,L.length),mm=new THREE.Matrix4(),q=new THREE.Quaternion();
   L.forEach(([x,z,a],k)=>{im.setMatrixAt(k,mm.compose(_v.set(x,.15,z),q.setFromAxisAngle(UP,a),_w.set(1,1,1)));const lx=x+Math.sin(a)*1.55,lz=z+Math.cos(a)*1.55;glows.push(lx,6.75,lz);if(!day)pools.push(new V3(lx,.18,lz))});
@@ -2774,13 +2780,21 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
      if(lz>-1.5||lz<-16||x1<xa||x0>xb)continue;F.push([x0,x1,lz])}}
    F.sort((a,b)=>a[0]-b[0]);for(const [x0,x1,lz] of F){const n=Math.max(1,Math.round((x1-x0)/7));shopsL(x0+.4,x1-.4,lz,n,na,st,st.np);if(st.sn)splate(st.sn,x0+1.05,5.05,lz+.02,0);
     if(!day)for(let k=0;k<n;k++)glow(x0+.4+(x1-x0-.8)*(k+.5)/n,2.6,lz+.5)}};
+  /* the walls of the buildings along a part's line: [x0,x1,lz,lot] for each lot face turned to it, lz between hi and lo */
+   const faces=(A,hi,lo)=>{const fx=Math.sin(A.yaw),fz=Math.cos(A.yaw),F=[];for(const L of lots){if(L[6]||L[1]-L[0]<3||L[3]-L[2]<3)continue;
+     for(const [ax,az,qx,qz,nx,nz] of [[L[0],L[3],L[1],L[3],0,1],[L[0],L[2],L[1],L[2],0,-1],[L[1],L[2],L[1],L[3],1,0],[L[0],L[2],L[0],L[3],-1,0]]){
+      if(Math.abs(nx-fx)>.01||Math.abs(nz-fz)>.01)continue;const [p0,lz]=toL(A,ax,az),[p1]=toL(A,qx,qz);if(lz<=hi&&lz>=lo)F.push([Math.min(p0,p1),Math.max(p0,p1),lz,L])}}return F.sort((a,b)=>a[0]-b[0])},
+    /* the alley's back walls are old brick, a window every 3 m from the corner, each with its surround .66 to 2.34 m into its bay. so the brick between two
+       windows, at the corner plus a multiple of 3 m, is where a door, a pipe or a box on the wall goes: [x, the wall] for the one nearest x, between lo and hi */
+    AW=faces(S2,-.5,-1.5),gapX=(x,lo=-1e9,hi=1e9)=>{let g=null;for(const f of AW)for(let k=1;f[0]+3*k<=f[1]-.62;k++){const v=f[0]+3*k;if(v>=lo&&v<=hi&&(!g||Math.abs(v-x)<Math.abs(g[0]-x)))g=[v,f]}return g},
+    GX=x=>{const g=gapX(x);return g?g[0]:x};
   /* zebra stripes across a street where a line crosses it, from x0 to x1 */
   const zebra=(x0,x1)=>B.add(uvS(new THREE.PlaneGeometry(x1-x0-1,3.2).rotateX(-PI/2),(x1-x0-1)/2.4,1),M.zebra,(x0+x1)/2,.1,0);
   const crates=(b,y0)=>{const cx=(b.x0+b.x1)/2,cz=(b.z[0]+b.z[1])/2,w=b.x1-b.x0-.04,d=b.z[1]-b.z[0]-.04,n=Math.max(1,Math.round((b.top-y0)/.5)),h=(b.top-y0)/n;
    for(let i=0;i<n;i++){const y=y0+h*i+h/2,c=pc(qk([0xb08a5a,0xa07a4a,0x8a6a3a]));bx(w,h-.03,d,M.paint,cx+Q(-.03,.03),y,cz,Object.assign({cast:1},c));for(const s of [-1,1])bx(w+.02,.06,.03,M.paint,cx,y+s*h*.3,cz+d/2,c)}};
   const tree=(x,z,y,s=1)=>{cy(.12*s,.18*s,3.2*s,BMs.bark,x,y+1.6*s,z,{cast:1});for(let i=0;i<6;i++)B.add(new THREE.SphereGeometry(Q(.9,1.4)*s,9,7),M.leaf,x+Q(-1,1)*s,y+Q(3.1,4.4)*s,z+Q(-1,1)*s,{cast:1})};
   /* ---- Main street ---- */
-  fronts(S0,-40,150,[[-2,18],[56,78]],{no:2,G:G0,sn:['MAIN STREET','E2'],np:cx=>cx>-26&&cx<-18.5||cx>41&&cx<52});frame(S0);zebra(19.5,32.5);zebra(83.5,96.5);
+  fronts(S0,-40,150,[[-2,18],[56,78],[-26,-18.5],[41,52]],{no:2,G:G0,sn:['MAIN STREET','E2'],np:cx=>cx>-26&&cx<-18.5||cx>41&&cx<52});frame(S0);zebra(19.5,32.5);zebra(83.5,96.5);
   /* the signal mast on the corner: its arm reaches out over the main street with a head for each way, and the arm is the bar to swing from */
   if(BCH.tv&&BCH.tv.sigs.length){const sp=pc(0x34383e),hx=18.4,zp=-1.2,ya=5.6,ph=ya+.5-.16;cy(.11,.14,ph,M.paint,hx,.16+ph/2,zp,Object.assign({cast:1},sp));bar(M.paint,hx,ya,zp,hx,ya,10,.06,sp);bar(M.paint,hx,ya+.45,zp,hx,ya,3.2,.025,sp);
    const ms=[],cyw=Math.cos(S0.yaw),syw=Math.sin(S0.yaw);
@@ -2793,13 +2807,13 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     for(const k of [0,1])pin(AT.slot('MAGS'+k,288,60,(g,W,H,R)=>sMags(g,W,H,R)),2.9,.3,b.x0+1.64,y+.5+k*.36,z1-.05,0,0);tplate('PRESS · NEWS · MAGS','#1e3d2c','#f2c12e',w-.5,.36,cx,b.top+.22,z1-.1,0,1,'didot');
     for(const [x,t] of [[b.x0-.5,'STICK FIGURE|SEEN ON|ROOFS AGAIN'],[b.x1+.5,'PIGEONS|"GETTING|BOLDER"']]){for(const s of [-1,1])B.add(new THREE.BoxGeometry(.5,.8,.025),M.paint,x,.16+.39,-1.6+s*.1,Object.assign({rx:-s*.16,cast:1},pc(0x1c1c22)));
      pin(AT.slot('NW|'+t,96,140,(g,W,H,R)=>sNews(g,W,H,R,t)),.44,.66,x,.16+.4,-1.6+.1+.016,0,0,{rx:-.16})}bx(.05,.4,.05,M.iron,cx,b.top+.05,z1-.12)},
-   scaf:b=>{const zf=.25,zb=-3.45,LV=[[0,16,2.75],[0,11,4.95],[0,6,7.15]];
-    for(let x=0;x<=16.01;x+=2){const t=x<=6.01?8.2:x<=11.01?6:3.8;for(const z of [zf,zb])bar(M.galv,x,.16,z,x,t,z,.03)}
+   scaf:b=>{const zf=.25,zb=-3.45,LV=[[0,16,2.75],[0,10,4.95],[0,6,7.15]];
+    for(let x=0;x<=16.01;x+=2){const t=x<=6.01?8.2:x<=10.01?6:3.8;for(const z of [zf,zb])bar(M.galv,x,.16,z,x,t,z,.03)}
     for(const [a,q,t] of LV){for(const z of [zf,zb]){bar(M.galv,a,t-.25,z,q,t-.25,z,.03);bar(M.galv,a,t+1,z,q,t+1,z,.025);bar(M.galv,a,t+.5,z,q,t+.5,z,.02)}
      for(let x=a;x<=q+.01;x+=2)bar(M.galv,x,t-.25,zb,x,t-.25,zf,.03);B.add(uvS(new THREE.BoxGeometry(q-a,.06,3.7),(q-a)/2,1),M.wood,(a+q)/2,t-.03,(zf+zb)/2,{cast:1});
      bx(q-a,.18,.03,M.paint,(a+q)/2,t+.09,zf+.05,pc(0xf2c12e))}
     for(let x=0;x<16;x+=4)bar(M.galv,x,.3,zb,x+4,3.6,zb,.022);bx(16,.12,3.9,M.paint,8,2.38,-1.6,pc(0x6a6a70));plate('KESTREL SCAFFOLDING · 0800 555 014','#1d3d6b','#ffffff',9,.34,8,2.26,.4);
-    B.add(new THREE.PlaneGeometry(16,8),M.net,8,4.2,zb-.08,{});if(!day)for(let x=2;x<16;x+=4)bulb(x,2.3,-1.6)},
+    for(const [a,q,t] of [[0,6,8.2],[6,10,6],[10,16,3.8]])B.add(uvS(new THREE.PlaneGeometry(q-a,t-.2),(q-a)/2,(t-.2)/2),M.net,(a+q)/2,.2+(t-.2)/2,zb-.08);if(!day)for(let x=2;x<16;x+=4)bulb(x,2.3,-1.6)},
    planter:b=>{const cx=(b.x0+b.x1)/2,cz=(b.z[0]+b.z[1]-.05)/2,w=b.x1-b.x0,d=b.z[1]-b.z[0]-.05,h=b.top-.16;bx(w,h,d,M.stone,cx,.16+h/2,cz,{cast:1});bx(w+.1,.06,d+.1,M.cope,cx,b.top-.03,cz);
     B.add(new THREE.BoxGeometry(w-.2,.04,d-.2),M.dirt,cx,b.top+.01,cz);for(let i=0;i<7;i++)B.add(new THREE.SphereGeometry(Q(.25,.45),8,6),M.leaf,cx+Q(-w/2+.4,w/2-.4),b.top+.2,cz+Q(-d/2+.4,d/2-.4),{cast:1});tree(cx,cz-.4,b.top,.8)},
    shelter:b=>{const x0=b.x0,x1=b.x1,cx=(x0+x1)/2,w=x1-x0,zb=b.z[0]+.1,zf=b.z[1]-.1,cz=(zb+zf)/2,d=zf-zb;
@@ -2822,7 +2836,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     for(const [i,x] of [[0,4.1],[0,4.72],[2,8.4],[1,9.02],[1,9.64],[1,10.26],[5,11],[5,11.62],[3,15.9],[3,16.52],[6,17.25]])poster(i,.58,.82,b.x0+x,.85+Math.sin(x*7)*.04,zf+.035+(x%1)*.002,{rz:Math.sin(x*13)*.025})}};
   /* ---- the bus lane: nothing but the road (the bus brings its own) ---- */
   /* ---- Back alleys ---- */
-  frame(S2);zebra(114.5,127.5);
+  frame(S2);
   {const gr=cTex(256,128,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<9;i++){g.fillStyle=`hsl(${sr()*360|0},80%,${45+sr()*20|0}%)`;g.beginPath();g.ellipse(sr()*w,sr()*h,20+sr()*40,8+sr()*20,sr()*3,0,TAU);g.fill()}
      g.font='bold 44px sans-serif';g.lineWidth=5;for(const t of ['ZOOT','KAPOW','REZ','MOOK']){g.strokeStyle='#111';g.fillStyle=`hsl(${sr()*360|0},90%,60%)`;const x=sr()*w*.7,y=30+sr()*(h-40);g.strokeText(t,x,y);g.fillText(t,x,y)}}),
     gM=new THREE.MeshStandardMaterial({map:gr,transparent:true,roughness:.9,polygonOffset:true,polygonOffsetFactor:-2});
@@ -2830,8 +2844,8 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    dumpster:b=>{const cx=(b.x0+b.x1)/2,cz=(b.z[0]+b.z[1])/2,w=b.x1-b.x0,d=b.z[1]-b.z[0],c=pc(0x2a5a3a);bx(w,1.05,d,M.paint,cx,.16+.6,cz,Object.assign({cast:1},c));
     B.add(new THREE.BoxGeometry(w+.06,.06,d*.55),M.paint,cx,b.top-.02,cz-d*.22,Object.assign({rx:-.08},pc(0x1c1c22)));B.add(new THREE.BoxGeometry(w+.06,.06,d*.5),M.paint,cx,b.top-.06,cz+d*.26,Object.assign({rx:-.08},pc(0x1c1c22)));
     for(const x of [b.x0+.2,b.x1-.2])for(const z of [b.z[0]+.2,b.z[1]-.2])cy(.08,.08,.1,M.black,x,.2,z,{rz:PI/2})},
-   fire:b=>{const top=b.x0<50?10.4:13.8;fireEsc(b.x0,b.x1,3.6,top,-1);bar(M.iron,b.x1-.6,1.3,-.1,b.x1-.6,3.6,-.1,.025);bar(M.iron,b.x1-.2,1.3,-.1,b.x1-.2,3.6,-.1,.025);
-    for(let y=1.5;y<3.6;y+=.3)bar(M.iron,b.x1-.6,y,-.1,b.x1-.2,y,-.1,.015);for(let y=3.6;y<=top;y+=3.4){bx(1,2.1,.05,M.dwood,(b.x0+b.x1)/2,y+1.05,-.98)}},
+   fire:b=>{const top=b.x0<50?10.4:13.8,lz=-.55,dx=GX((b.x0+b.x1)/2);fireEsc(b.x0,b.x1,3.6,top,-1);bar(M.iron,b.x1-.6,1.3,lz,b.x1-.6,3.6,lz,.025);bar(M.iron,b.x1-.2,1.3,lz,b.x1-.2,3.6,lz,.025);
+    for(let y=1.5;y<3.6;y+=.3)bar(M.iron,b.x1-.6,y,lz,b.x1-.2,y,lz,.015);for(let y=3.6;y<=top;y+=3.4){bx(1,2.1,.05,M.dwood,dx,y+1.05,-.98);bx(1.16,.08,.1,M.conc,dx,y+2.15,-.96)}},
    shed:b=>{const cx=(b.x0+b.x1)/2,w=b.x1-b.x0,z0=b.z[0],z1=b.z[1],cz=(z0+z1)/2,d=z1-z0,h=b.top-.16;ub(w,h,d,3,M.brkP[0],cx,.16+h/2,cz,{cast:1});bx(w+.12,.08,d+.12,M.tar,cx,b.top-.02,cz);bx(.8,1.8,.05,M.dwood,cx,1.06,z1+.01)},
    leanto:b=>{const cx=(b.x0+b.x1)/2,w=b.x1-b.x0,z0=b.z[0],z1=b.z[1],cz=(z0+z1)/2,d=z1-z0;B.add(new THREE.BoxGeometry(w+.2,.06,d+.2),M.galv,cx,b.top-.03,cz,{rx:.08,cast:1});
     for(const x of [b.x0+.1,b.x1-.1])cy(.06,.06,b.top-.2,M.dwood,x,.16+(b.top-.2)/2,z1-.1);for(let i=0;i<5;i++)bx(.5,.5,.5,M.paint,b.x0+.6+i*.7,.41,z0+.6,pc(qk([0xb08a5a,0x6a6a70,0x2a5a3a])))},
@@ -2839,18 +2853,18 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     bx(.05,1.9,1.6,M.dwood,b.x0-.03,1.1,1.6);B.add(new THREE.PlaneGeometry(2.4,1.2),gM,b.x0-.04,1.2,-.1,{ry:-PI/2})},
    parked:b=>{const T2=tvModels().T[0],cx=(b.x0+b.x1)/2,a=new THREE.Mesh(T2.g[0],new THREE.MeshStandardMaterial({color:0x3a4a6a,roughness:.36,metalness:.35})),q=new THREE.Mesh(T2.g[1],TVM.mt2);
     for(const o of [a,q]){o.position.set(cx,.03,0);o.castShadow=true;o.receiveShadow=true;G2.add(o)}},
-   wheelie:b=>{const cx=(b.x0+b.x1)/2,c=pc(qk([0x2a5a3a,0x1c1c22,0x2f5fa8,0x6a3a2a]));bx(.62,.95,.7,M.paint,cx,.16+.48,0,Object.assign({cast:1},c));bx(.66,.06,.74,M.paint,cx,b.top-.02,0,c);for(const s of [-1,1])cy(.1,.1,.06,M.black,cx+s*.25,.26,-.32,{rz:PI/2})},
+   wheelie:b=>{const cx=(b.x0+b.x1)/2,cz=(b.z[0]+b.z[1])/2,c=pc(qk([0x2a5a3a,0x1c1c22,0x2f5fa8,0x6a3a2a]));bx(.62,.95,.7,M.paint,cx,.16+.48,cz,Object.assign({cast:1},c));bx(.66,.06,.74,M.paint,cx,b.top-.02,cz,c);for(const s of [-1,1])cy(.1,.1,.06,M.black,cx+s*.25,.26,cz-.32,{rz:PI/2})},
    dock:b=>{const cx=(b.x0+b.x1)/2,w=b.x1-b.x0,z0=b.z[0],z1=b.z[1],cz=(z0+z1)/2,d=z1-z0,h=b.top-.16;bx(w,h,d,M.conc,cx,.16+h/2,cz,{cast:1});bx(w,.1,.06,M.paint,cx,b.top-.05,z1,pc(0xf2c12e));
     for(const x of [b.x0+1,b.x1-1])bx(.25,.35,.2,M.black,x,b.top-.3,z1+.1);bx(w-2,3,.06,M.galv,cx,b.top+1.5,-.98);for(let y=b.top+.1;y<b.top+3;y+=.15)bx(w-2.1,.02,.02,M.iron,cx,y,-.95)},
    skip:b=>{const cx=(b.x0+b.x1)/2,w=b.x1-b.x0,d=b.z[1]-b.z[0],h=b.top-.16;B.add(new THREE.CylinderGeometry(1,.82,1,4,1).rotateY(PI/4).scale(w*.72,h,d*.72),M.paint,cx,.16+h/2,0,Object.assign({cast:1},pc(0xf2c12e)));
     for(let i=0;i<8;i++)B.add(new THREE.DodecahedronGeometry(Q(.15,.35)),qk([M.conc,M.brkP[0],M.dwood]),cx+Q(-w/2+.5,w/2-.5),b.top-.05,Q(-d/2+.4,d/2-.4),{rx:Q(0,3),ry:Q(0,3)})},
-   endwall:b=>{const cx=(b.x0+b.x1)/2,w=b.x1-b.x0,h=b.top-.16;ub(w,h,16,3,M.brkP[0],cx,.16+h/2,0,{cast:1});bx(w+.1,.1,16.1,M.cope,cx,b.top+.05,0);
-    for(const z of [-5,0,4.6])B.add(new THREE.PlaneGeometry(4.6,2.3),gM,b.x0-.02,1.5,z,{ry:-PI/2})}});
+   endwall:b=>{const cx=(b.x0+b.x1)/2,w=b.x1-b.x0,h=b.top-.16,cz=(b.z[0]+b.z[1])/2,d=b.z[1]-b.z[0];ub(w,h,d,3,M.brkP[0],cx,.16+h/2,cz,{cast:1});bx(w+.1,.1,d+.1,M.cope,cx,b.top+.05,cz);
+    for(const z of [1.2,6])B.add(new THREE.PlaneGeometry(4.6,2.3),gM,b.x0-.02,1.5,z,{ry:-PI/2})}});
    /* the washing line across, the yard walls on your side, bins and a tree over the wall */
-   bar(M.white,15,4.6,-1,15,4.05,3.4,.012);clothes(15,4.5,-.9,15,3.3,.25);
-   for(let x=1;x<110;x+=8){if(x>45&&x<66)continue;ub(7.6,1.9,.24,3,M.brkP[(x/8|0)%2],x+3.8,.16+.95,3.6,{cast:1});bx(7.7,.06,.3,M.cope,x+3.8,2.1,3.6)}
+   bar(M.white,15,4.6,-1,15,4.1,3.38,.012);clothes(15,4.5,-.9,15,3.3,.25);bx(.05,.05,.12,M.galv,15,4.6,-.94);bar(M.galv,15,.16,3.38,15,4.3,3.38,.045);bar(M.galv,15,4.18,3.1,15,4.18,3.38,.02);
+   for(let x=1;x<110;x+=8){const w=Math.min(7.6,108.6-x);if(x>45&&x<66||w<.5)continue;ub(w,1.9,.24,3,M.brkP[(x/8|0)%2],x+w/2,.16+.95,3.6,{cast:1});bx(w+.1,.06,.3,M.cope,x+w/2,2.1,3.6)}
    for(const [x,z] of [[9,5],[40,6.5],[86,5.6],[104,6]])tree(x,z,.16,.9);
-   for(const x of [27,62,84,99])for(let i=0;i<2;i++)V.wheelie({x0:x+i*.75,x1:x+i*.75+.7,top:1.1,z:[2.4,3.1]})}
+   for(const x of [27,65.6,84,99])for(let i=0;i<2;i++)V.wheelie({x0:x+i*.75,x1:x+i*.75+.7,top:1.1,z:[2.4,3.1]})}
   /* ---- Plaza & park ---- */
   frame(S3);zebra(50.5,63.5);
   B.add(uvS(new THREE.PlaneGeometry(51,51).rotateX(-PI/2),12,12),BMs.grass,25,.168,-10);B.add(uvS(new THREE.PlaneGeometry(51,3).rotateX(-PI/2),12,1),M.pave,25,.171,0);
@@ -2879,13 +2893,19 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     B.add(uvS(new THREE.PlaneGeometry(w,d).rotateX(-PI/2),w/4,d/4),M.pave,cx,b.top+.005,cz);bx(w+.1,.1,.4,M.cope,cx,b.top-.05,z1-.2);bx(.4,.1,d,M.cope,b.x0+.2,b.top-.05,cz);
     for(let k=0;k<8;k++){const t=1.62-(k+1)*.18;bx(.6,t-.16,9,M.stone,b.x1+.3+k*.6,.16+(t-.16)/2,-1.5);bx(.62,.03,9,M.pave,b.x1+.3+k*.6,t,-1.5)}
     for(const [x,z] of [[71,-5.5],[75,-5.5],[79,-5.5]]){cy(.4,.4,.04,M.white,x,b.top+.74,z);cy(.04,.04,.72,M.galv,x,b.top+.37,z);tipper(stool,x+.6,b.top,z,0);tipper(stool,x-.6,b.top,z,PI)}
-    for(const x of [69,77])tree(x,-7,b.top,.8);if(!day)for(let x=69;x<83;x+=3.5)bulb(x,b.top+2.5,-4)},
+    for(const x of [69,77])tree(x,-7,b.top,.8);
+    /* a string of lights over the tables, on two posts */
+    {const xa=b.x0+.9,xq=b.x1-.5,y=b.top+2.85,sg=.5,P=t=>[lerp(xa,xq,t),y-sg*4*t*(1-t)];for(const x of [xa,xq]){cy(.05,.05,2.95,M.iron,x,b.top+1.475,-4);cy(.07,.07,.12,M.iron,x,b.top+.06,-4)}
+     for(let k=0;k<8;k++){const a=P(k/8),q=P((k+1)/8);bar(M.iron,a[0],a[1],-4,q[0],q[1],-4,.012)}if(!day)for(let k=1;k<10;k++){const a=P(k/10);bulb(a[0],a[1]-.08,-4)}}},
    block:b=>{const cx=(b.x0+b.x1)/2,h=b.top-.16;bx(b.x1-b.x0,h,b.z[1]-b.z[0],M.stone,cx,.16+h/2,0,{cast:1})},
    treebed:b=>{const cx=(b.x0+b.x1)/2,h=b.top-.16;B.add(new THREE.CylinderGeometry(2,2,h,16),M.stone,cx,.16+h/2,0,{cast:1});B.add(new THREE.CylinderGeometry(1.85,1.85,.04,16),M.dirt,cx,b.top+.01,0);tree(cx,-.5,b.top,1.1)}});
   /* the sculpture: a red steel arch over the square, its crossbar the one to swing on */
   for(const z of [-3.5,3.5])bar(M.paint,104,.16,z,104,4.4,z*.5,.16,Object.assign({cast:1},pc(0xd8392f)));bar(M.paint,104,4.4,-1.75,104,4.4,1.75,.07,pc(0xd8392f));
   /* ---- Market street ---- */
-  frame(S4);B.add(uvS(new THREE.PlaneGeometry(128,14).rotateX(-PI/2),32,3.5),M.pave,60,.1,2);shopsL(4,116,-5,16,cx=>cx>106,{no:1,G:G4},cx=>cx>53&&cx<67||cx>106);
+  /* the market's shops are in the backs of the old town's tenements: where each one stands along the street */
+  const MKS=A0.b.filter(b=>b.k==='roof').map(b=>{const p=toL(S4,A0.o[0]+b.x0,A0.o[1]+b.z[0])[0],q=toL(S4,A0.o[0]+b.x1,A0.o[1]+b.z[0])[0];return [Math.min(p,q),Math.max(p,q)]}).sort((a,b)=>a[0]-b[0]);
+  frame(S4);B.add(uvS(new THREE.PlaneGeometry(128,14).rotateX(-PI/2),32,3.5),M.pave,60,.1,2);
+  {const st={no:1,G:G4};for(const [a,q] of MKS){const x0=Math.max(a,3)+.4,x1=Math.min(q,118)-.4;if(x1-x0>4)shopsL(x0,x1,-5,Math.max(1,Math.round((x1-x0)/7)),cx=>cx>106,st,cx=>cx>53&&cx<67||cx>106)}}
   Object.assign(V,{
    stall:b=>{const cx=(b.x0+b.x1)/2,w=b.x1-b.x0,z0=b.z[0],z1=b.z[1],d=z1-z0,mt=qk([BMs.sR,BMs.sB,BMs.sG,BMs.sY]),bed=new THREE.Mesh(new THREE.PlaneGeometry(w,d).rotateX(-PI/2),mt);
     bed.position.set(cx,b.top,0);bed.receiveShadow=true;bed.castShadow=true;G4.add(bed);b.bed=bed;b.t0=b.top;for(const s of [-1,1])bx(w,.25,.02,mt,cx,b.top-.13,s*d/2);
@@ -2906,8 +2926,6 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    market:b=>{const cx=(b.x0+b.x1)/2,w=b.x1-b.x0,z0=b.z[0],z1=b.z[1],d=z1-z0;B.add(new THREE.BoxGeometry(w,.08,d),M.glassP,cx,b.top-.05,0);
     for(const x of [b.x0,cx,b.x1])for(const z of [z0,z1]){cy(.12,.12,b.top-.11,M.paint,x,.11+(b.top-.11)/2,z,Object.assign({cast:1},pc(0x2a5a4a)))}
     for(const z of [z0,z1])bx(w,.3,.12,M.paint,cx,b.top-.15,z,pc(0x2a5a4a));for(const x of [b.x0,cx,b.x1])bx(.12,.3,d,M.paint,x,b.top-.15,0,pc(0x2a5a4a));plate('MARKET HALL','#2a5a4a','#f4e6c8',4.4,.6,cx,b.top+.45,z1)}});
-  /* festoon lights over the market at dusk and night */
-  if(!day)for(const z of [-3.2,3.6])for(let x=4;x<118;x+=1.6)bulb(x,3.4-Math.abs(Math.sin(x*.4))*.4,z);
   /* ---- the dressing: ads, plates, bins, bikes, posters, bunting ---- */
   {frame(S0);
    /* an ad screen by the planter, lit both sides */
@@ -2921,15 +2939,17 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    /* the billboard on the alley wall, lamps over it */
    {const x=41,y=6.6,z=-.92;bx(6.3,3.3,.16,M.galv,x,y,z-.06,{cast:1});B.add(adG(6,3,0),M.ad2,x,y,z+.03);for(const s of [-1,0,1]){bar(M.iron,x+s*2,y+1.65,z,x+s*2,y+2,z+.8,.02);bx(.4,.12,.2,M.paint,x+s*2,y+2,z+.8,pc(0x2a2d33));if(!day)glow(x+s*2,y+1.9,z+.8)}}
    /* back doors and what's written on them; the club in the cellar; pipes, vents, boxes on the walls */
-   for(const [x,t,bg,fg] of [[14.6,'STAFF ONLY','#1d3d6b','#fff'],[27.2,'KITCHEN · DUMPLING DEN','#c8102e','#ffd84a'],[44.6,'FIRE EXIT · KEEP CLEAR','#1a8a4a','#fff'],[66.4],[84.2,'DELIVERIES · RING BELL','#f2c12e','#1c1c22'],[108,'NO PARKING · ACCESS 24 HRS','#c8102e','#fff']]){
-    bx(1.05,2.15,.08,M.paint,x,.16+1.08,-.97,pc(0x2a3a34));bx(1.25,.1,.16,M.conc,x,2.37,-.94);bx(.05,.05,.06,M.galv,x+.38,1.2,-.9);if(t)tplate(t,bg,fg,.84,.22,x,1.75,-.925,0,0)}
-   pin(AT.slot('NEON|The Cellar',200,60,(g,W,H,R)=>sNeon(g,W,H,R,['The Cellar','#ff4fa3'])),1.4,.42,66.4,2.75,-.93,0,1);if(!day)glow(66.4,2.75,-.4);poster(0,.55,.78,67.6,1.45,-.95);poster(0,.55,.78,68.2,1.45,-.95);
-   for(const [x,y] of [[64.6,.16],[65.1,.16],[64.85,.71]])cy(.2,.2,.55,M.galv,x,y+.275,-.68,{cast:1});for(let i=0;i<3;i++)bx(.45,.28,.32,M.paint,69.6,.16+.14+i*.29,-.74,Object.assign({cast:1},pc(0x2a6a3a)));
-   bx(.6,.6,.35,M.galv,27.2,3.05,-.8,{cast:1});for(let k=0;k<5;k++)bx(.5,.03,.02,M.iron,27.2,2.85+k*.1,-.62);
-   for(const x of [13.4,36.2,68.6,98.3,111]){bar(M.paint,x,.16,-.9,x,12,-.9,.05,pc(0x2a2d33));bar(M.paint,x,.16,-.9,x,.3,-.7,.05,pc(0x2a2d33))}
-   for(const [x,y] of [[22,3.4],[46,3.4],[86,3.2],[113.5,3.6]]){bx(.85,.6,.4,M.galv,x,y,-.78,{cast:1});cy(.22,.22,.02,M.black,x-.1,y,-.57,{rx:PI/2});for(const s of [-1,1])bar(M.iron,x+s*.3,y-.3,-.98,x+s*.3,y-.3,-.58,.015)}
-   for(let i=0;i<3;i++)bx(1.2,.14,.8,M.wood,46.6,.23+i*.15,-.45,{cast:1});
-   splate(['TANNERY LANE','E2'],1.6,2.7,-.95,0)}
+   for(const [x0,t,bg,fg] of [[14.6,'STAFF ONLY','#1d3d6b','#fff'],[27.2,'KITCHEN · DUMPLING DEN','#c8102e','#ffd84a'],[44.6,'FIRE EXIT · KEEP CLEAR','#1a8a4a','#fff'],[76.6],[86.2,'DELIVERIES · RING BELL','#f2c12e','#1c1c22'],[106.5,'NO PARKING · ACCESS 24 HRS','#c8102e','#fff']]){
+    const x=GX(x0);bx(1.05,2.15,.08,M.paint,x,.16+1.08,-.97,pc(0x2a3a34));bx(1.2,.1,.16,M.conc,x,2.37,-.94);bx(.05,.05,.06,M.galv,x+.38,1.2,-.9);if(t){tplate(t,bg,fg,.84,.22,x,1.75,-.925,0,0);continue}
+    /* the club: its neon over the door in the brick between the floors, a gig poster on the door and two more along the wall, kegs and crates out the back */
+    pin(AT.slot('NEON|The Cellar',200,60,(g,W,H,R)=>sNeon(g,W,H,R,['The Cellar','#ff4fa3'])),1.4,.42,x,3.05,-.93,0,1);if(!day)glow(x,3.05,-.4);poster(0,.5,.7,x,1.5,-.924);
+    const pg=GX(x+3);for(const d of [-.29,.29])poster(0,.52,.74,pg+d,1.45,-.95);
+    for(const [kx,y] of [[x+.95,.16],[x+1.45,.16],[x+1.2,.71]])cy(.2,.2,.55,M.galv,kx,y+.275,-.68,{cast:1});for(let i=0;i<3;i++)bx(.45,.28,.32,M.paint,x-1.9,.16+.14+i*.29,-.74,Object.assign({cast:1},pc(0x2a6a3a)))}
+   {const x=GX(27.2);bx(.6,.5,.35,M.galv,x,3.05,-.8,{cast:1});for(let k=0;k<5;k++)bx(.5,.03,.02,M.iron,x,2.87+k*.09,-.62)}
+   for(const x0 of [16.4,32.8,82.6,98.8]){const g=gapX(x0);if(!g)continue;const x=g[0],top=g[1][3][5]-.3;bar(M.paint,x,.16,-.9,x,top,-.9,.05,pc(0x2a2d33));bar(M.paint,x,.16,-.9,x,.3,-.7,.05,pc(0x2a2d33))}
+   for(const x0 of [19.4,35.8,101.8]){const x=GX(x0),y=4.3;bx(.85,.6,.4,M.galv,x,y,-.78,{cast:1});cy(.22,.22,.02,M.black,x-.1,y,-.57,{rx:PI/2});for(const s of [-1,1])bar(M.iron,x+s*.3,y-.3,-.98,x+s*.3,y-.3,-.58,.015)}
+   for(let i=0;i<3;i++)bx(1.2,.14,.7,M.wood,46.6,.23+i*.15,-.62,{cast:1});
+   if(AW.length)splate(['TANNERY LANE','E2'],AW[0][0]+1.4,3.05,-.95,0)}
   {frame(S3);
    /* the park's name at the gate, its notice board, the ice cream cart by the path, the band's board, the terrace parasols, bins, bunting round the bandstand */
    for(const x of [.6,2.6])bx(.1,1.6,.1,M.paint,x,.17+.8,-3.2,pc(0x1d3d2b));bx(2.3,.62,.06,M.paint,1.6,1.32,-3.2,pc(0x1d3d2b));
@@ -2949,7 +2969,7 @@ function buildCity(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    for(const x of [1.2,3.6])bx(.1,2.4,.1,M.paint,x,.11+1.2,-2.2,pc(0x2a5a4a));bx(2.6,.8,.08,M.paint,2.4,2.1,-2.2,pc(0x2a5a4a));
    pin(AT.slot('MKTSIGN',256,80,(g,W,H)=>{g.fillStyle='#2a5a4a';g.fillRect(0,0,W,H);g.strokeStyle='#f4e6c8';g.lineWidth=3;g.strokeRect(5,5,W-10,H-10);sTxt(g,'MARKET STREET',W/2,H*.4,W*.84,H*.36,'bold','serif','#f4e6c8');
     sTxt(g,'MARKET SAT & SUN · 8 TIL 4',W/2,H*.74,W*.8,H*.16,'bold','sans','#f2c12e')}),2.5,.72,2.4,2.1,-2.155,0,0);
-   for(const x of [7.2,44,94.5])bin(x,-2.4,.11);for(let x=4;x<106;x+=6)bunt(x,5.3,-4.88,x+6,5.3,-4.88,.3)}
+   for(const x of [7.2,44,94.5])bin(x,-2.4,.11);for(const [a,q] of MKS){const x0=Math.max(a,3)+.3,x1=Math.min(q,106)-.3;if(x1-x0<2)continue;const n=Math.max(1,Math.round((x1-x0)/6)),d=(x1-x0)/n;for(let k=0;k<n;k++){const xa=x0+k*d;bunt(xa,5.3,-4.88,xa+d,5.3,-4.88,.3);/* and a few lights on the same line after dark */if(!day)for(let i=1;i<4;i++){const t=i/4;bulb(xa+d*t,5.3-.3*4*t*(1-t)-.05,-4.84)}}}}
   /* the bus: an ad down each side, the route on the front */
   if(BCH.bus){const g=BCH.bus.g,ua=AT.slot('BUS|'+SADS[0].b,480,64,(c,W,H,R)=>sAd(c,W,H,R,SADS[0])),ub=AT.slot('BUS|'+SADS[4].b,480,64,(c,W,H,R)=>sAd(c,W,H,R,SADS[4])),
     m1=new THREE.Mesh(mergeG([quad(5.4,.72,ua).toNonIndexed().translate(.3,.86,1.29),quad(5.4,.72,ub).toNonIndexed().rotateY(PI).translate(.3,.86,-1.29)]),ATM),
@@ -4205,8 +4225,13 @@ function updCam(dt){let sp=3.2;
 /* the city's shadow box is aimed partway down toward the floor below you, so a roof under a swing has its shadows, not just the air round you.
    never more than 18 m down (so you and everything round you stay inside it), and eased, so stepping off a 150 m tower doesn't throw the box
    down a whole skyscraper in one frame and take the shadows round it with it */
-const _sa=new V3();let shD=0;function shAim(dt){_sa.copy(Wd[2]);let tg=0;if(KD>1&&mode==='free'){const x=ch.P.x,y=Wd[2].y;let f=-1e9;for(const b of CB)if(b.x0<x&&b.x1>x&&b.top<=y+.3&&b.top>f)f=b.top;if(f<-1e8)f=lowAt(x);tg=Math.min(18,clamp(y-f,0,90)*.5)}
- shD+=(tg-shD)*Math.min(1,dt*2.5);_sa.y-=shD;return _sa}
+const _sa=new V3(),_sh=new V3();let shD=0,shH='';function shAim(dt){_sa.copy(Wd[2]);let tg=0;if(KD>1&&mode==='free'){const x=ch.P.x,y=Wd[2].y;let f=-1e9;for(const b of CB)if(b.x0<x&&b.x1>x&&b.top<=y+.3&&b.top>f)f=b.top;if(f<-1e8)f=lowAt(x);tg=Math.min(18,clamp(y-f,0,90)*.5)}
+ shD+=(tg-shD)*Math.min(1,dt*2.5);_sa.y-=shD;
+ /* down on the streets the towers' shadows are big, and the edge of the shadow box (where they fade out) is in view. so it holds still through a trick and
+    eases after you only while you stand or walk, or once you're 9 m from its middle: the shadows round you don't slide about every time you jump */
+ if(curMap&&curMap.low&&mode==='free'){const still=st==='ready'||st==='charge'||st==='walk'||st==='landed';const k=world.uuid+curArea+(RV?'r':'');if(dt>=1||shH!==k){_sh.copy(_sa);shH=k}
+  else if(still)_sh.lerp(_sa,Math.min(1,dt*3));else if(_sh.distanceTo(_sa)>9)_sh.sub(_sa).setLength(9).add(_sa);return _sh}
+ return _sa}
 
 /* ---------- ui visibility ---------- */
 let uiKey='',slotOn=[false,1];function ui(){const inGame=$('#menu').hidden,cardOpen=!$('#cardWrap').hidden||!$('#setWrap').hidden,k=[mode,st,!!replay,!!lastRec,cardOpen,inGame,S.inf,spot&&spot.t].join();if(k===uiKey)return;uiKey=k;
