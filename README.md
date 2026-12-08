@@ -16,6 +16,7 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
 - `manifest.webmanifest`, `icon-*.png`: Home Screen app name and icon
 - `sw.js`: offline cache (always fetches the newest version first when online)
 - `maps/*.jpg`: the pictures on the Maps cards
+- `splash/*.jpg`: iOS launch images (see Menus)
 - `sounds/city-*.mp3`: the City's recorded street sound (see Sound below)
 - `tools/mapshots.js`: renders those pictures with the game itself (`node tools/mapshots.js`, needs Playwright). After adding a map to `MAPS` in `index.html`, run it and give the map `pic:'maps/<name>.jpg'`. Maps with day/night variants get one picture per variant
 
@@ -105,14 +106,20 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
 
 ## Menus
 
-- **Main menu**: Free play (picks up where you left off), Career, and a row of tiles (Maps, Shop, Settings) that takes up to four before wrapping, so new sections can be added without crowding it
-- **Free play sheet** (the ☰ button in free play, or Maps on the main menu): tabs along the top, one scrolling page each, actions pinned to the bottom
-  - Spots: every spot on the map, grouped by district, with its type and height. Your current spot is highlighted and scrolled into view. Tap one to go straight there
-  - Maps: the map cards and their time of day
-  - To add a page: add a tab to `FPT` and its page to `FPP` in `index.html`
-- **Settings** (the gear): grouped into Play, Camera, Graphics, and Sound and effects, built from the `SETS` list. Adding a setting is one line there plus a default in `DEF`. On short landscape screens the groups split into two columns and the panel uses the full screen height
-  - Graphics only shows on screens denser than 2x (most phones). The game normally draws at 2x and lets the phone scale it up; Sharp graphics draws every pixel instead, which is crisper and costs battery
-- **Shop**: Upgrades and Outfits sections, with Back pinned to the bottom
+- **Start**: a loading splash (in the page itself, so it shows before three.js has downloaded), then a title screen over the live 3D scene. The tap on the title also unlocks sound on iOS
+- **First launch**: a new player goes from the title straight into the **tutorial** on the City's Roof gap: hold, let go, hold in the air to flip, let go to land. Each prompt waits for you to do it; a bail or a landing without a flip says what to change and loops back. Skip any time; replay it from About. Players with an existing save skip it
+- **Home**: Play (picks up on your last map and spot, shown under the button), Career and Maps, then tiles for Shop, Stats, Awards and Settings. About (ⓘ) is top left, coins top right. Shop gets a ! when you can afford something
+- **Pages**: every menu opens as a full-screen page that slides in, with Back top left. Back, Escape or Backspace go one step back. To add a page: a button that calls `go('name')` and an entry in `PAGES` in `index.html`
+  - Maps: all six maps with their picture, spot count and time of day or season. Tap one to play
+  - Career: your level, stars, and every level so far
+  - Shop: Upgrades and Outfits
+  - Stats: tricks landed, bails, landing rate, flips, twists, best trick, biggest drop, time played and more, plus your best trick on each map. Counted from 1.0 on
+  - Awards: 23 awards, each paying coins, with progress bars. Add one with a line in `ACH`
+  - Settings: the same controls as the in-game panel (built from `SETS`), two columns when there's room. Adding a setting is one line there plus a default in `DEF`
+  - About: install help (when not installed), the tutorial, how to play, what's new, credits, and Reset all progress (asks first, keeps your settings)
+- **In game**: the ☰ sheet (Spots and Maps tabs), the gear's settings panel, career pause and level cards work as before
+- **Accessibility** (Settings): Larger text brings small text up to 15 to 17 px; Reduce motion stops menu animations and softens camera shake, and is on by default when the phone asks for reduced motion. Buttons are 44 px or bigger, and white on the coral buttons is at least 3:1 (big text)
+- **iOS launch images**: `splash/launch-*.jpg`, one per iPhone and iPad screen size and orientation, linked from the page head. Without them an installed app opens on a blank white screen. They're the boot splash rendered at each exact size
 
 ## Flips
 
