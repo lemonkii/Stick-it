@@ -204,6 +204,7 @@ All the recordings are CC0 (public domain) from Freesound, cut, looped and level
 
 ## Graphics notes
 
+- People (every map) are one instanced mesh per body part, so a whole crowd is 13 draw calls: a shaped torso and pelvis, a head with eyes, nose, ears and neck, short or long hair, two-part arms and legs that bend at the elbow and knee (worked out from the segment lengths each frame, `limbBend`), hands and shoes. Clothes vary per person: sleeves, trousers or shorts, bare legs and feet at the beach, the waterpark and in water, and robes (yukata) for many at the temple. The poses and animation (`pplJ`) are unchanged
 - Shadows come from one light that follows you, with a 2048 shadow map over 28 m (about 1.4 cm a pixel), fine enough for the uneven bars' cables. It moves only in whole shadow-map pixels so shadow edges stay still as you move instead of crawling.
 - Canvas-drawn textures reach WebGL as pixel data the game keeps (`pxTex`), not as live canvases. On iPhones a live canvas could arrive garbled, which showed up as crowd-coloured specks on the gym floor.
 - Every map is warmed up while it loads (`warmGL`): all its shaders are compiled, including the shadow ones, and the whole world is drawn once into a single pixel with nothing culled, so every mesh and texture is already on the GPU. Without it the first look at a new part (the Billboards was the worst) compiled shaders mid-run and hitched.

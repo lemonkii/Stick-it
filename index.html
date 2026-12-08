@@ -2859,12 +2859,36 @@ function japanFrame(t,gdt){const J=BCH&&BCH.jp;if(!J)return;
    people are seven instanced parts posed by hand every frame. everything here lives in beach coordinates; what happens to you arrives in the
    coordinates of the part you're in and is turned into beach coordinates first */
 let BCH=null,PPM=null,GLM=null,CRM=null;
-function pplInit(par){const ps=BCH.ppl,N=Math.max(1,ps.length),mk=(g,n)=>{const m=new THREE.InstancedMesh(g,BM.ppl,n);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=true;par.add(m);return m};
- PPM={t:mk(new THREE.CylinderGeometry(.17,.135,.5,8).translate(0,.25,0),N),b:mk(new THREE.SphereGeometry(.16,8,6).scale(1,.8,.82),N),h:mk(new THREE.SphereGeometry(.115,10,8),N),
-  r:mk(new THREE.SphereGeometry(.123,10,5,0,TAU,0,PI*.5).translate(0,.01,0),N),a:mk(new THREE.CylinderGeometry(.046,.04,1,6).translate(0,.5,0),N*2),l:mk(new THREE.CylinderGeometry(.068,.05,1,6).translate(0,.5,0),N*2)};
- const c=new THREE.Color();ps.forEach((p,i)=>{PPM.t.setColorAt(i,c.set(p.cT));PPM.b.setColorAt(i,c.set(p.cB));PPM.h.setColorAt(i,c.set(p.cS));PPM.r.setColorAt(i,c.set(p.cH));for(const k of [0,1]){PPM.a.setColorAt(i*2+k,c.set(p.cS));PPM.l.setColorAt(i*2+k,c.set(p.cS))}
+/* people: each body part is one instanced mesh, so the whole crowd is a dozen draw calls. a body hangs off the joints pplJ works out (hips, shoulders,
+   hands, hip joints, feet): a shaped torso and pelvis, a head with eyes, nose, ears and neck, short or long hair, arms and legs that bend at the elbow
+   and knee (found from the segment lengths), hands, shoes. clothes per person: sleeves, trousers or shorts, bare feet and legs at the beach and in the
+   water, a robe (yukata, a monk's robe) at the temple */
+let PPLG=null;
+function pplGeo(){if(PPLG)return PPLG;const mg=gs=>{const L=gs.map(g=>g.index?g.toNonIndexed():g),m=mergeG(L);L.forEach(g=>g.dispose());return m},
+  lathe=(pts,n)=>new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),n||12);
+ return PPLG={torso:lathe([[0,-.02],[.13,0],[.142,.08],[.148,.2],[.162,.34],[.172,.41],[.15,.47],[.08,.52],[0,.53]]).scale(1.12,1,.74),
+  pelvis:new THREE.SphereGeometry(.155,12,8).scale(1.08,.72,.84),
+  head:mg([new THREE.SphereGeometry(.105,14,10).scale(.94,1.1,1),new THREE.SphereGeometry(.024,6,5).scale(.8,1,1.1).translate(0,-.014,.1),
+   new THREE.SphereGeometry(.026,6,5).scale(.45,1,.8).translate(-.099,-.004,0),new THREE.SphereGeometry(.026,6,5).scale(.45,1,.8).translate(.099,-.004,0),new THREE.CylinderGeometry(.044,.05,.13,8).translate(0,-.13,-.006)]),
+  eyes:mg([new THREE.SphereGeometry(.015,6,5).translate(-.036,.018,.092),new THREE.SphereGeometry(.015,6,5).translate(.036,.018,.092)]),
+  hairS:new THREE.SphereGeometry(.113,12,8,0,TAU,0,PI*.5).scale(1,1.08,1.05).translate(0,.014,-.014),
+  hairL:mg([new THREE.SphereGeometry(.115,12,8,0,TAU,0,PI*.54).scale(1,1.08,1.07).translate(0,.014,-.016),new THREE.CapsuleGeometry(.085,.15,4,10).scale(1.18,1,.5).translate(0,-.085,-.072)]),
+  robe:new THREE.CylinderGeometry(.27,.16,1,14).translate(0,.5,0),
+  /* limbs run a little past both ends so elbows and knees close up when they bend */
+  uarm:new THREE.CylinderGeometry(.044,.05,1.1,8).translate(0,.5,0),farm:new THREE.CylinderGeometry(.033,.043,1.1,8).translate(0,.5,0),hand:new THREE.SphereGeometry(.037,8,6).scale(.9,1.1,.7),
+  thigh:new THREE.CylinderGeometry(.057,.072,1.08,8).translate(0,.5,0),shin:new THREE.CylinderGeometry(.04,.056,1.08,8).translate(0,.5,0),
+  shoe:new THREE.BoxGeometry(.09,.07,.22,1,1,1).translate(0,.035,.045)}}
+const PK1=['t','pv','hd','ey','hs','hl','rb'],PK2=['ua','la','hn','ul','ll','sh'];
+function pplInit(par){const ps=BCH.ppl,N=Math.max(1,ps.length),G=pplGeo(),mk=(g,n,sh=true)=>{const m=new THREE.InstancedMesh(g,BM.ppl,n);m.frustumCulled=false;m.castShadow=sh;m.receiveShadow=true;par.add(m);return m};
+ PPM={t:mk(G.torso,N),pv:mk(G.pelvis,N),hd:mk(G.head,N),ey:mk(G.eyes,N,false),hs:mk(G.hairS,N,false),hl:mk(G.hairL,N,false),rb:mk(G.robe,N),
+  ua:mk(G.uarm,N*2),la:mk(G.farm,N*2),hn:mk(G.hand,N*2,false),ul:mk(G.thigh,N*2),ll:mk(G.shin,N*2),sh:mk(G.shoe,N*2,false)};
+ const c=new THREE.Color(),beachy=curMap&&(curMap.kind==='beach'||curMap.kind==='park'),SHO=[0x232326,0xf2f2ee,0x6a4a32,0x2a3550,0xb83a3a,0x8a8a90];
+ ps.forEach((p,i)=>{const h1=(p.ph*7.13)%1,h2=(p.ph*3.71)%1,h3=(p.ph*5.37)%1,bare=beachy||p.pose==='swim'||p.pose==='tread'||p.pose==='lie'||p.pose==='edge',
+   robe=(p.pose==='stand'||p.pose==='walk')&&(!!p.robe||(!!BCH.jp&&!bare&&h3<.65)),k=p.pk={bare,robe,long:h2>.58&&p.cH!==0xb0b0b0};
+  const set=(im,j,col)=>im.setColorAt(j,c.set(col));set(PPM.t,i,p.cT);set(PPM.pv,i,p.cB);set(PPM.hd,i,p.cS);set(PPM.ey,i,0x1c1612);set(PPM.hs,i,p.cH);set(PPM.hl,i,p.cH);set(PPM.rb,i,p.cB);
+  for(const j of [i*2,i*2+1]){set(PPM.ua,j,bare?p.cS:p.cT);set(PPM.la,j,bare||h2<.5?p.cS:p.cT);set(PPM.hn,j,p.cS);set(PPM.ul,j,bare?p.cS:p.cB);set(PPM.ll,j,bare||h1>.72?p.cS:p.cB);set(PPM.sh,j,bare?p.cS:SHO[h3*SHO.length|0])}
   if(p.pose==='swim'||p.pose==='tread'){p.cx=p.x;p.cz=p.z;p.R=1.5+p.u*3;p.th=p.ph}});
- for(const k in PPM){PPM[k].count=k==='a'||k==='l'?ps.length*2:ps.length;if(PPM[k].instanceColor)PPM[k].instanceColor.needsUpdate=true}}
+ for(const k in PPM){PPM[k].count=PK2.includes(k)?ps.length*2:ps.length;if(PPM[k].instanceColor)PPM[k].instanceColor.needsUpdate=true}}
 /* gulls, crabs, the volleyball, the dog and its ball */
 function critInit(par){const M=BM,cm=(list)=>{const gs=list.map(([g,c])=>{g=g.index?g.toNonIndexed():g;const n=g.attributes.position.count,a=new Float32Array(n*3),cc=new THREE.Color(c);for(let i=0;i<n;i++)a.set([cc.r,cc.g,cc.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g}),g=mergeG(gs);gs.forEach(x=>x.dispose());return g};
  const ng=Math.max(1,BCH.gulls.length),GC=BCH.pig?[0x8d929c,0x5f6676,0x2b2b2b,0x4b4f59,0x9ea4ae,0x3a3d45]:[0xf6f6f2,0xf6f6f2,0xf0a020,0x6a7078,0xc4c8cc,0x2a2c30];
@@ -2920,15 +2944,29 @@ function pplJ(p,t,pose,re,fl,H,cu,_hd,J){const s=p.s,F=_F.set(Math.sin(p.ry),0,M
  else if(p.guard&&Math.sin(t*.35+p.ph)>.6){HL.copy(_hd).addScaledVector(F,.12*s).addScaledVector(Sd,-.05*s);HR.copy(_hd).addScaledVector(F,.12*s).addScaledVector(Sd,.05*s)}
  else if(p===BCH.owner&&BCH.dog&&BCH.dog.st==='throw'){at(HR,SR,-.2*(1-BCH.dog.T*2),.55,.05)}}
 /* reactions blend in and out (p.rw) instead of snapping lie->sit, swim->tread, arms down->up */
-function pplPose(p,i,t){
- if(p.hide){for(const k of ['t','b','h','r']){_mm.makeScale(1e-4,1e-4,1e-4);PPM[k].setMatrixAt(i,_mm)}for(const k of [0,1]){PPM.a.setMatrixAt(i*2+k,_mm);PPM.l.setMatrixAt(i*2+k,_mm)}return}
+const _qbx=new V3(),_qby=new V3(),_qbz=new V3(),_qE1=new V3(),_qK1=new V3(),_qFp=new V3(),_qSp=new V3(),_qpf=new V3(),_qfm=new V3(),_qik=new V3(),_qip=new V3(),ZM=new THREE.Matrix4().makeScale(1e-4,1e-4,1e-4);
+/* a part placed with its y along up and its z toward fw (faces, chests, shoes) */
+function pBasis(im,i,pos,up,fw,s,sx=1,sz=1){_qby.copy(up).normalize();_qbz.copy(fw).addScaledVector(_qby,-fw.dot(_qby));if(_qbz.lengthSq()<1e-6)_qbz.set(0,1,0).addScaledVector(_qby,-_qby.y);_qbz.normalize();_qbx.crossVectors(_qby,_qbz);
+ _mm.makeBasis(_qbx,_qby,_qbz);_mm.scale(_sc.set(s*sx,s,s*sz));_mm.setPosition(pos);im.setMatrixAt(i,_mm)}
+/* the middle joint (elbow, knee) of a two-part limb from A to B, bent toward pref */
+function limbBend(A,B,l1,l2,pref,out){_qik.subVectors(B,A);let d=_qik.length();if(d<1e-5)return out.copy(A).addScaledVector(pref,l1);_qik.multiplyScalar(1/d);d=Math.min(d,l1+l2-1e-4);
+ const a=(l1*l1-l2*l2+d*d)/(2*d),h=Math.sqrt(Math.max(0,l1*l1-a*a));_qip.copy(pref).addScaledVector(_qik,-pref.dot(_qik));const pl=_qip.length();if(pl>1e-5)_qip.multiplyScalar(1/pl);
+ return out.copy(A).addScaledVector(_qik,a).addScaledVector(_qip,pl>1e-5?h:0)}
+function pplPose(p,i,t){const Z=PPM;
+ if(p.hide){for(const k of PK1)Z[k].setMatrixAt(i,ZM);for(const k of PK2){Z[k].setMatrixAt(i*2,ZM);Z[k].setMatrixAt(i*2+1,ZM)}return}
  const s=p.s,w=p.rl?p.rw||0:0,pose=p.pose,rp=pose==='lie'?'sit':pose==='swim'?'tread':pose,fl=pose==='lie';
  if(w<=0)pplJ(p,t,pose,null,0,_H,_cu,_hd,JL);else if(w>=1)pplJ(p,t,rp,p.rl,fl,_H,_cu,_hd,JL);
  else{pplJ(p,t,pose,null,0,_H,_cu,_hd,JL);pplJ(p,t,rp,p.rl,fl,_H2,_cu2,_hd2,JL2);const e=w*w*(3-2*w);_H.lerp(_H2,e);_cu.lerp(_cu2,e).normalize();for(let k=0;k<8;k++)JL[k].lerp(JL2[k],e);_hd.copy(_H).addScaledVector(_cu,.63*s)}
- const [SL,SR,HL,HR,KL,KR,FL,FR]=JL,H=_H,cu=_cu;
- pPart(PPM.t,i,H,cu,s,s);pPart(PPM.b,i,H,cu,s,s);_qq.setFromUnitVectors(UP,cu);_mm.compose(_hd,_qq,_sc.set(s,s,s));PPM.h.setMatrixAt(i,_mm);
- PPM.r.setMatrixAt(i,_mm);
- pPart(PPM.a,i*2,SL,_tv.subVectors(HL,SL),s);pPart(PPM.a,i*2+1,SR,_tv.subVectors(HR,SR),s);pPart(PPM.l,i*2,KL,_tv.subVectors(FL,KL),s);pPart(PPM.l,i*2+1,KR,_tv.subVectors(FR,KR),s)}
+ const [SL,SR,HL,HR,KL,KR,FL,FR]=JL,H=_H,cu=_cu,K=p.pk||{},lie=pose==='lie'&&w<.5;
+ _qFp.set(Math.sin(p.ry),0,Math.cos(p.ry));if(fl&&w>=.5)_qFp.negate();_qSp.set(_qFp.z,0,-_qFp.x);const fw=lie?UP:_qFp;
+ pBasis(Z.t,i,H,cu,fw,s);pBasis(Z.pv,i,H,cu,fw,s);pBasis(Z.hd,i,_hd,cu,fw,s);pBasis(Z.ey,i,_hd,cu,fw,s);pBasis(Z.hs,i,_hd,cu,fw,s);
+ if(K.long)pBasis(Z.hl,i,_hd,cu,fw,s);else Z.hl.setMatrixAt(i,ZM);
+ if(K.robe){_qfm.addVectors(FL,FR).multiplyScalar(.5).addScaledVector(UP,.1*s);_qpf.copy(H).addScaledVector(cu,.06*s);pPart(Z.rb,i,_qpf,_tv.subVectors(_qfm,_qpf),s)}else Z.rb.setMatrixAt(i,ZM);
+ for(let j=0;j<2;j++){const Sh=j?SR:SL,Hn=j?HR:HL,Kn=j?KR:KL,Ft=j?FR:FL,sg=j?1:-1,q=i*2+j;
+  _qpf.copy(_qFp).multiplyScalar(-.7).addScaledVector(_qSp,sg*.45).addScaledVector(UP,-.25);limbBend(Sh,Hn,.3*s,.31*s,_qpf,_qE1);
+  pPart(Z.ua,q,Sh,_tv.subVectors(_qE1,Sh),s);pPart(Z.la,q,_qE1,_tv.subVectors(Hn,_qE1),s);_mm.makeScale(s,s,s);_mm.setPosition(Hn);Z.hn.setMatrixAt(q,_mm);
+  _qpf.copy(lie?UP:_qFp);limbBend(Kn,Ft,.465*s,.465*s,_qpf,_qK1);pPart(Z.ul,q,Kn,_tv.subVectors(_qK1,Kn),s);pPart(Z.ll,q,_qK1,_tv.subVectors(Ft,_qK1),s);
+  pBasis(Z.sh,q,Ft,UP,_qFp,s,K.bare?.78:1,K.bare?.82:1)}}
 const _gm2=new THREE.Matrix4();
 /* move people: strollers, swimmers, the helter skelter rider, people getting out of the way, reactions running out */
 /* what people can't stand in: every part's boxes, the buildings and the bigger props (pplBlk), as flat shapes with a top and a bottom.
