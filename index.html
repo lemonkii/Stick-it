@@ -1161,7 +1161,7 @@ const JPW={x0:-8,x1:48},JPG=(x0,x1,top,z,k)=>({x0,x1,top,k:k||'stone',z:z||[-8,8
 const jpCastle=(z,extra)=>[JPG(4,36,14,[84-z,116-z]),JPG(36,36.5,8.5,[84-z,116-z]),JPG(36.5,37,4.4,[84-z,116-z]),JPG(37,37.6,1.4,[84-z,116-z]),JPG(48,200,2,[-30,30]),...extra];
 const JP=[
  {a:'Castle',o:[0,96],yaw:0,b:jpCastle(96,[{x0:23,x1:35,top:30,k:'wood',z:[-10,2]},{x0:27.5,x1:35,top:34.2,bot:30,k:'wood',z:[-7,-1]},{x0:26,x1:36.4,top:30,bot:29.7,k:'wood',z:[-8.4,.4]},
-   {x0:35,x1:36.8,top:19.4,bot:18.7,k:'tile',z:[-11.8,3.8]},{x0:35,x1:36.6,top:23.9,bot:23.2,k:'tile',z:[-10.6,2.6]},{x0:35,x1:36.4,top:27.9,bot:27.2,k:'tile',z:[-9.4,1.4]},{x0:35,x1:36.6,top:34.6,bot:34.1,k:'tile',z:[-8.6,.6]},{x0:36.4,x1:38.4,top:30,bot:29.7,k:'wood',z:[-1.6,1.6]}]),
+   {x0:35,x1:36.8,top:19.4,bot:18.7,k:'tile',z:[-11.8,3.8]},{x0:35,x1:36.6,top:23.9,bot:23.2,k:'tile',z:[-10.6,2.6]},{x0:35,x1:36.4,top:27.9,bot:27.2,k:'tile',z:[-9.4,1.4]},{x0:35,x1:36.6,top:34.6,bot:34.1,k:'tile',z:[-8.6,.6]},{x0:36.4,x1:38.4,top:30,bot:29.7,k:'wood',z:[-8.4,1.6]}]),
   water:[{x0:36,x1:48,top:0,bot:-5,z:[-24,32]}],spots:[{n:'Keep balcony',t:'edge',x:38.4,y:30,lbl:'30 m into the moat'}]},
  {a:'Castle',o:[0,98.2],yaw:0,b:jpCastle(98.2,[{x0:23,x1:35,top:19,k:'wood',z:[-12.2,-.2]},{x0:21.2,x1:36.8,top:19.6,bot:18.8,k:'tile',z:[-14,1.6]},{x0:22.9,x1:36.45,top:24.33,bot:23.4,k:'tile',z:[-12.8,.4]}]),
   water:[{x0:36,x1:48,top:0,bot:-5,z:[-26.2,29.8]}],spots:[{n:'Keep roof',t:'edge',x:36.4,y:24.33,lbl:'off the keep\'s second roof'}]},
@@ -1182,8 +1182,8 @@ const JP=[
  {a:'Tea garden',o:[0,32],yaw:0,b:[JPG(40,68,8,[-12,20]),{x0:53,x1:63,top:10.4,k:'wood',z:[-7,7]},{x0:51,x1:65,top:11.5,bot:10.3,k:'tile',z:[-9,9]},{x0:90,x1:94,top:12,bot:11.4,k:'wood',z:[-1.5,1.5]},{x0:93.85,x1:94.15,top:12.92,k:'wood',z:[-1.5,1.5]},JPG(104,132,8,[-12,20])],
   water:[{x0:68,x1:104,top:7.6,bot:4.6,z:[-12,12]}],
   spots:[{n:'Tea house roof',t:'slide',x:58.4,y:0,rf:'tea',rx:58.4,lbl:'slide off the eaves into the koi pond'},{n:'Moon bridge',t:'edge',x:94.15,y:12.92,lbl:'off the bridge rail'}]},
- {a:'Tea garden',o:[0,24],yaw:0,b:[JPG(40,68,8,[-12,12]),{x0:64.6,x1:66,top:11.5,k:'stone',z:[-.7,.7]},JPG(104,132,8,[-4,20])],water:[{x0:68,x1:104,top:7.6,bot:4.6,z:[-4,20]}],
-  spots:[{n:'Stone lantern',t:'edge',x:66,y:11.5,lbl:'into the koi pond'}]},
+ {a:'Tea garden',o:[0,24],yaw:0,b:[JPG(40,68,8,[-12,12]),{x0:64.6,x1:65.8,top:11.11,k:'stone',z:[-.5,.5]},JPG(104,132,8,[-4,20])],water:[{x0:68,x1:104,top:7.6,bot:4.6,z:[-4,20]}],
+  spots:[{n:'Stone lantern',t:'edge',x:65.75,y:11.11,lbl:'into the koi pond'}]},
  {a:'Tea garden',o:[0,16],yaw:0,b:[JPG(40,140,8,[-4,4]),{x0:103,x1:121,top:18,bot:17.3,k:'wood',z:[-.6,.6]},{x0:105.1,x1:106.1,top:17.3,k:'wood',z:[-.5,.5]},{x0:117.9,x1:118.9,top:17.3,k:'wood',z:[-.5,.5]}],water:[],
   spots:[{n:'Great torii',t:'edge',x:121,y:18,lbl:'off the great gate'}]},
  /* up the hill: the stairs under their red gates, the bamboo grove with a swing over its pool */
@@ -1203,14 +1203,14 @@ const JP=[
   water:[{x0:96,x1:148,top:29.6,bot:26.6,z:[-9,39]}],
   spots:[{n:'Pagoda roof',t:'slide',x:87.5,y:0,rf:'pag',rx:87.5,pk:1.4,lbl:'slide off the pagoda\'s top roof'}]},
  /* the hot springs: three rocks over the big pool */
- {a:'Hot springs',o:[0,-130],yaw:0,b:[JPG(60,100,50,[-8,8]),{x0:90,x1:100,top:58,k:'rock',z:[-4,4]},JPG(132,150,50,[-8,8])],water:[{x0:100,x1:132,top:49.6,bot:45.6,z:[-22,10]}],
-  spots:[{n:'Onsen rock',t:'edge',x:100,y:58,lbl:'8 m into the hot spring'}]},
- {a:'Hot springs',o:[0,-142],yaw:0,b:[JPG(60,100,50,[-8,8]),{x0:84,x1:100,top:64,k:'rock',z:[-4,4]},JPG(132,150,50,[-8,8])],water:[{x0:100,x1:132,top:49.6,bot:45.6,z:[-10,22]}],
-  spots:[{n:'Waterfall ledge',t:'edge',x:100,y:64,lbl:'14 m beside the waterfall'}]},
+ {a:'Hot springs',o:[0,-130],yaw:0,b:[JPG(60,100,50,[-8,8]),{x0:90,x1:100.2,top:58,k:'rock',z:[-4,4]},JPG(132,150,50,[-8,8])],water:[{x0:100,x1:132,top:49.6,bot:45.6,z:[-22,10]}],
+  spots:[{n:'Onsen rock',t:'edge',x:100.2,y:58,lbl:'8 m into the hot spring'}]},
+ {a:'Hot springs',o:[0,-142],yaw:0,b:[JPG(60,100,50,[-8,8]),{x0:84,x1:100.2,top:64,k:'rock',z:[-4,4]},JPG(132,150,50,[-8,8])],water:[{x0:100,x1:132,top:49.6,bot:45.6,z:[-10,22]}],
+  spots:[{n:'Waterfall ledge',t:'edge',x:100.2,y:64,lbl:'14 m beside the waterfall'}]},
  {a:'Hot springs',o:[0,-124],yaw:0,b:[JPG(60,100,50,[-4,4]),{x0:110,x1:114,top:53,k:'rock',z:[-1.6,1.6]},JPG(132,150,50,[-4,4])],water:[{x0:100,x1:132,top:49.6,bot:45.6,z:[-28,4]}],
   spots:[{n:'Monkey rock',t:'edge',x:114,y:53,lbl:'where the snow monkeys sit'}]},
-{a:'Hot springs',o:[0,-115],yaw:0,b:[JPG(40,152,50,[-6,6]),{x0:62,x1:82,top:54,k:'wood',z:[-17,1]},{x0:82,x1:84,top:54.38,bot:54,k:'tile',z:[-19,3]}],water:[],
-  spots:[{n:'Inn roof',t:'edge',x:83.85,y:54.38,lbl:'off the inn onto the stones'}]},
+{a:'Hot springs',o:[0,-115],yaw:0,b:[JPG(40,170,50,[-6,6]),{x0:62,x1:82,top:54,k:'wood',z:[-17,1]},{x0:82,x1:84,top:54.38,bot:54,k:'tile',z:[-19,3]}],water:[],
+  spots:[{n:'Inn roof',t:'edge',x:83.85,y:54.38,lbl:'off the inn onto the stones'},{n:'Geyser',t:'spring',x:140,y:50,k:2,gey:1,lbl:'the geyser fires you up'}]},
  /* the cable car: across the gorge from the temple terrace to the east peak, back and forth. stand on the cabin's roof and go when you like */
  {a:'Cable car',o:[0,-70],yaw:0,b:[JPG(40,96,30,[-6,6]),JPG(148,160,30,[-6,6]),{x0:154,x1:166,top:34,k:'conc',z:[-4,4]},JPG(160,168,25,[-6,6]),JPG(168,176,21,[-6,6]),
    JPG(248,256,24,[-6,6]),JPG(256,264,32,[-6,6]),JPG(264,272,40,[-6,6]),JPG(272,300,46,[-6,6]),{x0:-1.7,x1:1.7,top:0,bot:-2.4,k:'metal',z:[-1.2,1.2],id:'cab'}],
@@ -2450,8 +2450,12 @@ function parkFrame(t,gdt){const PK=BCH&&BCH.park;if(!PK)return;const PM=parkMats
 function jpMats(){const B=beachMats();if(B.jp)return B.jp;const M=(c,ro,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:ro},o)),rep=t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;return t},sr=rng(57);
  const tile=rep(cTex(128,128,(g,w,h)=>{g.fillStyle='#4a5260';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=16)for(let x=0;x<w;x+=16){const o=(y/16)%2?8:0;const gr=g.createLinearGradient(0,y,0,y+16);gr.addColorStop(0,'#5d6674');gr.addColorStop(1,'#353b46');
    g.fillStyle=gr;g.beginPath();g.arc(x+o+8,y+2,8,0,PI);g.fill()}g.strokeStyle='rgba(20,24,30,.5)';g.lineWidth=1;for(let x=0;x<w;x+=8){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}})),
-  stone=rep(cTex(128,128,(g,w,h)=>{g.fillStyle='#6d685e';g.fillRect(0,0,w,h);for(let i=0;i<70;i++){const x=sr()*w,y=sr()*h,rw=8+sr()*18,rh=6+sr()*10,v=sr()*40|0;g.fillStyle=`rgb(${120+v},${114+v},${102+v})`;
-   g.beginPath();g.ellipse(x,y,rw,rh,sr()*.6,0,TAU);g.fill();g.strokeStyle='rgba(40,36,30,.55)';g.lineWidth=1.5;g.stroke()}})),
+  stone=rep(cTex(256,256,(g,w,h)=>{const N=5,cs=w/N,Pt=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++)Pt.push([(i+.2+sr()*.6)*cs,(j+.2+sr()*.6)*cs,96+sr()*58,sr()*14-7]);
+   const id=g.createImageData(w,h),d=id.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){let d1=1e9,d2=1e9,bp=null,by=0;const ci=Math.floor(x/cs),cj=Math.floor(y/cs);
+    for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const I=ci+di,Jj=cj+dj,ii=(I%N+N)%N,jj=(Jj%N+N)%N,p=Pt[jj*N+ii],px=p[0]+(I-ii)*cs,py=p[1]+(Jj-jj)*cs,dd=Math.hypot((x-px)*.72,y-py);
+     if(dd<d1){d2=d1;d1=dd;bp=p;by=py}else if(dd<d2)d2=dd}
+    const e=d2-d1,n=(sr()-.5)*22;let v=bp[2]+n-(y-by)*.25;if(e<2.2)v=38+n*.5;else if(e<5)v-=(5-e)*7;else if(e<8)v+=(8-e)*2.5;const k=(y*w+x)*4;d[k]=v+6+bp[3];d[k+1]=v+2+bp[3]*.6;d[k+2]=v-8;d[k+3]=255}
+   g.putImageData(id,0,0)})),
   gravel=rep(cTex(128,128,(g,w,h)=>{g.fillStyle='#d9d4c6';g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){const v=sr()*50|0;g.fillStyle=`rgba(${170+v},${165+v},${150+v},.6)`;g.fillRect(sr()*w,sr()*h,1,1)}
    g.strokeStyle='rgba(140,132,116,.45)';g.lineWidth=1.2;for(let y=4;y<h;y+=8){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}})),
   earth=rep(cTex(128,128,(g,w,h)=>{g.fillStyle='#b9a27e';g.fillRect(0,0,w,h);for(let i=0;i<1600;i++){const v=sr()*40|0;g.fillStyle=`rgba(${150+v},${130+v},${100+v},${sr()*.4})`;g.fillRect(sr()*w,sr()*h,1+sr()*2,1+sr()*2)}})),
@@ -2550,8 +2554,9 @@ function buildJapan(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,spr=
  /* the same, its beam along x (for the lanes, whose gates face east) */
  const toriiX=(x,z,y,w,h,o={})=>{const mt=J.verm,r2=o.r||.22;for(const s of [-1,1])cy(r2,r2*1.15,h,mt,x+s*w/2,y+h/2,z,{cast:1},12);
   bz(x-w/2-r2*2,x+w/2+r2*2,y+h*.78,y+h*.78+r2*1.4,z-r2*.9,z+r2*.9,mt,{cast:1});const kx=w/2+r2*5;bz(x-kx,x+kx,y+h,y+h+r2*1.5,z-r2*1.3,z+r2*1.3,mt,{cast:1});bz(x-kx-.2,x+kx+.2,y+h+r2*1.5,y+h+r2*2.3,z-r2*1.45,z+r2*1.45,J.black,{cast:1})};
- const stoneLantern=(x,z,y,s=1)=>{cy(.45*s,.55*s,.3*s,M.stone,x,y+.15*s,z,{cast:1},6);cy(.14*s,.18*s,1.1*s,M.stone,x,y+.85*s,z,{},8);bz(x-.38*s,x+.38*s,y+1.4*s,y+1.55*s,z-.38*s,z+.38*s,M.stone);
-  bz(x-.28*s,x+.28*s,y+1.55*s,y+2*s,z-.28*s,z+.28*s,M.stone);B.add(new THREE.ConeGeometry(.6*s,.4*s,4),M.stone,x,y+2.2*s,z,{ry:PI/4,cast:1});B.add(new THREE.SphereGeometry(.12*s,8,6),M.stone,x,y+2.48*s,z);
+ const stoneLantern=(x,z,y,s=1,flat)=>{cy(.45*s,.55*s,.3*s,M.stone,x,y+.15*s,z,{cast:1},6);cy(.14*s,.18*s,1.1*s,M.stone,x,y+.85*s,z,{},8);bz(x-.38*s,x+.38*s,y+1.4*s,y+1.55*s,z-.38*s,z+.38*s,M.stone);
+  bz(x-.28*s,x+.28*s,y+1.55*s,y+2*s,z-.28*s,z+.28*s,M.stone);if(flat){B.add(new THREE.CylinderGeometry(.5*s,.66*s,.22*s,4),M.stone,x,y+2.11*s,z,{ry:PI/4,cast:1});B.add(new THREE.SphereGeometry(.1*s,8,6),M.stone,x-.18*s,y+2.27*s,z)}
+  else{B.add(new THREE.ConeGeometry(.6*s,.4*s,4),M.stone,x,y+2.2*s,z,{ry:PI/4,cast:1});B.add(new THREE.SphereGeometry(.12*s,8,6),M.stone,x,y+2.48*s,z)}
   if(ngt){bz(x-.2*s,x+.2*s,y+1.62*s,y+1.92*s,z-.29*s,z+.29*s,J.paper);glow(x,y+1.78*s,z);pools.push(new V3(x,y,z))}};
  const paperLantern=(x,y,z,s=1,red)=>{B.add(new THREE.SphereGeometry(.32*s,10,8),red?J.lantR:J.paper,x,y,z,{sy:1.3});cy(.18*s,.18*s,.08*s,J.black,x,y+.42*s,z);cy(.18*s,.18*s,.08*s,J.black,x,y-.42*s,z);if(ngt||aut)glow(x,y,z)};
  /* rock outcrops: a box broken up by layered noise into a faceted crag, its top edges rounded off, grey strata, darker cracks, moss only in small
@@ -2584,8 +2589,8 @@ function buildJapan(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,spr=
   walls(26,35,88,96,23.5,27.5);roof({cx:30.5,cz:92,w:11.8,d:10.8,ye:27.5,h:2,p:1.4,fl:.4});
   walls(27.5,35,89,95,30,34.2,{step:1.5});roof({cx:31.25,cz:92,w:10.7,d:9.2,ye:34.2,h:3.2,p:1.5,fl:.45},{shachi:1});
   bz(27.5,35,27.5,29.7,89,95,J.plaster);bz(26,36.4,29.7,30,87.6,96.4,J.timber,{cast:1});
-  bz(36.4,38.4,29.7,30,94.4,97.6,J.timber,{cast:1});for(const z of [94.6,97.4]){bar(J.timber,35.2,28.2,z,38.2,29.68,z,.09,{cast:1});bar(J.verm,36.4,30.9,z,38.3,30.9,z,.05);for(const x of [37.1,37.8])bar(J.verm,x,30,z,x,30.9,z,.04)}
-  for(const [ax,az,qx,qz] of [[26.1,87.7,36.3,87.7],[26.1,96.3,36.3,96.3],[36.3,87.7,36.3,94.4]]){const L=Math.hypot(qx-ax,qz-az),n=Math.max(1,Math.round(L/1.2));
+  bz(36.4,38.4,29.7,30,87.6,97.6,J.plank,{cast:1});bar(J.timber,38.25,29.62,87.6,38.25,29.62,97.6,.1,{cast:1});for(const z of [87.9,90.3,92.7,95.1,97.3])bar(J.timber,35.1,28.35,z,38.2,29.62,z,.09,{cast:1});
+  for(const [ax,az,qx,qz] of [[26.1,87.7,38.3,87.7],[26.1,96.3,36.4,96.3],[36.4,96.3,36.4,97.5],[36.4,97.5,38.3,97.5],[38.3,87.7,38.3,94.6]]){const L=Math.hypot(qx-ax,qz-az),n=Math.max(1,Math.round(L/1.2));
    for(let k=0;k<=n;k++){const x=lerp(ax,qx,k/n),z=lerp(az,qz,k/n);bar(J.verm,x,30,z,x,30.9,z,.04)}bar(J.verm,ax,30.9,az,qx,30.9,qz,.05)}
   for(const y of [16.5,21,25.5,32.1])for(const z of [89,92,95])bz(35,35.06,y-.4,y+.4,z-.5,z+.5,J.black)}
  /* the corner turret */
@@ -2593,6 +2598,9 @@ function buildJapan(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,spr=
  /* plastered walls with a tile cap along the base's west, north and south edges */
  for(const [ax,az,qx,qz] of [[4.6,84.6,4.6,107],[4.6,84.6,21,84.6],[13.5,115.4,36,115.4]]){const x0=Math.min(ax,qx)-.25,x1=Math.max(ax,qx)+.25,z0=Math.min(az,qz)-.25,z1=Math.max(az,qz)+.25;
   bz(x0,x1,14,15.8,z0,z1,J.plaster,{cast:1});bz(x0-.25,x1+.25,15.8,16.1,z0-.25,z1+.25,J.tile)}
+ /* a box whose texture is laid at a fixed 3 m per tile on every face, not stretched to it */
+ const bzU=(x0,x1,y0,y1,z0,z1,mt,o)=>{const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),Pq=g.attributes.position,Nq=g.attributes.normal,Uq=g.attributes.uv,cx=(x0+x1)/2,cy2=(y0+y1)/2,cz=(z0+z1)/2;
+   for(let i=0;i<Pq.count;i++){const x=Pq.getX(i)+cx,y=Pq.getY(i)+cy2,z=Pq.getZ(i)+cz,ax=Math.abs(Nq.getX(i)),ay=Math.abs(Nq.getY(i));Uq.setXY(i,ax>.5?z/3:x/3,ay>.5?z/3:y/3)}B.add(g,mt,cx,cy2,cz,o)};
  /* the bridge over the south moat: an arch along z from the base's foot to the bank, red rails and posts with bronze caps */
  {const y=z=>2+2.5*Math.sin(PI*clamp((z-116)/14,0,1)),pp=[],ii=[];for(let k=0;k<=14;k++){const z=116+k,yy=y(z);pp.push(12,yy,z,16,yy,z);if(k)ii.push((k-1)*2,k*2,(k-1)*2+1,(k-1)*2+1,k*2,k*2+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setIndex(ii);g.computeVertexNormals();if(g.attributes.normal.getY(0)<0)flipG(g);B.add(g,J.plank,0,.01,0,{cast:1});
@@ -2600,9 +2608,8 @@ function buildJapan(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,spr=
   for(const x of [12,16]){for(let k=0;k<=14;k+=2){const z=116+k,yy=y(z);bar(J.verm,x,yy,z,x,yy+.95,z,.07);B.add(new THREE.SphereGeometry(.1,8,6),J.gold,x,yy+1.02,z)}
    for(let k=0;k<14;k++)bar(J.verm,x,y(116+k)+.9,116+k,x,y(117+k)+.9,117+k,.05)}
   for(const z of [118,128])cy(.3,.3,6,J.timber,14,-2,z,{},8);bz(12,16,0,1,114.5,116,J.stone);
-  for(const [a,b] of [[10.7,12.2],[15.8,17.3]])bz(a,b,1.4,7.2,115.6,118,J.stone,{cast:1});bz(10.7,17.3,6.4,7.9,115.6,118,J.stone,{cast:1});bz(12.2,15.8,2.6,6.4,110,117.98,J.black);
-  bz(12.2,15.8,2.62,2.95,110,117.9,J.plank);bz(11.6,16.4,6.1,6.45,117.85,118.3,J.timber,{cast:1});for(const x of [12.25,15.55])bz(x,x+.2,2.95,6.05,114.4,116.6,J.timber);
-  for(const x of [12.2,15.5])for(const y of [3.6,5.2])bz(x,x+.3,y,y+.12,114.35,116.65,J.black);roof({cx:14,cz:117.4,w:7.6,d:2.8,ye:7.9,h:.9,p:1.2,fl:.25});
+  for(const [a,b] of [[10.7,12.2],[15.8,17.3]])bzU(a,b,1.4,7.2,115.6,118,J.stone,{cast:1});bzU(10.7,17.3,6.4,7.9,115.6,118,J.stone,{cast:1});bz(12.25,15.75,2.9,6.35,115.6,117.7,J.black);
+  bzU(12.2,15.8,2.55,2.95,116.6,118.05,J.stone);bz(11.6,16.4,6.12,6.47,117.95,118.35,J.timber,{cast:1});roof({cx:14,cz:117.4,w:7.6,d:2.8,ye:8.05,h:.9,p:1.2,fl:.25});
   for(const x of [11.4,16.6])paperLantern(x,5.4,118.25,.55,1)}
 
  /* ======== the festival street: stalls with striped awnings, nobori banners, lantern strings, a float, the taiko stage ======== */
@@ -2635,8 +2642,9 @@ function buildJapan(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,spr=
    B.add(new THREE.CylinderGeometry(1.1,1.1,1.4,20).rotateZ(PI/2),J.timber,182,4.5,84,{cast:1});for(const s of [-1,1])B.add(new THREE.CircleGeometry(1.08,20).rotateY(s*PI/2),M.paint,182+s*.71,4.5,84,pc(0xe8dcc0));
    bz(181,183,3.2,3.6,83,85,J.timber);for(let k=0;k<10;k++)paperLantern(176.5+k*1.2,9,90.3,.5,k%2)}}
 
+ const HRECT=[];
  /* the town: rows of wooden houses round the edges of the lower terrace, dark boards, white plaster up top, tiled roofs, a lantern at some doors */
- {const q=rng(71),house=(x,z,w,d,face)=>{const h=3+q()*1.6,two=q()<.45;bz(x-w/2,x+w/2,2,2+h,z-d/2,z+d/2,J.timber,{cast:1});if(two)walls(x-w/2+.4,x+w/2-.4,z-d/2+.4,z+d/2-.4,2+h,2+h+2.4,{step:1.8});
+ {const q=rng(71),house=(x,z,w,d,face)=>{HRECT.push([x-w/2-2.6,x+w/2+2.6,z-d/2-2.6,z+d/2+2.6]);const h=3+q()*1.6,two=q()<.45;bz(x-w/2,x+w/2,2,2+h,z-d/2,z+d/2,J.timber,{cast:1});if(two)walls(x-w/2+.4,x+w/2-.4,z-d/2+.4,z+d/2-.4,2+h,2+h+2.4,{step:1.8});
    const y1=two?2+h+2.4:2+h;roof({cx:x,cz:z,w:w+1.4,d:d+1.4,ye:y1,h:1.4+w*.06,p:1.3,fl:.3});if(two)roof({cx:x,cz:z,w:w+1.6,d:d+1.6,ye:2+h,h:.5,p:1.2,fl:.25});
    const fx=face==='e'?x+w/2:face==='w'?x-w/2:x,fz=face==='s'?z+d/2:face==='n'?z-d/2:z,ax=face==='e'?.06:face==='w'?-.06:0,az=face==='s'?.06:face==='n'?-.06:0;
    for(let k=-1;k<=1;k++){const ox=face==='n'||face==='s'?k*w/3.2:0,oz=face==='e'||face==='w'?k*d/3.2:0;bz(fx+ox-.55+ax-(ax?.02:0),fx+ox+.55+ax+(ax?.02:0),2.2,3.9,fz+oz-.55+az-(az?.02:0),fz+oz+.55+az+(az?.02:0),k?J.paper:J.black)}
@@ -2647,8 +2655,8 @@ function buildJapan(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,spr=
  /* the lantern tower south of the street: four posts, a railed platform open to the east, a little roof, lantern strings out to poles */
  {const X0=120,X1=124,Z0=104,Z1=108;for(const x of [X0+.2,X1-.2])for(const z of [Z0+.2,Z1-.2])cy(.14,.14,10.4,J.timber,x,7.2,z,{cast:1},8);bz(X0,X1,6.6,7,Z0,Z1,J.plank,{cast:1});
   for(const [ax,az,qx,qz] of [[X0,Z0,X1,Z0],[X0,Z1,X1,Z1],[X0,Z0,X0,Z1]]){bar(J.verm,ax,7.9,az,qx,7.9,qz,.05);bar(J.verm,ax,7,az,ax,7.9,az,.05)}for(let x=X0;x<X1;x+=.5)bz(x,x+.25,5.4,6.6,Z0-.02,Z0,M.paint,pc(x%1<.5?0xd8392f:0xffffff));
-  roof({cx:122,cz:106,w:6,d:6,ye:12.8,h:1.6,p:1.3,fl:.35});for(const [px,pz] of [[110,96],[134,96],[110,116],[134,116]]){bar(J.timber,px,2,pz,px,7.5,pz,.06);for(let k=1;k<6;k++){const u=k/6;paperLantern(lerp(122,px,u),lerp(11.8,7.3,u)-.8*Math.sin(PI*u)-.3,lerp(106,pz,u),.45,k%2)}}
-  for(let i=0;i<10;i++)paperLantern(X0+.3+i*.38,11.9,Z0-.1,.32,i%2)}
+  roof({cx:122,cz:106,w:6,d:6,ye:12.8,h:1.6,p:1.3,fl:.35});for(const [px,pz] of [[110,96],[134,96],[110,116],[134,116]]){bar(J.timber,px,2,pz,px,7.5,pz,.06);const SP=u=>[lerp(122,px,u),lerp(11.8,7.4,u)-.8*Math.sin(PI*u),lerp(106,pz,u)];for(let k=0;k<12;k++){const a=SP(k/12),b2=SP((k+1)/12);bar(M.rope,a[0],a[1],a[2],b2[0],b2[1],b2[2],.015)}for(let k=1;k<6;k++){const q2=SP(k/6);paperLantern(q2[0],q2[1]-.3,q2[2],.45,k%2)}}
+  bar(M.rope,X0,12.15,Z0-.1,X1,12.15,Z0-.1,.015);for(let i=0;i<10;i++)paperLantern(X0+.3+i*.38,11.9,Z0-.1,.32,i%2)}
  /* ======== the lake with the floating torii, cranes on its shore ======== */
  toriiX(150,142,-4,6.6,15.03,{r:.42});
  /* ======== the tea garden: the tea house on the pond's west bank, the moon bridge, the stone lantern, the zen garden, the great torii ======== */
@@ -2658,7 +2666,7 @@ function buildJapan(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,spr=
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setIndex(ii);g.computeVertexNormals();if(g.attributes.normal.getY(0)<0)flipG(g);B.add(g,J.plank,0,.01,0,{cast:1});
   for(let k=0;k<24;k++){const z=20.5+k,yy=y(z);bz(90.1,93.9,yy-.55,yy-.02,z-.5,z+.5,J.verm)}
   for(const x of [90,94])for(let k=0;k<=24;k+=3){const z=20+k,yy=y(z);bar(J.verm,x,yy,z,x,yy+.9,z,.06);if(k<24)bar(J.verm,x,yy+.85,z,x,y(z+3)+.85,z+3,.05)}
-  stoneLantern(65.3,24,8,1.4);for(const [x,z] of [[48,30],[48,40],[106,26],[106,40],[70,48],[100,48]])stoneLantern(x,z,8,.9);
+  stoneLantern(65.3,24,8,1.4,1);for(const [x,z] of [[48,30],[48,40],[106,26],[106,40],[70,48],[100,48]])stoneLantern(x,z,8,.9);
   /* the zen garden: raked gravel inside a low wall, five rocks with moss at their feet */
   {const x0=36,x1=64,z0=42,z1=52;for(const [ax,az,qx,qz] of [[x0,z0,x1,z0],[x1,z0,x1,z1],[x0,z1,x1,z1],[x0,z0,x0,z1]])bz(Math.min(ax,qx)-.2,Math.max(ax,qx)+.2,8,8.5,Math.min(az,qz)-.2,Math.max(az,qz)+.2,J.plaster);
    const q=rng(21);for(const [x,z,s] of [[42,46,1.4],[45,48.5,.8],[52,45,1.1],[58,49,1.6],[60,45.5,.7]]){B.add(new THREE.IcosahedronGeometry(s,1),M.rock,x,8+s*.35,z,Object.assign({sy:.7,ry:q()*6,cast:1},pc(0x7a776e)));cy(s*1.35,s*1.35,.04,M.paint,x,8.03,z,pc(win?0xe8eef4:0x5a7a3a),14)}}
@@ -2700,20 +2708,28 @@ function buildJapan(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,spr=
 
  /* ======== the hot springs: rock-rimmed pools, the three rocks over the big one, a waterfall, a wooden inn, steam ======== */
  {{const q=rng(44);for(const [x,z] of [[88,-128],[88,-136],[84,-140],[82,-145],[95,-148],[86,-122],[108,-127],[112,-120.6]]){const s2=1+q()*1.4;B.add(new THREE.IcosahedronGeometry(s2,1),M.rock,x,50+s2*.35,z,Object.assign({sy:.75,ry:q()*6,cast:1},pc(new THREE.Color(.4+q()*.08,.38+q()*.07,.34+q()*.05))))}}
-  rockBlock(90,100,-134,-126,58,48,1,1);rockBlock(84,100,-146,-138,64,48,2,1);rockBlock(110,114,-125.6,-122.4,53,45.4,3,1);rockBlock(78,96,-152,-146,60,48,4);rockBlock(80,90,-126,-120.5,55,48,5);
+  rockBlock(90,100.2,-134,-126,58,48,1,1);rockBlock(84,100.2,-146,-138,64,48,2,1);rockBlock(110,114,-125.6,-122.4,53,45.4,3,1);rockBlock(78,96,-152,-146,60,48,4);rockBlock(85.6,92,-126,-120.5,55,48,5);
   rockBlock(96,106.2,-164,-152.4,68,46,11,0,{inZ1:1});rockBlock(109.8,124,-164,-152.4,69.5,46,12,0,{inZ1:1});rockBlock(105.4,110.6,-168,-154,65.4,46,13,0,{inZ1:1,flat:1});
-  {const wm=new THREE.Mesh(new THREE.PlaneGeometry(3.2,14).rotateX(-PI/2),J.onsen.clone());wm.material.opacity=.95;uvS(wm.geometry,1,3);wm.position.set(108,65.5,-161);wm.renderOrder=1;world.add(wm);
+  {const wm=new THREE.Mesh(new THREE.PlaneGeometry(3.2,14).rotateX(-PI/2),J.onsen.clone());wm.material.opacity=.95;uvS(wm.geometry,1,3);wm.position.set(108,65.62,-161);wm.renderOrder=1;world.add(wm);
    const sheet=(mt,w,bow,dz)=>{const nY=14,pp=[],uu=[],ii=[],H0=65.7,H1=49.6;for(let j=0;j<=nY;j++){const t=j/nY,y=lerp(H0,H1,t),z=-153.9+dz+bow*Math.sin(Math.min(1,t*1.6)*PI/2)-.5*t*t,ww=w*(1+.35*t);
      for(const sx of [-1,1]){pp.push(108+sx*ww/2,y,z);uu.push(sx>0?1:0,(1-t)*3.2)}if(j)ii.push((j-1)*2,j*2,(j-1)*2+1,(j-1)*2+1,j*2,j*2+1)}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uu,2));g.setIndex(ii);g.computeVertexNormals();
     const fm=new THREE.Mesh(g,mt);fm.renderOrder=3;fm.raycast=()=>{};world.add(fm)};
    sheet(M.fall,2.8,1.1,0);const f2=M.fall.clone();f2.map=M.fall.map;f2.opacity=.55;sheet(f2,3.3,1.35,.15);
-   const foam=new THREE.Mesh(new THREE.CircleGeometry(3,24).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false}));foam.position.set(108,49.63,-150.6);foam.scale.set(1.2,1,.8);foam.renderOrder=2;world.add(foam);
+   const foam=new THREE.Mesh(new THREE.CircleGeometry(3,24).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false}));foam.position.set(108,49.68,-150.6);foam.scale.set(1.2,1,.8);foam.renderOrder=2;world.add(foam);
    for(const [x,z] of [[108,-150.4],[106.6,-150],[109.4,-150.2]])BCH.fx.push({w:new V3(x,49.8,z),k:3})}
   walls(62,82,-132,-114,50,54,{fill:J.plaster,step:2.5});bz(61.6,82.4,50,50.4,-132.4,-113.6,J.plank);roof({cx:72,cz:-123,w:24,d:22,ye:54,h:3.4,p:1.5,fl:.45});
   for(let k=0;k<6;k++)B.add(new THREE.PlaneGeometry(.8,1.1),M.flag,82.05,52.6,-126+k*.9,Object.assign({ry:PI/2},pc(k%2?0x2f4a8a:0x3a5a9a)));
   for(const [x,z] of [[116,-136],[78,-156],[142,-132],[124,-126]])BCH.fx.push({w:new V3(x,50,z),k:3});
-  for(const [x,z] of [[96,-118],[136,-118],[66,-160],[146,-160]])stoneLantern(x,z,50,.9)}
+  for(const [x,z] of [[96,-118],[134,-119],[66,-160],[146,-160]])stoneLantern(x,z,50,.9);
+  /* the geyser: a pale mineral crust round a bubbling vent, steaming. it erupts when you launch off it (japanFrame) */
+  {const X=140,Z=-115,sm=new THREE.MeshStandardMaterial({color:win?0xd8dde2:0xa09884,roughness:.95,map:J.earth.map,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6});
+   const crust=new THREE.Mesh(new THREE.CircleGeometry(2,24).rotateX(-PI/2),sm);crust.position.set(X,50.012,Z);crust.receiveShadow=true;crust.raycast=()=>{};world.add(crust);
+   const vw=new THREE.Mesh(new THREE.CircleGeometry(.75,20).rotateX(-PI/2),J.onsen);vw.position.set(X,50.03,Z);vw.renderOrder=1;world.add(vw);
+   {const q=rng(19);for(let k=0;k<11;k++){const a=k/11*TAU+q()*.3,rr=1.9+q()*.3,s2=.22+q()*.2;B.add(new THREE.IcosahedronGeometry(s2,0),M.rock,X+Math.cos(a)*rr,50+s2*.3,Z+Math.sin(a)*rr,Object.assign({sy:.6,ry:q()*6},pc(0xb8ae98)))}}
+   const gm=M.fall.clone();gm.side=THREE.DoubleSide;gm.opacity=.85;const col=new THREE.Mesh(new THREE.CylinderGeometry(.32,.75,1,16,1,true).translate(0,.5,0),gm);col.position.set(X,50.02,Z);col.renderOrder=3;col.raycast=()=>{};world.add(col);
+   const cap=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.4,depthWrite:false}));cap.position.set(X,50.8,Z);cap.renderOrder=3;cap.raycast=()=>{};world.add(cap);
+   JP2.gey={col,cap,t:9};BCH.fx.push({w:new V3(X,50.1,Z),k:3})}}
 
  /* ======== the cable car: the lower station on the temple terrace's edge, the upper on the east peak, a pylon in the gorge, the cabin ======== */
  {const yc=x=>44+(x-166)*6/110;bz(154,166,33.6,34,-74,-66,J.plank,{cast:1});for(const x of [155,165])for(const z of [-73.5,-66.5])cy(.25,.25,9.6,PM.conc,x,28.8,z,{},8);
@@ -2733,9 +2749,9 @@ function buildJapan(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,spr=
    pine=IM(new THREE.ConeGeometry(1,1,7),J.leaf,3400),blob=IM(new THREE.IcosahedronGeometry(1,1),J.leaf,2900),trunk=IM(new THREE.CylinderGeometry(.5,.8,1,5),J.bark,6400),shrub=IM(new THREE.IcosahedronGeometry(1,1),J.leaf,900),crag=IM(new THREE.IcosahedronGeometry(1,0),J.crag2,700),
    put=(im,x,y,z,sx,sy,sz,ry,col)=>{E.set(0,ry,0);Q.setFromEuler(E);m4.compose(_v.set(x,y,z),Q,S3.set(sx,sy,sz));im.setMatrixAt(im.count,m4);if(col!==undefined)im.setColorAt(im.count,C.set(col));im.count++};
   const PN=win?[0xdfe6ec,0xc8d4d8,0x3a5a44]:[0x2f5a36,0x3a6a3c,0x2a4e30],DC=spr?[0xf4b6c8,0xf8cad8,0xeaa2b8,0xffd8e4]:aut?[0xd8462a,0xe8742a,0xf2a22e,0xb83220,0xc85a20]:[0xd0d6dc,0xbfc6cc];
-  const tree=(x,z,big,kind)=>{const y=H(x,z),s=(big?1.05:1)*lerp(.8,1.2,TQ());if(kind==='p'||(!kind&&TQ()<(spr||aut?.55:.6))){const h=lerp(7,12,TQ())*s;put(trunk,x,y+h*.2,z,.35*s,h*.4,.35*s,0);put(pine,x,y+h*.6,z,lerp(2.2,3.2,TQ())*s,h*.85,lerp(2.2,3.2,TQ())*s,TQ()*6,PN[TQ()*PN.length|0])}
+  const tree=(x,z,big,kind)=>{if(HRECT.some(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]))return;const y=H(x,z),s=(big?1.05:1)*lerp(.8,1.2,TQ());if(kind==='p'||(!kind&&TQ()<(spr||aut?.55:.6))){const h=lerp(7,12,TQ())*s;put(trunk,x,y+h*.2,z,.35*s,h*.4,.35*s,0);put(pine,x,y+h*.6,z,lerp(2.2,3.2,TQ())*s,h*.85,lerp(2.2,3.2,TQ())*s,TQ()*6,PN[TQ()*PN.length|0])}
    else{const h=lerp(3,5,TQ())*s,c=lerp(2.6,4,TQ())*s;put(trunk,x,y+h/2,z,.3*s,h,.3*s,0);put(blob,x,y+h+c*.45,z,c,c*.75,c,TQ()*6,DC[TQ()*DC.length|0])}};
-  const clear=(x,z)=>(z>52&&z<176&&x>-44&&x<204)||(z>8&&z<56&&x>26&&x<172)||(z>-104&&z<-36&&x>36&&x<164)||(z>-172&&z<-108&&x>56&&x<152)||(x>40&&x<106&&z>-40&&z<12)||(x>104&&x<136&&z>-42&&z<14)||(x>176&&x<248&&z>-104&&z<-36)||(x>150&&x<290&&z>-80&&z<-60);
+  const clear=(x,z)=>(z>52&&z<176&&x>-44&&x<204)||(z>8&&z<56&&x>26&&x<172)||(z>-104&&z<-36&&x>36&&x<164)||(z>-172&&z<-108&&x>56&&x<172)||(x>40&&x<106&&z>-40&&z<12)||(x>104&&x<136&&z>-42&&z<14)||(x>176&&x<248&&z>-104&&z<-36)||(x>150&&x<290&&z>-80&&z<-60);
   for(let i=0;i<48000&&pine.count<3300&&blob.count<2200;i++){const x=lerp(-200,400,TQ()),z=lerp(-330,300,TQ());if(clear(x,z))continue;const d=Math.hypot(x-100,(z+20)*.8);if(TQ()>clamp(1.5-d/360,.22,1))continue;tree(x,z)}
   /* the town's own trees: round the moat, by the lake, at the street ends, in the garden, on the temple terrace */
   for(const [x,z] of [[-20,66],[0,66],[20,66],[40,66],[-20,134],[0,134],[20,134],[54,104],[54,116],[118,116],[186,118],[186,150],[124,168],[160,168],[52,80],[52,96],[196,72],[196,96],
@@ -2828,6 +2844,8 @@ function japanFrame(t,gdt){const J=BCH&&BCH.jp;if(!J)return;
   if(d.T<0){d.T=4+Math.random()*7;d.tx=lerp(d.x0,d.x1,Math.random());d.tz=lerp(d.z0,d.z1,Math.random())}
   if(dd>.2){const s=Math.min(dd,1.1*gdt);p.x+=dx/dd*s;p.z+=dz/dd*s;mv=1;d.yaw+=wrap(Math.atan2(-dz,dx)-d.yaw)*Math.min(1,gdt*3)}d.g.rotation.y=d.yaw;d.ph+=gdt*(mv?7:0);
   d.legs.forEach((l,i)=>l.rotation.z=mv?Math.sin(d.ph+(i%2?PI:0)+(i>1?.6:0))*.45:0);d.hd.rotation.z=mv?0:-.6-.2*Math.sin(t*.7+d.yaw)}
+ if(J.gey){const G=J.gey;G.t+=gdt;const e=G.t<3.2?Math.sin(PI*Math.min(1,G.t/3.2))**.45:0,idle=.45+.22*Math.sin(t*5.3)+.12*Math.sin(t*13.1),h=Math.max(idle,e*12);
+  G.col.scale.set(1+e*.7,h,1+e*.7);G.cap.position.y=50.02+h;G.cap.scale.setScalar(.5+e*1.8);G.cap.material.opacity=.3+.35*e}
  for(const mk of J.monkeys){mk.g.position.y=mk.y+.03*Math.sin(t*1.3+mk.ph);mk.g.rotation.y+=Math.sin(t*.3+mk.ph)*.002}
  for(const c of J.cranes)c.g.children[2].rotation.z=-.3+.15*Math.sin(t*.8+c.g.position.x);
  /* fireworks over the lake */
@@ -5177,7 +5195,7 @@ const STK=[[1,2],[1,3],[1,4],[3,4],[3,5],[5,7],[4,6],[6,8],[2,9],[2,10],[9,10],[
 const J=()=>lvl.jumps[jIdx];
 let rec=[],recOn=false,replay=null,lastRec=null;
 
-function resetCh(keep){ch.crT=0;{const f=S.face>0?0:PI;if(keep){ch.ph=wrap(ch.ph);ch.ph0=f+Math.round((ch.ph-f)/TAU)*TAU}else ch.ph0=ch.ph=f}ch.tw=false;ch.h=0;ch.hold=false;holds.clear();ch.slot=1;ch.lastFlip=0;ch.al=0;ch.av=0;ch.charge=0;ch.cT=0;ch.lam=0;ch.lv=0;ch.th=spot.t==='hand'?PI:0;ch.bar={x:spot.bx,y:spot.by};ch.catches=0;ch.preH=0;ch.kicks=0;ch.ut=FLIPS.map(()=>0);ch.tl=0;ch.holdT=0;ch.cb=1;ch.ign=[];ch.go=false;ch.kp=0;ch.wd=0;ch.rel=0;ch.ex=0;ch.bnc=0;ch.maxF=0;ch.tb=null;ch.pDn=-9;ch.soft=0;ch.sw=0;ch.pool=0;ch.sev=0;ch.hsum=0;ch.hmax=0;ch.vc=0;ch.ps=0;ch.wb=null;ch.shk=null;bedsUp();if(spot.t==='rope'){ch.al=spot.al0;ropeEnd()}if(spot.t==='zip'){ch.zs=0;ch.zu=0;zipBar()}if(spot.t==='slide'){ch.zs=0;ch.zu=spot.v0||1.2;ch.popT=null;ch.kp=0}ch.barC=spot.mr||null;ch.bmo=ch.barC?[ch.barC.x,ch.barC.y]:null;ch.lbo=null;
+function resetCh(keep){ch.crT=0;{const f=S.face>0||(spot&&spot.t==='slide')?0:PI;if(keep){ch.ph=wrap(ch.ph);ch.ph0=f+Math.round((ch.ph-f)/TAU)*TAU}else ch.ph0=ch.ph=f}ch.tw=false;ch.h=0;ch.hold=false;holds.clear();ch.slot=1;ch.lastFlip=0;ch.al=0;ch.av=0;ch.charge=0;ch.cT=0;ch.lam=0;ch.lv=0;ch.th=spot.t==='hand'?PI:0;ch.bar={x:spot.bx,y:spot.by};ch.catches=0;ch.preH=0;ch.kicks=0;ch.ut=FLIPS.map(()=>0);ch.tl=0;ch.holdT=0;ch.cb=1;ch.ign=[];ch.go=false;ch.kp=0;ch.wd=0;ch.rel=0;ch.ex=0;ch.bnc=0;ch.maxF=0;ch.tb=null;ch.pDn=-9;ch.soft=0;ch.sw=0;ch.pool=0;ch.sev=0;ch.hsum=0;ch.hmax=0;ch.vc=0;ch.ps=0;ch.wb=null;ch.shk=null;bedsUp();if(spot.t==='rope'){ch.al=spot.al0;ropeEnd()}if(spot.t==='zip'){ch.zs=0;ch.zu=0;zipBar()}if(spot.t==='slide'){ch.zs=0;ch.zu=spot.v0||1.2;ch.popT=null;ch.kp=0}ch.barC=spot.mr||null;ch.bmo=ch.barC?[ch.barC.x,ch.barC.y]:null;ch.lbo=null;
  ch.foot.set(spot.t==='edge'?spot.x-.3:spot.t==='rail'?spot.x-.25:spot.x,spot.t==='rail'?spot.y+1.095:spot.y,0);st='ready';stT=0;rec=[];recOn=false;$('#trick').textContent=''}
 function setupJump(){const j=J(),b=lvl.b[j.from];spot={t:j.type,x:b.x1,y:b.top,bx:j.bx,by:j.by};resetCh();
  zoneMs.forEach((z,i)=>z.material.opacity=i===jIdx?.45:i<jIdx?.12:.18);
@@ -5342,7 +5360,7 @@ let pickN=0;function openPick(n){pickN=n;const cur=n===1?S.f1:S.f2;$('#fpkH').te
  $('#fpkG').innerHTML=FLIPS.map((f,i)=>`<button class="fpk${i===cur?' on':''}" data-i="${i}">${FICON[i]}<b>${f.n}</b><small>${f.x||'&nbsp;'}</small></button>`).join('');$('#fpkWrap').hidden=false}
 function closePick(){$('#fpkWrap').hidden=true}
 let tipTO=0;function tip(h){const t=$('#ctrlTip');t.innerHTML=h;t.classList.add('on');clearTimeout(tipTO);tipTO=setTimeout(()=>t.classList.remove('on'),1300)}
-function ctrlSync(){$('#bFace').innerHTML=I.face(S.face);$('#bDir').innerHTML=I.dir(S.fl);$('#bF1').innerHTML=I.flip(S.f1);$('#bF2').innerHTML=I.flip(S.f2);if(st==='ready'||st==='menu'){ch.ph0=ch.ph=S.face>0?0:PI}save()}
+function ctrlSync(){$('#bFace').innerHTML=I.face(S.face);$('#bDir').innerHTML=I.dir(S.fl);$('#bF1').innerHTML=I.flip(S.f1);$('#bF2').innerHTML=I.flip(S.f2);if(st==='ready'||st==='menu'){ch.ph0=ch.ph=S.face>0||(spot&&spot.t==='slide')?0:PI}save()}
 const SPDS=[.6,.8,1,1.25,1.5,1.75,2];if(!SPDS.includes(S.spd))S.spd=1;if(!SPDS.includes(S.tws))S.tws=1;
 const CYC=[()=>{S.face=-S.face;ctrlSync();tip(S.face>0?'Facing forward':'Facing backward<small>×1.3</small>')},
  ()=>{S.fl=S.fl==='back'?'front':'back';ctrlSync();tip(S.fl==='back'?'Backflip':'Frontflip<small>×1.2</small>')},
@@ -5430,7 +5448,7 @@ $('#fpMenu').onclick=()=>{sfx.click();openFP()};
 /* launch speeds are tuned so that with Spring legs maxed and default flip speed, a tuck tops out at a double on flat ground, ledges and drops up to about 7 m. only the giant drops leave time for a triple */
 function toAir(){const from=st;st='air';stT=0;ch.tOff=simT;ch.ap=0;ch.pk=0;ch.vo.set(0,0,0);ch.rel=0;ch.why='';ch.blend=0;ch.h=0;ch.kickCD=0;ch.ign=CR.filter(c=>rodGap(c)<.25);ch.ignMv=!!(spot&&spot.mr)||!!(from==='swing'&&ch.barC&&ch.barC.mv);{const f=FLIPS[ch.slot===2?S.f2:S.f1];for(let i=0;i<15;i++)holdPose[i]=f.pose[i]||0;IKT=f.ik||null}ch.tl=0;ch.dv=0;ch.rl=0;ch.ro=0;ch.dw=0;$('#meter').hidden=true;$('#fpHint').textContent='';S.stats.j++;ch.y0=Math.min(W[13].y,W[14].y);
  if(mode==='level')hint('Hold anywhere for flip 1, or hold button 2 for flip 2. Let go to open up and land');sfx.jump(from)}
-function launch(){const c=ch.charge,jp=1+.045*S.jp,pw=(.72+.28*c)*jp,dir=(S.fl==='back'?1:-1)*(Math.cos(ch.ph0)>0?1:-1),a=jumpAng(spot.t,ch.lam),spinL=-.35*ch.lv;ch.from=cur.slice();
+function launch(){if(spot.gey&&BCH&&BCH.jp&&BCH.jp.gey){BCH.jp.gey.t=0;noise(1.6,.55,1100,140,.6);tone(52,.9,'sine',.45,26)}const c=ch.charge,jp=1+.045*S.jp,pw=(.72+.28*c)*jp,dir=(S.fl==='back'?1:-1)*(Math.cos(ch.ph0)>0?1:-1),a=jumpAng(spot.t,ch.lam),spinL=-.35*ch.lv;ch.from=cur.slice();
  if(spot.t==='hand'){const v=VHAND*pw;worldPt(PC,_P.set(spot.x-.22,spot.y+.07,0),HP,ch.th,ch.ph,ch.P);ch.v.set(v*Math.cos(a),v*Math.sin(a),0);ch.Lm=dir*SPIN0*(.9+.3*c)+spinL;ch.base=PI}
  else{const v=(spot.t==='flat'?VFLAT:spot.t==='spring'?VFLAT*SPRING_K*(spot.k||1):spot.t==='tramp'?VFLAT*TRAMP_K:VMAX)*pw,fs=Math.cos(ch.ph)>0?1:-1;
   /* take off from where the old ankle-tipped crouch had its centre, so every jump is tuned as before. the body drawn from the hip-folded crouch catches up in the first moment of flight (VOT) */
