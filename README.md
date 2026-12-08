@@ -56,6 +56,12 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Foam pit: land any way you like, half points
   - Springboard: about 1.5× the height of a standing jump
   - Vaults, uneven bars (let go of the low bar to catch the high one), a balance beam, and a balcony 6 m up with a padded wall across the gap to kick off
+  - **The bar hall** (part two, the hall runs on to 180 m): 9 more spots, 21 in all
+    - Bar run: four steel bars stepping down; swing, let go on the way up, catch the next. Mid bar starts halfway down it
+    - Box tower (lean long and catch the horizontal bar), the horizontal bar itself (giants and flyaways), parallel bars (a handstand at the end), the bar gap (fly from one bar to the other)
+    - The scaffold: a deck at 6 m (lean long to catch a bar, swing on to the next and drop into the second foam pit), the bar off it, and the top deck at 9.5 m into the foam
+    - Steel bars catch you if a hand comes within 42 cm, on the way to the bar or falling onto it. They're placed where a release anywhere from about 30° to 70° past the bottom of a swing reaches the next one (checked with a bot)
+    - The catch: a bell-like ding over a soft hand slap. Each catch in a run of catches rings a step higher up a major scale, so a chain plays a little tune. The wooden uneven bars knock instead
 - **Beach**: a seaside town beach that runs out into a wild cove, 24 spots in 10 parts that each face their own way, so you jump along the sea wall, out to sea off the pier, back toward the shore off the swim platform and across the rocks. Day, sunset or night, picked on the map card. Free play only
   - Switching to a spot in another part flies the camera up and over to it. Tap to skip the flight
   - Promenade: kiosk roof, the promenade rail, the sea wall drop to the sand, and a wooden breakwater (groyne) to wall flip off

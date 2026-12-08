@@ -368,7 +368,9 @@ function noise(d,vol,f,f2,q){const a=ac();if(!a||!S.snd)return;if(!NB){NB=a.crea
  const t=a.currentTime,s=a.createBufferSource(),bq=a.createBiquadFilter(),g=a.createGain();s.buffer=NB;bq.type='bandpass';bq.Q.value=q||1;bq.frequency.setValueAtTime(f,t);if(f2)bq.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(bq).connect(g).connect(outN(a));s.start(t);s.stop(t+d)}
 const sfx={jump(from){bodySfx.jump(from)},kick(){tone(170,.12,'sine',.55,70);noise(.08,.3,700,200)},flip(){bodySfx.flip()},land(k=0){tone(140,.2,'sine',.6,45);noise(.12,.3,300,120);tone(62,.16+.14*k,'sine',.3+.5*k,30)},
  win(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.16),i*75))},boing(d){tone(70+d*60,.28,'sine',.45,190+d*160);noise(.1,.12,400,150)},pump(){tone(300,.12,'triangle',.18,520)},foam(){noise(.45,.45,900,180,.5);tone(110,.2,'sine',.2,60)},
- click(){tone(660,.05,'square',.05)},grab(){tone(540,.09,'triangle',.3,360);noise(.07,.22,2600,1300,3)},coin(){tone(1250,.08,'square',.07);setTimeout(()=>tone(1680,.14,'square',.07),70)},bad(){tone(300,.25,'sawtooth',.1,150)}};
+ click(){tone(660,.05,'square',.05)},grab(metal=true,n=1){const st=[0,4,7,12,16,19,24,28][Math.min(7,Math.max(0,n-1))],f=(metal?1180:520)*2**(st/12);
+  tone(150,.09,'sine',.32,85);noise(.045,.16,1800,700,2);
+  if(metal){tone(f,1.25,'sine',.2);tone(f*2.76,.55,'sine',.07);tone(f*5.4,.22,'sine',.035);tone(f*2,.4,'sine',.05)}else{tone(f,.28,'sine',.17);tone(f*3.1,.1,'sine',.05)}},coin(){tone(1250,.08,'square',.07);setTimeout(()=>tone(1680,.14,'square',.07),70)},bad(){tone(300,.25,'sawtooth',.1,150)}};
 
 /* ---------- body sounds: jumps, flips and bails ----------
    built from short layers with soft attacks (no clicks), all through one gentle compressor so a pile-up of hits never clips or crackles.
@@ -1236,9 +1238,9 @@ function mkJapan(){const spots=[];JP.forEach((A,ai)=>A.spots.forEach(q=>{const s
   seed:23,areas:JP,b:[],spots,start:spots.findIndex(q=>q.n==='Keep balcony'),dv:0,
   vars:[{k:'spring',n:'Spring',theme:'jpSpring',pic:'maps/temple-spring.jpg'},{k:'autumn',n:'Autumn',theme:'jpAutumn',pic:'maps/temple-autumn.jpg'},{k:'winter',n:'Winter',theme:'jpWinter',pic:'maps/temple-winter.jpg'}]}}
 const MAPS=[mkCity(),
- {n:'Gym',kind:'gym',d:'A gymnastics arena. Trampolines, a foam pit, vaults, uneven bars, a beam and a balcony to jump off.',room:[-9,92,30,30],seed:41,start:7,dv:1,
+ {n:'Gym',kind:'gym',d:'A gymnastics arena. Trampolines, a foam pit, vaults, uneven bars, a beam and a balcony to jump off, and the bar hall: steel bars to swing from bar to bar, a high bar, parallel bars, a box tower and a scaffold over a second foam pit.',room:[-9,180,30,30],seed:41,start:7,dv:1,
   vars:[{k:'day',n:'Day',theme:'gymDay',pic:'maps/gym-day.jpg'},{k:'night',n:'Night',theme:'gymNight',pic:'maps/gym-night.jpg'}],
-  b:[{x0:-9,x1:92,top:0,k:'floor',z:[-16,30]},{x0:-11,x1:-9,top:30,k:'wall'},{x0:92,x1:94,top:30,k:'wall'},
+  b:[{x0:-9,x1:92,top:0,k:'floor',z:[-16,30]},{x0:-11,x1:-9,top:30,k:'wall'},{x0:180,x1:182,top:30,k:'wall'},
    {x0:-9,x1:0,top:6,bot:5.4,k:'balcony',z:[-16,4]},{x0:-6.5,x1:7,top:.3,k:'mat',z:[-2.2,2.2]},{x0:7,x1:8,top:8.5,k:'pad',z:[-4.5,1.6]},
    {x0:22,x1:23.2,top:1.05,k:'horse',z:[-.6,.6]},{x0:23.6,x1:27.4,top:.2,k:'mat',z:[-2.2,2.2]},
    {x0:29,x1:30.2,top:1.35,k:'horse',z:[-.6,.6]},{x0:30.6,x1:34.4,top:.2,k:'mat',z:[-2.2,2.2]},
@@ -1246,12 +1248,24 @@ const MAPS=[mkCity(),
    {x0:44,x1:45.2,top:.22,k:'spring',z:[-.5,.5]},
    {x0:47.5,x1:51.5,top:1.1,tramp:1,push:55,pushY:.3,z:[-1.6,1.6]},{x0:52.2,x1:57.8,top:.3,k:'mat',z:[-2.2,2.2]},
    {x0:58.6,x1:69.6,top:.2,k:'mat',z:[-2.2,2.2]},{x0:70.2,x1:78.2,top:.2,k:'mat',z:[-2.2,2.2]},
-   {x0:80,x1:84,top:1.1,tramp:1,push:87.5,pushY:.8,z:[-1.6,1.6]},{x0:84,x1:90.4,top:.8,foam:1,z:[-2.8,2.8]},{x0:90.4,x1:91,top:1,k:'rim',z:[-3.2,3.2]}],
+   {x0:80,x1:84,top:1.1,tramp:1,push:87.5,pushY:.8,z:[-1.6,1.6]},{x0:84,x1:90.4,top:.8,foam:1,z:[-2.8,2.8]},{x0:90.4,x1:91,top:1,k:'rim',z:[-3.2,3.2]},
+   /* the bar hall */
+   {x0:95.5,x1:112.5,top:.2,k:'mat',z:[-2.2,2.2]},{x0:112.5,x1:119,top:.3,k:'mat',z:[-2.2,2.2]},{x0:119.5,x1:122,top:2.4,k:'box',z:[-.9,.9]},{x0:122,x1:132.5,top:.2,k:'mat',z:[-2.2,2.2]},
+   {x0:134.5,x1:137.5,top:1.95,bot:1.85,k:'pbar',z:[-.3,.3]},{x0:137.5,x1:142.5,top:.2,k:'mat',z:[-2.2,2.2]},{x0:142.5,x1:155.5,top:.2,k:'mat',z:[-2.2,2.2]},
+   {x0:157,x1:160,top:6,bot:5.8,k:'deck',z:[-1.3,1.3]},{x0:157,x1:158.6,top:9.5,bot:9.3,k:'deck',z:[-1.3,1.3]},{x0:160.5,x1:169,top:.2,k:'mat',z:[-2.2,2.2]},
+   {x0:169.5,x1:177.5,top:.8,foam:1,z:[-2.8,2.8]},{x0:177.5,x1:178.1,top:1,k:'rim',z:[-3.2,3.2]}],
+  /* steel bars in the bar hall: catch one with your hands and you swing from it */
+  bars:[[98,4],[101.5,3.5],[104.5,3.5],[108,3],[125.75,3.9],[145,3.6],[148.5,3.1],[163.75,7.5],[167.25,7]],
   spots:[{n:'Balcony',t:'edge',x:0,y:6,lbl:'wall jump'},{n:'Crash wall',t:'flat',x:5.3,y:.3,w:1},{n:'Floor',t:'flat',x:15.5,y:0,lbl:'floor exercise'},
    {n:'Low vault',t:'edge',x:23.2,y:1.05,lbl:'vault'},{n:'Vault',t:'edge',x:30.2,y:1.35,lbl:'vault'},{n:'High vault',t:'edge',x:37.2,y:1.8,lbl:'vault'},
    {n:'Springboard',t:'spring',x:44.6,y:.22,lbl:'big air'},{n:'Trampoline',t:'tramp',x:49.5,y:1.1,lbl:'bounce combo'},
    {n:'Low bar',t:'bar',x:61,y:.2,bx:61,by:2.5,lbl:'uneven bars'},{n:'High bar',t:'bar',x:63.4,y:.2,bx:63.4,by:3.4,lbl:'uneven bars'},
-   {n:'Beam',t:'rail',x:73.25,y:0,lbl:'balance beam'},{n:'Foam pit',t:'tramp',x:82,y:1.1,lbl:'trampoline + foam pit'}]},mkBeach(),mkStreets(),mkPark(),mkJapan()];
+   {n:'Beam',t:'rail',x:73.25,y:0,lbl:'balance beam'},{n:'Foam pit',t:'tramp',x:82,y:1.1,lbl:'trampoline + foam pit'},
+   {n:'Bar run',t:'bar',x:98,y:.2,bx:98,by:4,steel:1,lbl:'swing bar to bar'},{n:'Mid bar',t:'bar',x:104.5,y:.2,bx:104.5,by:3.5,steel:1,lbl:'halfway down the bar run'},
+   {n:'Box tower',t:'edge',x:122,y:2.4,lbl:'lean long, catch the bar'},{n:'Horizontal bar',t:'bar',x:125.75,y:.2,bx:125.75,by:3.9,steel:1,lbl:'giants and flyaways'},
+   {n:'Parallel bars',t:'hand',x:137.5,y:1.95,lbl:'handstand dismount'},{n:'Bar gap',t:'bar',x:145,y:.2,bx:145,by:3.6,steel:1,lbl:'fly to the far bar'},
+   {n:'Scaffold',t:'edge',x:160,y:6,lbl:'lean long, catch the bar'},{n:'Scaffold bar',t:'bar',x:163.75,y:.2,bx:163.75,by:7.5,steel:1,lbl:'swing into the foam'},
+   {n:'Scaffold top',t:'edge',x:158.6,y:9.5,lbl:'9.5 m into the foam pit'}]},mkBeach(),mkStreets(),mkPark(),mkJapan()];
 /* saves from before the merge point at one of five maps: Rooftops, Crane yard, Skyline, Back alley, Gym. saves from the old city (city 1) point at a spot
    that isn't there any more: both start the new city from its first spot */
 if((S.city|0)<2){if(!S.city&&(S.map|0)>=4)S.map=1;else if(!S.city||(S.map|0)===0){S.map=0;S.spot=MAPS[0].start}S.city=2;save()}
@@ -1293,7 +1307,7 @@ function buildWorld(lv){newWorld();CB=lv.b;FOAMB=[];const r=rng(lv.n*31+5);
 /* in the city the light sits 340 m back from you, above the tallest tower and mast, so nothing that throws a shadow on you is cut off by the shadow's near
    plane. (64 m back, a tower's shadow on the street ended where that plane sliced it, and the slice moved up and down with you as you jumped) */
 function shadowFor(m){const c=m.kind==='city',h=c?22:14;KD=c?16:1;Object.assign(key.shadow.camera,{left:-h,right:h,top:h,bottom:-h,far:c?480:80});key.shadow.bias=c?-.00014:-.0008;key.shadow.camera.updateProjectionMatrix()}
-function buildMap(m){shadowFor(m);ROPE.material.color.set(0xc9a66b);RPR=.028;if(m.kind==='gym'){buildGym(m);CR.forEach(c=>c.mat='wood')}else if(m.kind==='beach')buildBeach(m);else if(m.kind==='park')buildPark(m);else if(m.kind==='japan')buildJapan(m);else if(m.kind==='city')buildCity(m);warmGL()}
+function buildMap(m){shadowFor(m);ROPE.material.color.set(0xc9a66b);RPR=.028;if(m.kind==='gym'){buildGym(m);CR.forEach(c=>{if(!c.steel)c.mat='wood'})}else if(m.kind==='beach')buildBeach(m);else if(m.kind==='park')buildPark(m);else if(m.kind==='japan')buildJapan(m);else if(m.kind==='city')buildCity(m);warmGL()}
 /* compile every shader and upload every mesh and texture the map uses now, while it loads. left to themselves they happen the first time
    each thing comes into view, and on a phone that's a visible hitch (the big board at the Catwalk was the worst) */
 function warmGL(){try{world.updateMatrixWorld(true);R.compile(scene,cam);
@@ -1349,17 +1363,17 @@ function buildGym(m){newWorld();const v=mapVar(m),day=v.k==='day';setTheme(v.the
  for(let x=W0+5;x<W1;x+=10){bx(.35,1.3,LZ,g.truss,x,H-.9,ZC);for(const z of [-10,-1,9,19]){const l=add(cylG,g.lamp,x,H-1.65,z);l.scale.set(.8,.16,.8);l.receiveShadow=false}}
  for(const z of [-10,9])bx(LX,.3,.3,g.truss,X,H-1.4,z);
  /* stands along the back wall: concrete tiers, seat rows, an ad board along the front, and a crowd when it's competition night */
- const SX=[[2.5,30],[31.5,60],[61.5,90]],ROWS=10,ZF=-7.6,RD=.84,RH=.48;
- for(let i=0;i<ROWS;i++){const zf=ZF-i*RD,top=.55+i*RH;bx(87.5,top,zf-Z0,g.step,46.25,top/2,(zf+Z0)/2);for(const [a,b] of SX)bx(b-a,.42,.42,i%4===3?g.seatB:g.seatA,(a+b)/2,top+.21,zf-.5)}
- bx(87.5,1,.2,g.navy,46.25,.5,ZF+.1);{const o=pl(87.5,.8,g.led,46.25,.5,ZF+.21);o.receiveShadow=false}
- if(!day){const N=1400,bod=new THREE.InstancedMesh(new THREE.BoxGeometry(.44,.56,.3),g.crowd,N),hed=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,8,6),g.crowd,N),o=new THREE.Object3D(),col=new THREE.Color();
+ const SX=[[2.5,30],[31.5,60],[61.5,90],[91.5,120],[121.5,150]],ROWS=10,ZF=-7.6,RD=.84,RH=.48;
+ for(let i=0;i<ROWS;i++){const zf=ZF-i*RD,top=.55+i*RH;bx(147.5,top,zf-Z0,g.step,76.25,top/2,(zf+Z0)/2);for(const [a,b] of SX)bx(b-a,.42,.42,i%4===3?g.seatB:g.seatA,(a+b)/2,top+.21,zf-.5)}
+ bx(147.5,1,.2,g.navy,76.25,.5,ZF+.1);{const o=pl(147.5,.8,g.led,76.25,.5,ZF+.21);o.receiveShadow=false}
+ if(!day){const N=2400,bod=new THREE.InstancedMesh(new THREE.BoxGeometry(.44,.56,.3),g.crowd,N),hed=new THREE.InstancedMesh(new THREE.SphereGeometry(.13,8,6),g.crowd,N),o=new THREE.Object3D(),col=new THREE.Color();
   const SH=[0x3dffc0,0xff3d7f,0xffc94d,0xffffff,0x8b5cff,0x3d8bff,0x22252e,0xe8475e,0x6c7086],SK=[0xf1c9a5,0xd9a273,0xa86b45,0x6e4429,0xf6dcc2];let n=0;
   for(const [a,b] of SX)for(let i=0;i<ROWS;i++)for(let x=a+.4;x<b-.3&&n<N;x+=.62){if(r()<.3)continue;const zf=ZF-i*RD,top=.55+i*RH,s=.9+r()*.2;
    o.position.set(x+(r()-.5)*.12,top+.25+.28*s,zf-.42);o.rotation.set(0,(r()-.5)*.5,0);o.scale.setScalar(s);o.updateMatrix();bod.setMatrixAt(n,o.matrix);bod.setColorAt(n,col.set(SH[r()*SH.length|0]));
    o.position.y=top+.25+.69*s;o.updateMatrix();hed.setMatrixAt(n,o.matrix);hed.setColorAt(n,col.set(SK[r()*SK.length|0]));n++}
   bod.count=hed.count=n;world.add(bod,hed);
   /* spotlight pools on the apparatus */
-  for(const [x,s] of [[-2,10],[8,7],[15.5,14],[24.5,8],[31.5,8],[38.5,8],[45,6],[50.5,9],[63,12],[74,10],[86,12]]){const o2=pl(s,s,g.pool,x,.03,0,-PI/2);o2.receiveShadow=false;o2.renderOrder=1}}
+  for(const [x,s] of [[-2,10],[8,7],[15.5,14],[24.5,8],[31.5,8],[38.5,8],[45,6],[50.5,9],[63,12],[74,10],[86,12],[104,14],[121,6],[127,9],[136,7],[148,12],[160,10],[173,10]]){const o2=pl(s,s,g.pool,x,.03,0,-PI/2);o2.receiveShadow=false;o2.renderOrder=1}}
  /* balcony: a mezzanine at the left end, 6 m up, glass rail on its open sides, open on the jump edge where you stand */
  for(const b of find('balcony')){const z0=b.z[0],z1=b.z[1],w=b.x1-b.x0,cx=(b.x0+b.x1)/2,zc=(z0+z1)/2;bx(w,b.top-b.bot,z1-z0,g.slab,cx,(b.top+b.bot)/2,zc,true);bx(.03,.12,z1-z0,g.yel,b.x1+.015,b.top-.06,zc);
   bx(w,1.05,.04,g.glass,cx,b.top+.53,z1-.05);tube(g.chrome,b.x0,b.top+1.07,z1-.05,b.x1,b.top+1.07,z1-.05,.03);
@@ -1395,11 +1409,26 @@ function buildGym(m){newWorld();const v=mapVar(m),day=v.k==='day';setTheme(v.the
   for(const s of [-1,1])add(bgeo(.4,1,(z1-z0-3.2)/2),g.padR,b.x0-.2,.5,s*(z1-z0+3.2)/4,true)}
  for(const b of find('rim'))add(bgeo(b.x1-b.x0,b.top,b.z[1]-b.z[0]),g.padR,(b.x0+b.x1)/2,b.top/2,(b.z[0]+b.z[1])/2,true);
  /* uneven bars and the beam: rods to the physics, dressing to the eye */
- for(const s of m.spots.filter(s=>s.t==='bar')){const x=s.bx,y=s.by;addRod(x,y,.035,1);tube(g.barW,x,y,-1.3,x,y,1.3,.035);
+ for(const s of m.spots.filter(s=>s.t==='bar'&&!s.steel)){const x=s.bx,y=s.by;addRod(x,y,.035,1);tube(g.barW,x,y,-1.3,x,y,1.3,.035);
   for(const z of [-1.3,1.3]){tube(g.chrome,x,.2,z,x,y+.04,z,.05);bx(1.4,.06,.16,g.black,x,.23,z);for(const sx of [-1,1])tube(g.chrome,x,y,z,x+sx*1.7,.2,z+Math.sign(z)*1.1,.008)}}
  {const c=add(cylG,g.chrome,57.6,.45,-2.9);c.scale.set(.05,.9,.05);add(new THREE.CylinderGeometry(.3,.22,.22,16),g.black,57.6,.95,-2.9,true)}
  for(const s of m.spots.filter(s=>s.t==='rail')){const x=s.x-.25,y=s.y+1.05;addRod(x,y,.045,0);bx(.1,.16,5,g.suede,x,y+.045-.08,0,true);
   for(const z of [-1.9,1.9]){for(const sx of [-1,1])tube(g.chrome,x,y-.06,z,x+sx*.36,.2,z,.04);bx(.9,.05,.18,g.black,x,.225,z)}}
+ /* ======== part two, the bar hall ======== */
+ /* steel bars: a polished bar between chrome uprights, guy cables to floor plates */
+ for(const [x,y] of m.bars||[]){addRod(x,y,.03,1);CR[CR.length-1].steel=1;tube(g.chrome,x,y,-1.4,x,y,1.4,.03);
+  for(const z of [-1.4,1.4]){tube(g.chrome,x,0,z,x,y+.07,z,.05);bx(.46,.07,.46,g.black,x,.035,z,true);for(const sx of [-1,1]){const fx=x+sx*Math.min(2,y*.55),fz=z+Math.sign(z)*1.3;tube(g.black,x,y,z,fx,.06,fz,.009);bx(.22,.05,.22,g.black,fx,.025,fz)}}}
+ /* the box tower: three foam plyo boxes */
+ for(const b of find('box'))for(let i=0;i<3;i++){const h=b.top/3,w=b.x1-b.x0;bx(w-i*.12,h-.02,1.8-i*.12,i%2?g.blue:g.red,(b.x0+b.x1)/2,h*i+h/2,0,true);bx(w-i*.12+.01,.04,1.8-i*.12+.01,g.yel,(b.x0+b.x1)/2,h*(i+1)-.03,0)}
+ /* parallel bars: two rails on chrome uprights */
+ for(const b of find('pbar')){for(const z of [-.24,.24]){tube(g.barW,b.x0,b.top-.03,z,b.x1,b.top-.03,z,.028);for(const x of [b.x0+.4,b.x1-.4]){tube(g.chrome,x,.12,z*1.6,x,b.top-.03,z,.035)}}
+  for(const x of [b.x0+.4,b.x1-.4])bx(.2,.12,1.1,g.black,x,.06,0,true)}
+ /* the scaffold: galvanised tube, grating decks at 6 m and 9.5 m open on the east side, rails, braces and a ladder up the west face */
+ {const X0=157,X1=160,XT=158.6,Z=1.3,D1=6,D2=9.5;for(const x of [X0,X1])for(const z of [-Z,Z])tube(g.chrome,x,0,z,x,x===X1?D1+1.05:D2+1.05,z,.045);for(const z of [-Z,Z])tube(g.chrome,XT,D1,z,XT,D2+1.05,z,.045);
+  for(const [a,b2,y] of [[X0,X1,D1],[X0,XT,D2]]){bx(b2-a,.2,2*Z,g.navy,(a+b2)/2,y-.1,0,true);for(let x=a+.15;x<b2;x+=.3)bx(.04,.012,2*Z-.1,g.black,x,y+.006,0);
+   for(const z of [-Z,Z])for(const yy of [y+.5,y+1.05])tube(g.chrome,a,yy,z,b2,yy,z,.03);for(const yy of [y+.5,y+1.05])tube(g.chrome,X0,yy,-Z,X0,yy,Z,.03);bx(b2-a,.15,.03,g.yel,(a+b2)/2,y+.075,-Z);bx(b2-a,.15,.03,g.yel,(a+b2)/2,y+.075,Z)}
+  for(const z of [-Z,Z])for(let y=0;y<D1-1;y+=2.2)tube(g.chrome,X0,y+.2,z,X1,y+2.2,z,.025);
+  for(let y=.3;y<D2;y+=.32)tube(g.chrome,X0-.25,y,-.35,X0-.25,y,.35,.02);for(const z of [-.35,.35])tube(g.chrome,X0-.25,0,z,X0-.25,D2+1.05,z,.03)}
  rodClear()}
 
 /* ---------- beach ---------- */
@@ -5687,7 +5716,7 @@ function catchBar(c){const P=ch.P,al=Math.atan2(P.x-c.x,-(P.y-c.y)),ft=FLIPS[ch.
  cur.splice(0,15,...HANG);hangDraw(cur,al,ph);const bad=swingHit()>=0;for(let i=0;i<15;i++)W[i].copy(cj[i]);
  if(bad){ch.bar=bar0;crash();return}
  ch.preH+=Math.round(Math.abs(ch.th-ch.base)/TAU)*2;ch.catches++;ch.lastFlip=0;ch.ph=ph;ch.tw=false;ch.al=al;ch.av=clamp(vt/.88*.9+.15*w,-10,10);ch.ex=Math.max(0,.5*ch.av*ch.av+G*(1-Math.cos(al))-G*(1-Math.cos(mode==='level'?2.4:2.3)));
- ch.cb=0;ch.kp=0;ch.wd=0;holds.clear();ch.hold=false;ch.h=0;st='swing';stT=0;sfx.grab();if(mode==='level')hint('Caught it. Hold to swing, let go to fly')}
+ ch.cb=0;ch.kp=0;ch.wd=0;holds.clear();ch.hold=false;ch.h=0;st='swing';stT=0;sfx.grab(c.mat!=='wood',ch.catches);if(mode==='level')hint('Caught it. Hold to swing, let go to fly')}
 /* how far you can fall before it counts as a bail. in the city that is 4 m below the lowest roof near you, not the street at the far end.
    over a wide street with nothing near, it's the next roof the way you're going (the zipline crosses streets: miss the hotel and you're
    out at its deck height, not down at the low roof you've already passed) */
@@ -5699,6 +5728,8 @@ function collide(){let foot=null,hit=false,kick=null,nf=0;const hs=[];
  for(const b of FOAMB)for(let i=0;i<15;i++)if(inside(W[i],b,.15)){foamIn(b);return}
  for(const b of WATER){const z=b.z||ZD;for(let i=0;i<15;i++){const p=W[i];if(p.y<b.top&&p.x>b.x0&&p.x<b.x1&&p.z>z[0]&&p.z<z[1]){waterIn(b,i);return}}}
  for(let k=ch.ign.length-1;k>=0;k--)if(rodGap(ch.ign[k])>.35)ch.ign.splice(k,1);
+ /* steel bars reach out to you: a hand within 42 cm of one, on the way to it or falling onto it, grabs it */
+ for(const c of CR){if(!c.steel||!c.grab||ch.ign.includes(c))continue;for(const k of [7,8])if(Math.hypot(W[k].x-c.x,W[k].y-c.y)<.42&&(ch.v.x*(c.x-W[k].x)+ch.v.y*(c.y-W[k].y)>-.5||ch.v.y<0)){catchBar(c);return}}
  for(const c of CR){if(ch.ign.includes(c)||(ch.ignMv&&c.mv))continue;const h=rodHit(c);if(!h)continue;
   if(h==='a'&&c.grab){catchBar(c);return}
   if(h==='f'&&ch.v.y<1.5){land({top:c.y+c.r,rod:c});return}
