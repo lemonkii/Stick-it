@@ -20,7 +20,7 @@ const SHOTS={'City':{si:18,cam:{p:[-34,76,38],l:[2,60,-6]}},
  /* the waterpark's camera is in the frame of the Kicker's lane (origin (0,70), facing east): the slide tower, its splash pool, the volcano off behind */
  'Waterpark':{si:5,cam:{p:[-3,15,19],l:[30,2,-16]}},
  /* the temple town's camera is in the frame of the Keep balcony's lane (origin (0,96), facing east): the castle, the festival street, the garden and the stairs up behind */
- 'Temple':{si:0,cam:{p:[96,26,54],l:[48,18,-36]}}};
+ 'Temple':{si:0,cam:{p:[100,38,40],l:[48,16,-40]}}};
 const only=process.argv.slice(2);
 (async()=>{fs.mkdirSync(OUT,{recursive:true});
  const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
