@@ -1959,8 +1959,8 @@ function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    bar(M.rope,210.33,PK_D+1.5,30.4,210.33,PK_D+1.5,87.8,.03)}
   /* danger signs */
   {const st=cTex(160,96,(g2,w,h)=>{g2.fillStyle='#f4f2ee';g2.fillRect(0,0,w,h);g2.fillStyle='#d8392f';g2.fillRect(0,0,w,30);g2.fillStyle='#fff';g2.font='900 22px sans-serif';g2.textAlign='center';g2.fillText('DANGER',w/2,23);
-    g2.fillStyle='#1c1c22';g2.font='900 26px sans-serif';g2.fillText('SHARKS',w/2,60);g2.font='bold 13px sans-serif';g2.fillText('NO SWIMMING',w/2,84)},1),sm=new THREE.MeshBasicMaterial({map:st,side:THREE.DoubleSide});
-   for(const [x,z,ry,dx,dz] of [[180.6,33,-PI/2,-1,0],[180.6,70,-PI/2,-1,0],[196,28.6,PI,0,-1],[196,89.4,0,0,1],[180.6,86,-PI/2,-1,0]]){bar(M.dwood,x,PK_D,z,x,PK_D+2.2,z,.05);B.add(new THREE.PlaneGeometry(1.1,.66),sm,x+dx*.07,PK_D+2.25,z+dz*.07,{ry})}}
+    g2.fillStyle='#1c1c22';g2.font='900 26px sans-serif';g2.fillText('SHARKS',w/2,60);g2.font='bold 13px sans-serif';g2.fillText('NO SWIMMING',w/2,84)},1),sm=new THREE.MeshBasicMaterial({map:st});
+   for(const [x,z,ry,dx,dz] of [[180.6,33,-PI/2,-1,0],[180.6,70,-PI/2,-1,0],[196,28.6,PI,0,-1],[196,89.4,0,0,1],[180.6,86,-PI/2,-1,0]]){bar(M.dwood,x,PK_D,z,x,PK_D+2.2,z,.05);for(const k of [1,-1])B.add(new THREE.PlaneGeometry(1.1,.66),sm,x+dx*.07*k,PK_D+2.25,z+dz*.07*k,{ry:ry+(k<0?PI:0)})}}
   /* the cloud of blood a bite leaves, spreading on the surface */
   {const bt=cTex(128,128,(g2,w,h)=>{for(let i=0;i<14;i++){const x=64+R3()*50,y=64+R3()*50,r=14+Math.random()*28,gr=g2.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(150,10,8,.75)');gr.addColorStop(1,'rgba(120,0,0,0)');g2.fillStyle=gr;g2.fillRect(0,0,w,h)}},1),
     bm=new THREE.Mesh(new THREE.CircleGeometry(1,24).rotateX(-PI/2),new THREE.MeshBasicMaterial({map:bt,transparent:true,depthWrite:false,opacity:0}));bm.renderOrder=2;bm.visible=false;bm.userData.t=99;world.add(bm);PK.blood=bm}
