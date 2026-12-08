@@ -335,7 +335,7 @@ const HEART=f=>`<svg viewBox="0 0 20 20"><path d="M10 17.5S2 12.6 2 7.2A4.2 4.2 
 const STAR=f=>`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="${f?'#ffc94d':'rgba(255,255,255,.15)'}"/></svg>`;
 
 /* ---------- save ---------- */
-const DEF={coins:0,unlocked:1,stars:{},best:{},jp:0,fs:0,outfit:0,owned:[0],snd:1,vol:100,plays:0,f1:0,f2:3,fl:'back',face:1,map:0,spot:0,freeBest:0,seenFree:0,spd:1,tws:1,rcam:'cine',slo:0,mv:{},blood:1,ccam:0,grav:'float',sharp:0,inf:0,tut:0,lt:0,rm:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0,stats:{},mb:{},ach:{}};
+const DEF={coins:0,unlocked:1,stars:{},best:{},jp:0,fs:0,outfit:0,owned:[0],snd:1,vol:100,plays:0,f1:0,f2:3,fl:'back',face:1,map:0,spot:0,freeBest:0,seenFree:0,spd:1,tws:1,rcam:'cine',slo:0,mv:{},blood:1,ccam:0,grav:'float',sharp:0,inf:0,clipWm:1,tut:0,lt:0,rm:matchMedia('(prefers-reduced-motion: reduce)').matches?1:0,stats:{},mb:{},ach:{}};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem('stickit-v1')||'{}'))}catch(e){S=Object.assign({},DEF)}S.mv=Object.assign({},S.mv);
 /* lifetime stats (Stats page and awards), best trick per map, awards won (id: when). players from before the tutorial existed skip it */
 S.stats=Object.assign({j:0,l:0,b:0,f:0,tw:0,mf:0,mtw:0,bp:0,drop:0,dv:0,sh:0,cn:0,t:0},S.stats);S.mb=Object.assign({},S.mb);S.ach=Object.assign({},S.ach);
@@ -5444,6 +5444,7 @@ const SETS=[
  {g:'Sound and effects',items:[
   {k:'vol',n:'Volume',t:'rng'},
   {k:'blood',n:'Blood',t:'tog',al:'Blood on bails',on:v=>{if(!v)bloodClear()}}]},
+ {g:'Clips',items:[{k:'clipWm',n:'Watermark',t:'tog',al:'Stick It watermark on saved clips'}]},
  {g:'Accessibility',note:'Reduce motion stops menu animations and softens camera shake.',items:[
   {k:'lt',n:'Larger text',t:'tog',al:'Larger text in menus and hints',on:a11y},
   {k:'rm',n:'Reduce motion',t:'tog',al:'Reduce motion',on:a11y}]}];
@@ -6291,7 +6292,7 @@ function statLand(pts,top){if(rec){rec.trick={name:SCX.name,pts};rec.where=curMa
 /* ---------- clips ----------
    Save clip (next to the replay button in free play) plays your last jump back and records it as a vertical 720×1280 video: the renderer is
    resized to the clip for the length of the replay, so the replay camera frames it for portrait instead of it being cropped. each frame is copied
-   to a 2D canvas with the trick and a small watermark on top, and that canvas is recorded (captureStream + MediaRecorder: mp4 on iPhone, webm
+   to a 2D canvas with a small Stick It watermark (switchable), and that canvas is recorded (captureStream + MediaRecorder: mp4 on iPhone, webm
    elsewhere). clips are kept on this device in IndexedDB as raw bytes (older iOS can't store blobs there) and listed on the Clips page */
 let CAP=null,clipDBp=null;
 const clipDB=()=>clipDBp||(clipDBp=new Promise((res,rej)=>{const r=indexedDB.open('stickit-clips',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -6307,13 +6308,10 @@ function saveClip(){if(!lastRec||CAP||replay)return;ac();sfx.click();const mime=
  startReplay(lastRec);if(!replay){clipEnd();return}CAP.t0=replay.t;CAP.t1=replay.f[replay.f.length-1][0];
  const chunks=[],rec2=new MediaRecorder(cv.captureStream(30),Object.assign({videoBitsPerSecond:6e6},mime?{mimeType:mime}:{}));
  rec2.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};rec2.onstop=()=>clipStore(chunks,rec2.mimeType||mime||'video/webm');CAP.rec=rec2;rec2.start(250)}
-/* every frame while recording: the game's frame, then the trick at the top and the watermark at the bottom */
+/* every frame while recording: the game's frame, and the Stick It watermark at the bottom unless it's switched off (Settings, Clips) */
 function clipFrame(){const C=CAP;if(!C||!C.rec)return;if(!replay){C.rec.state!=='inactive'&&C.rec.stop();C.rec=null;return}
- const g=C.g,W2=C.W2,H2=C.H2;g.drawImage(R.domElement,0,0,W2,H2);g.textAlign='center';g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=14;
- if(C.info.name){g.fillStyle='#fff';g.font='italic 900 54px Rubik,system-ui,sans-serif';g.fillText(C.info.name,W2/2,150,W2-60);
-  if(C.info.pts){g.fillStyle='#ffc94d';g.font='900 46px Rubik,system-ui,sans-serif';g.fillText('+'+C.info.pts,W2/2,212)}}
- g.shadowBlur=0;g.font='italic 900 44px Rubik,system-ui,sans-serif';g.fillStyle='#ff3d7f';g.fillText('STICK IT',W2/2+3,H2-86);g.fillStyle='#fff';g.fillText('STICK IT',W2/2,H2-90);
- g.font='700 24px Rubik,system-ui,sans-serif';g.fillStyle='rgba(255,255,255,.85)';g.fillText(C.info.where,W2/2,H2-50,W2-60);
+ const g=C.g,W2=C.W2,H2=C.H2;g.drawImage(R.domElement,0,0,W2,H2);
+ if(S.clipWm){g.textAlign='center';g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=12;g.font='italic 900 44px Rubik,system-ui,sans-serif';g.fillStyle='#ff3d7f';g.fillText('STICK IT',W2/2+3,H2-66);g.shadowBlur=0;g.fillStyle='#fff';g.fillText('STICK IT',W2/2,H2-70)}
  const u=clamp((replay.t-C.t0)/Math.max(.1,C.t1-C.t0),0,1);$('#capBar').style.width=Math.round(u*100)+'%';
  if(!C.thumb&&u>.55){const tc=document.createElement('canvas');tc.width=180;tc.height=320;tc.getContext('2d').drawImage(C.cv,0,0,180,320);C.thumb=tc.toDataURL('image/jpeg',.72)}}
 /* the renderer back to the screen's size, the overlay away */
