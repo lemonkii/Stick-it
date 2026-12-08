@@ -6298,15 +6298,24 @@ let CAP=null,clipDBp=null;
 const clipDB=()=>clipDBp||(clipDBp=new Promise((res,rej)=>{const r=indexedDB.open('stickit-clips',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
 const clipReq=(mode,fn)=>clipDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('clips',mode),q=fn(tx.objectStore('clips'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}));
 const clipAll=()=>clipReq('readonly',s=>s.getAll()).then(l=>(l||[]).sort((a,b)=>b.id-a.id)),clipPut=c=>clipReq('readwrite',s=>s.put(c)),clipDel=id=>clipReq('readwrite',s=>s.delete(id));
-const clipMime=()=>{if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream||!window.indexedDB)return null;for(const m of ['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])if(MediaRecorder.isTypeSupported(m))return m;return ''};
+const clipMime=snd=>{if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream||!window.indexedDB)return null;
+ for(const m of [...(snd?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus']:[]),'video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'])if(MediaRecorder.isTypeSupported(m))return m;return ''};
+/* sound: the sounds of a jump (take-off, flips, landing, every hit of a bail, splashes, the crowd) are kept with its recording as [time, which, name,
+   arguments] and played again in step with any replay. while a clip records, the game's master output also feeds the recorder, so the clip has the
+   jump's sounds and the map's background sound as they were */
+const RSND={s:sfx,b:bodySfx};
+for(const [o,keys] of [['s',['kick','land','win','boing','pump','foam','grab','bad']],['b',['jump','flip','hit','slap','oof','crack','sand','splash','clunk','smash','squash','carHit','skid','tinkle','cheer','ooh']]])
+ for(const k of keys){const obj=RSND[o],fn=obj[k];if(typeof fn!=='function')continue;obj[k]=function(...a){if(recOn&&!replay&&rec)(rec.snd||(rec.snd=[])).push([rec.T||0,o,k,a]);return fn.apply(this,a)}}
+function replaySnd(a,b){const L=replay&&replay.f.snd;if(!L)return;for(const e of L)if(e[0]>a&&e[0]<=b){try{RSND[e[1]][e[2]](...e[3])}catch(_){}}}
 const CLIP_OK=clipMime()!==null,CLIP_MAX=40;
-function saveClip(){if(!lastRec||CAP||replay)return;ac();sfx.click();const mime=clipMime();if(mime===null){flash('<b>Clips need a newer browser</b>',1600);return}
+function saveClip(){if(!lastRec||CAP||replay)return;const A=ac();sfx.click();const snd=!!(A&&S.snd&&A.createMediaStreamDestination),mime=clipMime(snd);if(mime===null){flash('<b>Clips need a newer browser</b>',1600);return}
  const W2=720,H2=1280,cv=document.createElement('canvas');cv.width=W2;cv.height=H2;const tr=lastRec.trick||{},info={name:tr.name||'',pts:tr.pts||0,where:lastRec.where||curMap.n};
  CAP={cv,g:cv.getContext('2d'),W2,H2,info,pr:R.getPixelRatio(),thumb:null,cancel:false};
  R.setPixelRatio(1);R.setSize(W2,H2,false);cam.aspect=W2/H2;cam.fov=baseFov=58;cam.updateProjectionMatrix();{const t=Math.tan(cam.fov*PI/360);FD=Math.max(3.1/t,3.6/(t*cam.aspect))}
  const o=$('#capO');o.hidden=false;$('#capV').replaceChildren(cv);$('#capT').textContent='Saving clip';$('#capBar').style.width='0%';
  startReplay(lastRec);if(!replay){clipEnd();return}CAP.t0=replay.t;CAP.t1=replay.f[replay.f.length-1][0];
- const chunks=[],rec2=new MediaRecorder(cv.captureStream(30),Object.assign({videoBitsPerSecond:6e6},mime?{mimeType:mime}:{}));
+ let stm=cv.captureStream(30);if(snd){CAP.msd=A.createMediaStreamDestination();outN(A).connect(CAP.msd);stm=new MediaStream([...stm.getVideoTracks(),...CAP.msd.stream.getAudioTracks()])}
+ const chunks=[],rec2=new MediaRecorder(stm,Object.assign({videoBitsPerSecond:6e6},mime?{mimeType:mime}:{}));
  rec2.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};rec2.onstop=()=>clipStore(chunks,rec2.mimeType||mime||'video/webm');CAP.rec=rec2;rec2.start(250)}
 /* every frame while recording: the game's frame, and the Stick It watermark at the bottom unless it's switched off (Settings, Clips) */
 function clipFrame(){const C=CAP;if(!C||!C.rec)return;if(!replay){C.rec.state!=='inactive'&&C.rec.stop();C.rec=null;return}
@@ -6315,7 +6324,7 @@ function clipFrame(){const C=CAP;if(!C||!C.rec)return;if(!replay){C.rec.state!==
  const u=clamp((replay.t-C.t0)/Math.max(.1,C.t1-C.t0),0,1);$('#capBar').style.width=Math.round(u*100)+'%';
  if(!C.thumb&&u>.55){const tc=document.createElement('canvas');tc.width=180;tc.height=320;tc.getContext('2d').drawImage(C.cv,0,0,180,320);C.thumb=tc.toDataURL('image/jpeg',.72)}}
 /* the renderer back to the screen's size, the overlay away */
-function clipEnd(){if(!CAP)return;R.setPixelRatio(CAP.pr);rsW=0;CAP=null;$('#capO').hidden=true;$('#capV').replaceChildren()}
+function clipEnd(){if(!CAP)return;if(CAP.msd&&OUTG){try{OUTG.disconnect(CAP.msd)}catch(_){}}R.setPixelRatio(CAP.pr);rsW=0;CAP=null;$('#capO').hidden=true;$('#capV').replaceChildren()}
 function clipStore(chunks,mime){const C=CAP,blob=new Blob(chunks,{type:mime.split(';')[0]});if(!C)return;const info=C.info,thumb=C.thumb,dur=C.t1-C.t0,cancel=C.cancel;clipEnd();
  if(cancel)return;if(!blob.size){flash('<b>That clip didn\'t record</b><em>Try again</em>',1800);return}
  blob.arrayBuffer().then(buf=>clipPut({id:Date.now(),name:info.name,pts:info.pts,where:info.where,dur,mime:blob.type,buf,thumb}))
@@ -6428,7 +6437,7 @@ let last=performance.now(),acc=0,clock=0,slo=1;
 /* game time per real second: the air is a touch slowed, a bail runs at full speed, and the slow mo setting eases the air down to SLOMO */
 const SLOMO=.55,tScale=()=>(st==='air'||st==='bounce'?AIR_TS:1)*slo;
 function loop(now){requestAnimationFrame(loop);if(stageEl.clientWidth!==rsW||stageEl.clientHeight!==rsH)resize();let dt=Math.min(.05,(now-last)/1000);last=now;if(paused)dt=0;clock+=dt;if(SCR&&(st!=='crash'||replay||paused||!S.snd))bodySfx.scrapeOff();
- if(replay){const f=replay.f,end=f[f.length-1][0];replay.t=Math.min(end,replay.t+dt);replayPose();if(replay.t>=end)endReplay()}
+ if(replay){const f=replay.f,end=f[f.length-1][0],t0r=replay.t;replay.t=Math.min(end,replay.t+dt);replaySnd(t0r,replay.t);replayPose();if(replay.t>=end)endReplay()}
  else if(world){slo=st==='crash'?1:slo+((S.slo&&(st==='air'||st==='bounce')?SLOMO:1)-slo)*Math.min(1,dt*9);acc+=dt*tScale();let n=0;while(acc>=STEP&&n<20){for(let i=0;i<15;i++)Wr[i].copy(W[i]);step(STEP);acc-=STEP;n++}
   if(st==='air'&&mode==='level'){const fl=Math.floor((Math.abs(ch.th-ch.base)+.5)/TAU)+ch.preH/2,hf=Math.floor((ch.ph-ch.ph0+.3)/PI);$('#trick').textContent=(fl?fl+(fl>1?' flips':' flip'):'')+(hf?(fl?' · ':'')+(hf/2)+' twist':'')}}
  {const ia=replay||Wr[2].distanceToSquared(W[2])>2.25?1:Math.min(1,acc/STEP);for(let i=0;i<15;i++)Wd[i].lerpVectors(Wr[i],W[i],ia);
