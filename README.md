@@ -91,6 +91,17 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
   - Around the pools: gardens and lawns in stone kerbs with palms, ferns, bushes and flowers, cabanas, snack huts (smoothies, ice cream, tacos, burgers, drinks, a surf shop, tickets, lockers, towels) with picnic tables, a beach volleyball court, a kids' splash pad with mushroom fountains, an entrance fountain, hedges, benches, showers, flower pots and towels on the lagoon sand. All kept out of the lanes and off the side the cameras look from
   - Outside the fence: a hedge all round, a jungle belt (about 2,500 low-poly trees and palms, instanced, so a few draw calls), low-poly mountains behind it near enough to show through the fog, and a road out from the entrance
   - People: sunbathers on loungers, swimmers in every pool (not the shark lagoon), queues on the towers, lifeguards, someone coming down each slide now and then, people riding rings round the river, the galleon's crew. Tiki torches, pool lights and slide light strips after dark
+- **Temple**: Kumoyama, a mountain temple town, 25 spots in 22 lanes, all facing east up a valley that climbs north: the town and castle at the bottom, the tea garden on a terrace above, torii stairs through a bamboo grove, the temple and pagoda on the next terrace, hot springs on the top one, a cable car across a gorge to the east. Three seasons on the map card: spring (cherry blossom, by day), autumn (maples, at sunset) and winter (snow, at night, lanterns lit, fireworks over the lake). Free play only
+  - Roof slides (the waterpark's slide spot, with a roof for a track): you sit at the ridge and slide down the curved tiles; the eaves flare up at the end, so tapping just before them pops you off. The roof's shape is one function (`jpRoofY`) used for both the meshes and the tracks, so you ride exactly on the tiles. Three of them: the tea house into the koi pond, the temple's great roof into the lotus pond, and the pagoda's top roof
+  - Castle: an ishigaki base with a curved batter rising out of the moat, the keep stepped up its east side to a balcony at 30 m (into the moat), its second roof, the base's edge, a red bridge over the south moat
+  - Festival street: a row of stall roofs to hop, a lantern line to swing from, a float and the taiko stage roof, a lantern tower; stalls with striped awnings, banners, lantern strings, people in yukata. The floating torii stands in the lake beside it
+  - Tea garden: the tea house roof slide, the moon bridge, a stone lantern by the koi pond, the great torii at the foot of the stairs, a raked zen garden
+  - Up the hill: a red gate every 4 m up the stairs (jump off one), a rope swing over a pool in the bamboo grove
+  - Temple: the gate roof, a bar under the bell house, the main hall and pagoda roof slides, the pagoda's third roof from its corner
+  - Hot springs: three rocks over the big pool (8 m, 14 m by the waterfall, and the low one the monkeys sit on)
+  - Cable car: stand on the roof of the cabin as it goes back and forth across the gorge, 20-odd metres over the lake
+  - Life: koi in every pond, deer about the temple and garden, snow monkeys in the springs, cranes on the lake shore, a busy festival, monks, bathers, visitors on the stairs. Petals, leaves or snow fall round you all the time
+  - The ground is one heightfield on a 4 m grid, flat where the lanes are, with the moat, ponds and pools cut out of it and built separately; pines and the season's trees are instanced over the hills, with low-poly mountains behind
 
 ## Menus
 
