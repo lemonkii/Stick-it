@@ -89,6 +89,7 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
     - Human cannon: a big gilded cannon on the quarterdeck. You're in it with your head and arms out of the muzzle; tap and it goes off (a boom, smoke, sparks, a flash) and throws you 26 m out. It's a slide spot with a start speed (`v0`) and a 1 m track
   - Lazy river: a footbridge to drop onto the rubber rings drifting by on the current, a ring to ride, and a natural rock arch they float under (one piece, flat-topped at 5 m where you stand)
   - Around the pools: gardens and lawns in stone kerbs with palms, ferns, bushes and flowers, cabanas, snack huts (smoothies, ice cream, tacos, burgers, drinks, a surf shop, tickets, lockers, towels) with picnic tables, a beach volleyball court, a kids' splash pad with mushroom fountains, an entrance fountain, hedges, benches, showers, flower pots and towels on the lagoon sand. All kept out of the lanes and off the side the cameras look from
+  - Outside the fence: a hedge all round, a jungle belt (about 2,500 low-poly trees and palms, instanced, so a few draw calls), low-poly mountains behind it near enough to show through the fog, and a road out from the entrance
   - People: sunbathers on loungers, swimmers in every pool (not the shark lagoon), queues on the towers, lifeguards, someone coming down each slide now and then, people riding rings round the river, the galleon's crew. Tiki torches, pool lights and slide light strips after dark
 
 ## Menus

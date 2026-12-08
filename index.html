@@ -1706,12 +1706,41 @@ function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   for(const h of [...Object.values(HOLES),SAND]){const p=new THREE.Path();h.forEach(([x,z],i)=>i?p.lineTo(x,-z):p.moveTo(x,-z));p.closePath();sh.holes.push(p)}
   const g=new THREE.ShapeGeometry(sh).rotateX(-PI/2),uv=g.attributes.uv,P=g.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,P.getX(i)/4,P.getZ(i)/4);
   B.add(g,PM.deck,0,PK_D,0);
-  /* grass outside the fence, and a ring of jungle hills; the sea out past the lagoon */
-  const gs=new THREE.Shape();gs.moveTo(-600,260);gs.lineTo(600,260);gs.lineTo(600,-600);gs.lineTo(-600,-600);gs.lineTo(-600,260);const gp=new THREE.Path();gp.moveTo(PX0,-PZ0);gp.lineTo(PX1,-PZ0);gp.lineTo(PX1,-PZ1);gp.lineTo(PX0,-PZ1);gp.closePath();gs.holes.push(gp);
+  /* grass outside the fence, and a ring of jungle hills; the sea's gone, hidden behind the jungle now */
+  const gs=new THREE.Shape();gs.moveTo(-1600,1600);gs.lineTo(1600,1600);gs.lineTo(1600,-1600);gs.lineTo(-1600,-1600);gs.lineTo(-1600,1600);const gp=new THREE.Path();gp.moveTo(PX0,-PZ0);gp.lineTo(PX1,-PZ0);gp.lineTo(PX1,-PZ1);gp.lineTo(PX0,-PZ1);gp.closePath();gs.holes.push(gp);
   B.add(new THREE.ShapeGeometry(gs).rotateX(-PI/2),PM.grass,0,PK_D-.02,0);
-  const s=new THREE.Mesh(new THREE.PlaneGeometry(2600,1200).rotateX(-PI/2),M.sea);s.position.set(0,-.6,-900);world.add(s)}
+}
  for(let i=0;i<46;i++){const a=i/46*TAU+R2(-.05,.05),d=R2(420,520),x=120+Math.cos(a)*d,z=-20+Math.sin(a)*d;if(z<-300)continue;const s=R2(40,90);
   B.add(new THREE.SphereGeometry(1,12,8,0,TAU,0,PI/2),pick([M.green,M.dgreen]),x,0,z,{sx:s,sy:s*R2(.35,.6),sz:s})}
+ /* ---- outside the fence: a hedge round the edge, a jungle belt all round (instanced, so a couple of thousand trees cost a few draw calls), mountains
+    behind it close enough to show through the fog, a road out from the entrance ---- */
+ {const TQ=rng(123),tq=(a,b)=>a+(b-a)*TQ(),outD=(x,z)=>Math.max(PX0-x,x-PX1,PZ0-z,z-PZ1),road=(x,z)=>x<PX0+2&&Math.abs(z)<9,C=new THREE.Color(),M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),S3=new V3(),P3=new V3();
+  const IM=(geo,mt,n)=>{const im=new THREE.InstancedMesh(geo,mt,n);im.frustumCulled=false;im.count=0;im.raycast=()=>{};world.add(im);return im},put=(im,x,y,z,sx,sy,sz,rx,ry,rz,col)=>{E.set(rx,ry,rz);Q.setFromEuler(E);M4.compose(P3.set(x,y,z),Q,S3.set(sx,sy,sz));im.setMatrixAt(im.count,M4);if(col!==undefined)im.setColorAt(im.count,C.set(col));im.count++};
+  const leafM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true}),barkM=new THREE.MeshStandardMaterial({color:0x6b4a30,roughness:1});
+  const N=2600,can=IM(new THREE.IcosahedronGeometry(1,0),leafM,N),trk=IM(new THREE.CylinderGeometry(.6,1,1,5),barkM,N+600),pcr=IM(crownGeo(8,3.2,7),M.frond,600),bush=IM(new THREE.IcosahedronGeometry(1,0),leafM,700);
+  const GR=day?[0x3f7a2a,0x4d8a30,0x2f6a26,0x5a9636,0x386f2c]:dusk?[0x4a6a2a,0x56762e,0x3c5e28,0x627e34]:[0x24422a,0x2a4c2e,0x1e3a26,0x30522f];
+  /* the hedge along the fence, a gap at the entrance */
+  const hedge=(ax,az,qx,qz)=>{const L=Math.hypot(qx-ax,qz-az),n=Math.round(L/1.6);for(let i=0;i<=n;i++){const x=lerp(ax,qx,i/n),z=lerp(az,qz,i/n);if(road(x,z))continue;const sz=tq(.9,1.3);put(bush,x,PK_D-.1+sz*.6,z,sz,sz*.9,sz,0,tq(0,6),0,GR[TQ()*GR.length|0])}};
+  hedge(PX0+.8,PZ0+.8,PX1-.8,PZ0+.8);hedge(PX0+.8,PZ1-.8,PX1-.8,PZ1-.8);hedge(PX0+.8,PZ0+.8,PX0+.8,PZ1-.8);hedge(PX1-.8,PZ0+.8,PX1-.8,PZ1-.8);
+  /* the jungle: thick just outside the fence, thinning out over 200 m; a palm now and then near the park */
+  for(let i=0;i<40000&&can.count<N;i++){const x=tq(PX0-210,PX1+210),z=tq(PZ0-210,PZ1+210),d=outD(x,z);if(d<4||road(x,z))continue;if(TQ()>clamp(1.25-d/120,.12,1)*(d<90?1:.5))continue;
+   if(d<45&&TQ()<.28&&pcr.count<600){const h=tq(8,13),ry=tq(0,TAU),lean=tq(.04,.18),dx=Math.sin(ry)*lean*h,dz=Math.cos(ry)*lean*h;put(trk,x+dx/2,PK_D-.2+h/2,z+dz/2,.22,h,.22,Math.cos(ry)*lean,0,-Math.sin(ry)*lean);put(pcr,x+dx,PK_D-.2+h,z+dz,1,1,1,0,tq(0,6),0);continue}
+   const s=tq(3,6.5)*(d>60?1.25:1),h=tq(3,7)*(d>60?1.3:1);put(trk,x,PK_D-.2+h/2,z,s*.08,h,s*.08,0,0,0);put(can,x,PK_D-.2+h+s*.45,z,s,s*tq(.8,1.15),s*tq(.85,1.1),0,tq(0,6),0,GR[TQ()*GR.length|0])}
+  for(const im of [can,trk,pcr,bush]){im.instanceMatrix.needsUpdate=true;if(im.instanceColor)im.instanceColor.needsUpdate=true}
+  /* mountains: low-poly, green on the flanks, rock above, a little cloud of trees at the foot comes from the belt */
+  const mM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,vertexColors:true,flatShading:true}),cA=new THREE.Color(),cB=new THREE.Color();
+  const lowG=new THREE.Color(day?0x3f7a2a:dusk?0x4a6a2a:0x22402a),hiG=new THREE.Color(day?0x5a8a3a:dusk?0x667a3a:0x2c4a30),rk=new THREE.Color(day?0x7a6a58:dusk?0x806650:0x3a3a44);
+  for(const [x,z,r,h,sd] of [[-170,-80,62,58,1],[-195,40,72,74,2],[-150,150,52,46,3],[20,205,72,62,4],[150,215,84,80,5],[285,195,66,56,6],[405,-90,72,68,7],[415,45,66,58,8],[385,170,56,46,9],
+    [-40,-330,85,72,10],[140,-375,95,90,11],[330,-320,72,62,12],[-230,-250,70,60,13],[480,-260,80,70,14]]){
+   const g=new THREE.CylinderGeometry(r*.07,r,h,26,9),P=g.attributes.position,col=new Float32Array(P.count*3);
+   for(let i=0;i<P.count;i++){let px=P.getX(i),py=P.getY(i),pz=P.getZ(i);const k=(py+h/2)/h,a=Math.atan2(pz,px),rr=Math.hypot(px,pz);
+    if(rr>.01){const n=vnoise(Math.cos(a)*2.2+sd*5,k*3,Math.sin(a)*2.2)-.5,f=1+.35*n+.12*Math.sin(a*3+sd);px=Math.cos(a)*rr*f;pz=Math.sin(a)*rr*f}py+=h*.06*(vnoise(px*.05+sd,pz*.05,sd)-.5);P.setXYZ(i,px,py,pz);
+    cA.copy(lowG).lerp(hiG,clamp(k*1.6,0,1));if(k>.62)cA.lerp(rk,clamp((k-.62)*3.2,0,1));col.set([cA.r,cA.g,cA.b],i*3)}
+   g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();const mm=new THREE.Mesh(g,mM);mm.position.set(x,h/2-1,z);mm.raycast=()=>{};world.add(mm)}
+  /* the road in to the entrance */
+  {const rd=new THREE.Mesh(new THREE.PlaneGeometry(220,10).rotateX(-PI/2),new THREE.MeshStandardMaterial({color:day?0x6a6a70:0x3a3a42,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));
+   rd.position.set(PX0-110,PK_D-.015,0);rd.receiveShadow=true;world.add(rd);
+   const ln=new THREE.Mesh(new THREE.PlaneGeometry(220,.25).rotateX(-PI/2),new THREE.MeshBasicMaterial({color:0xf2e6b0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8}));ln.position.set(PX0-110,PK_D-.01,0);world.add(ln)}}
  /* a pool: tiled walls round its outline down to the floor, a coping, the floor, the water (ws = segments for a moving surface) */
  const pool=(pts,bot,o={})=>{{let a2=0;for(let i=0;i<pts.length;i++){const [ax,az]=pts[i],[qx,qz]=pts[(i+1)%pts.length];a2+=ax*qz-qx*az}if(a2<0)pts=pts.slice().reverse()}const n=pts.length,wall=o.wall||PM.tile,flr=o.floor||PM.floor;
   for(let i=0;i<n;i++){const [ax,az]=pts[i],[qx,qz]=pts[(i+1)%n],L=Math.hypot(qx-ax,qz-az),g=new THREE.PlaneGeometry(L,PK_D-bot),a=Math.atan2(qz-az,qx-ax);
