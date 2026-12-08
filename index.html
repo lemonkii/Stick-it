@@ -937,10 +937,10 @@ const PARK=[
  /* the wave pool: the snack bar and the lifeguard tower on the deck, the swell running from the machine at the deep end towards the shallow end */
  {a:'Wave pool',o:[0,0],yaw:0,
   b:[{x0:-40,x1:20,top:PK_D,k:'conc',z:[-26,26]},{x0:80,x1:96,top:PK_D,k:'conc',z:[-26,26]},
-   {x0:-16,x1:-8,top:3.4,k:'thatch',z:[-3,3]},{x0:16.6,x1:19,top:4.2,k:'tower',z:[-1.2,1.2]},
-   {x0:30,x1:36,top:.95,tramp:1,push:41,pushY:0,z:[-1.2,1.2]},{x0:46,x1:49.5,top:.8,tramp:1,push:54,pushY:0,z:[-1.75,1.75]}],
+   {x0:-16,x1:-8,top:3.4,k:'thatch',z:[-3,3]},{x0:16.6,x1:19,top:4.2,k:'tower',z:[-1.2,1.2]},{x0:16,x1:20,top:3.2,k:'paint',z:[-18,18]},{x0:-7,x1:-2.4,top:12,bot:11.7,k:'deck',z:[-1.4,1.4]},
+   {x0:30,x1:36,top:.95,tramp:1,push:41,pushY:0,z:[-1.2,1.2]},{x0:36,x1:37.2,top:.65,k:'pad',z:[-.75,.75],head:1},{x0:46,x1:49.5,top:.8,tramp:1,push:54,pushY:0,z:[-1.75,1.75]}],
   water:[{x0:20,x1:60,top:0,bot:-2.8,z:[-18,18],wave:1},{x0:60,x1:70,top:0,bot:-1.6,z:[-18,18],wave:1},{x0:70,x1:80,top:0,bot:-.8,z:[-18,18],wave:1}],
-  spots:[{n:'Snack bar roof',t:'edge',x:-8,y:3.4},{n:'Lifeguard tower',t:'edge',x:19,y:4.2,lbl:'into the waves'},
+  spots:[{n:'Wave zip',t:'zip',x:-4,y:12,zx0:-2.6,zy0:15.8,zx1:60,zy1:4.4,lbl:'drop into the waves, or onto the croc'},{n:'Lifeguard tower',t:'edge',x:19,y:4.2,lbl:'into the waves'},
    {n:'Inflatable croc',t:'tramp',x:33,y:.95,lbl:'bounce + dive'},{n:'Giant donut',t:'tramp',x:47.75,y:.8,lbl:'bounce + dive'}]},
  /* the little slides: one tower, three lanes, a splash pool */
  ...[['Mini kicker',5.2,'mini','small kicker'],['Kicker',8.2,'kick','kicker'],['Speed slide',11.2,'speed','fast and flat']].map(([n,h,k,lbl],i)=>({a:'Little slides',o:[0,64+i*6],yaw:0,
@@ -1774,13 +1774,13 @@ function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    for(let i=0;i<P.count;i++){const y=P.getY(i),k=(y+2.5)/5,a=Math.atan2(P.getZ(i),P.getX(i));if(k<.99){const rr=Math.hypot(P.getX(i),P.getZ(i))*(1+.09*vn(a,y,4));P.setX(i,Math.cos(a)*rr);P.setZ(i,Math.sin(a)*rr)}
     const h=clamp(1-k*1.5,0,1);c.set([.22+.3*h,.15+.08*h,.12],i*3);const f=clamp(1-k*1.25,0,1)**1.5*(ngt?1:dusk?.75:.5);gc.set([hot.r*f,hot.g*f,hot.b*f],i*3)}
    const ix=g.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+2];ix[i+2]=t}
-   g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();B.add(g,M.rock,VX,VT-2.5,0);
+   g.setAttribute('color',new THREE.BufferAttribute(c,3));g.computeVertexNormals();{const im=new THREE.Mesh(g,M.rock);im.position.set(VX,VT-2.5,0);im.receiveShadow=false;world.add(im)}
    const gg=g.clone();gg.setAttribute('color',new THREE.BufferAttribute(gc,3));gg.scale(.985,1,.985);const gm=new THREE.Mesh(gg,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
    gm.position.set(VX,VT-2.5,0);gm.renderOrder=2;world.add(gm)}
   {const lv=new THREE.Mesh(new THREE.CircleGeometry(6.1,40).rotateX(-PI/2),PM.lava);uvS(lv.geometry,2.2,2.2);lv.position.set(VX,LV,0);world.add(lv);
    const ht=cTex(128,128,(g2,w,h)=>{const gr=g2.createRadialGradient(64,64,2,64,64,64);gr.addColorStop(0,'rgba(255,140,50,.9)');gr.addColorStop(.4,'rgba(255,90,20,.35)');gr.addColorStop(1,'rgba(255,60,0,0)');g2.fillStyle=gr;g2.fillRect(0,0,w,h)},1),
-    sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ht,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:ngt?.9:dusk?.5:.22,fog:false}));sp.scale.set(26,20,1);sp.position.set(VX,VT+4,0);sp.renderOrder=3;sp.raycast=()=>{};world.add(sp);
-   PK.crater={x:VX,y:LV,lv}}
+    sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ht,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:ngt?.9:dusk?.45:0,fog:false}));sp.visible=!day;sp.userData.o=sp.material.opacity;sp.scale.set(26,20,1);sp.position.set(VX,VT+4,0);sp.renderOrder=3;sp.raycast=()=>{};world.add(sp);
+   PK.crater={x:VX,y:LV,lv,sp}}
   /* boulders on the rim */
   {const q=rng(12);for(let i=0;i<16;i++){const a=q()*TAU,s=.6+q()*1.1;B.add(new THREE.IcosahedronGeometry(s,0),M.rock,VX+Math.cos(a)*(VR+.4+s*.5),VT-.1,Math.sin(a)*(VR+.4+s*.5),Object.assign({sy:.7,ry:q()*6},pc(new THREE.Color(.3+q()*.08,.22+q()*.05,.18))))}}
   /* the catwalk: out from the top of the stair tower, over the rim, a springboard off its end. legs down to the rock, a sign at the start */
@@ -1811,7 +1811,7 @@ function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
     B.add(new THREE.PlaneGeometry(1.2,.4),new THREE.MeshBasicMaterial({map:cTex(96,32,(g,w,hh)=>{g.fillStyle='#1c1c22';g.fillRect(0,0,w,hh);g.fillStyle='#fff';g.font='bold 22px sans-serif';g.textAlign='center';g.fillText(h+' m',w/2,24)},1)}),7.53,h-.18,0,{ry:PI/2})}
    frame(null)})}
  /* ---- the wave pool's deck: the snack bar, the lifeguard tower, the inflatables ---- */
- {const A=AI('Snack bar roof');frame(A);
+ {const A=AI('Wave zip');frame(A);
   ub(8,2.75,6,1.2,M.plank,-12,PK_D+1.375,0,{cast:1});bz(-16.2,-7.8,3.25,3.4,-3.2,3.2,M.dwood,{cast:1});railRun(-16,-3.1,-8.2,-3.1,3.4,M.dwood,1.6);railRun(-16,3.1,-8.2,3.1,3.4,M.dwood,1.6);
   bar(M.dwood,-13,3.4,0,-13,5.6,0,.06);B.add(new THREE.ConeGeometry(2.2,1,9,1,true),M.thatch,-13,5.5,0,{cast:1});bz(-8.02,-7.98,PK_D+.9,PK_D+2,-2.4,2.4,M.black);for(const z of [-2,0,2])cy(.25,.25,.06,M.paint,-7.4,PK_D+1.05,z,pc(0xd8392f));
   B.add(new THREE.PlaneGeometry(4,.7),new THREE.MeshBasicMaterial({map:cTex(256,48,(g,w,h)=>{g.fillStyle='#ff7a1a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='900 34px sans-serif';g.textAlign='center';g.fillText('TIKI SNACKS',w/2,37)},1)}),-7.95,PK_D+2.45,0,{ry:PI/2});
@@ -1824,7 +1824,8 @@ function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   for(let k=0;k<5;k++)cm2(new THREE.ConeGeometry(.18,.4,5),0x2a8a3a,-1.8+k*.8,.95,0);croc.position.copy(WP(A,33,-.05,0));croc.rotation.y=A.yaw;world.add(croc);
   const don=new THREE.Mesh(new THREE.TorusGeometry(1.2,.6,12,24).rotateX(PI/2),new THREE.MeshStandardMaterial({color:0xff8ab0,roughness:.35}));don.castShadow=true;don.position.copy(WP(A,47.75,.2,0));world.add(don);
   for(let k=0;k<14;k++){const a=k/14*TAU;const s=new THREE.Mesh(new THREE.BoxGeometry(.25,.05,.08),new THREE.MeshStandardMaterial({color:pick([0xffffff,0xf2c12e,0x2f9ae0,0x3ab04a])}));s.position.set(Math.cos(a)*1.2,.6,Math.sin(a)*1.2);s.rotation.y=-a+r();don.add(s)}
-  PK.inf=[{g:croc,y:-.05,x:33,ph:0},{g:don,y:.2,x:47.75,ph:1.3}];frame(null)}
+  {const ai=AREAS.indexOf(A),bb=AREAS[ai].b,tc=bb.find(b=>b.tramp&&b.x0===30),td=bb.find(b=>b.tramp&&b.x0===46),hd=bb.find(b=>b.head);
+   PK.inf=[{g:croc,y:-.05,x:33,ai,b:tc,t00:tc.top,hb:hd,h0:hd.top},{g:don,y:.2,x:47.75,ai,b:td,t00:td.top}]}frame(null)}
  /* ---- the lagoon: sand round its north bank, the cliffs on the west shore with the waterfall, palms, the blob and its jumping tower ---- */
  {const sh=new THREE.Shape(),pts=SAND;
   pts.forEach(([x,z],i)=>i?sh.lineTo(x,-z):sh.moveTo(x,-z));const hp=new THREE.Path();LAG.forEach(([x,z],i)=>i?hp.lineTo(x,-z):hp.moveTo(x,-z));hp.closePath();sh.holes.push(hp);
@@ -1922,6 +1923,20 @@ function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
   {const f=new THREE.Group();f.position.z=-2.3;while(g.children.length)f.add(g.children[0]);g.add(f)}
   g.position.copy(hc);AG[AREAS.indexOf(A)].add(g);PK.heli={g,rot,tr,hc};
   A.cr.push({x:-1.45,y:25,r:.045,grab:true,id:'pskidL'},{x:1.45,y:25,r:.045,grab:true,id:'pskidR'});for(const c of A.cr){c.bx=c.x;c.by=c.y;c.mv=1}}
+ /* a zipline: a platform on four posts (x0..x1, h up) with a ladder up the back, an A-frame on it holding the cable, the cable down to a second
+    A-frame standing on foot, a stop on the cable, the trolley */
+ PK.zips=[];
+ const zipRig=(A,s,x0,x1,h,foot)=>{const a=x=>s.zy0+(x-s.zx0)*s.zuy/s.zux,H=h-.31-PK_D,ax=s.zx0-2,ex=s.zx1+.3;frame(A);
+  for(const [x,z] of [[x0+.2,-1.2],[x0+.2,1.2],[x1-.2,-1.2],[x1-.2,1.2]])cy(.14,.14,H,PM.steel,x,PK_D+H/2,z,{cast:1},8);bz(x0,x1,h-.3,h,-1.4,1.4,M.plank,{cast:1});
+  for(const z of [-1.35,1.35])railRun(x0+.1,z,x1-.1,z,h,PM.steel,1.5);railRun(x0+.1,-1.35,x0+.1,1.35,h,PM.steel,1.5);
+  for(let k=0;k<Math.floor((h-PK_D)/.29);k++)bar(PM.steel,x0-.25,PK_D+.3+k*.29,-.3,x0-.25,PK_D+.3+k*.29,.3,.02);for(const z of [-.3,.3])bar(PM.steel,x0-.25,PK_D,z,x0-.25,h+.8,z,.03);
+  for(const z of [-1.3,1.3])bar(M.yel,ax,h,z,ax,a(ax)+.25,0,.08,{cast:1});bar(M.iron,ax,a(ax),0,ex,a(ex),0,.022);
+  for(const z of [-2.4,2.4])bar(M.yel,ex,foot,z,ex,a(ex)+.3,0,.09,{cast:1});
+  const bxp=s.zx0+s.zux*(s.zL-1.05);B.add(new THREE.BoxGeometry(.5,.24,.24),M.red,bxp,a(bxp),0,{rz:Math.atan2(s.zuy,s.zux)});
+  const g=new THREE.Group(),add=(geo,mt,x,y,z,rx)=>{const o=new THREE.Mesh(geo,mt);o.position.set(x,y,z);if(rx)o.rotation.x=rx;o.castShadow=true;g.add(o);return o};
+  for(const x of [-.14,.14])add(new THREE.CylinderGeometry(.065,.065,.05,12),M.iron,x,0,0,PI/2);for(const z of [-.04,.04])add(new THREE.BoxGeometry(.42,.2,.015),M.orange,0,-.05,z);
+  add(new THREE.CylinderGeometry(.015,.015,.3,6),M.iron,0,-.2,0);add(new THREE.CylinderGeometry(.022,.022,.56,8),M.black,0,-.34,0,PI/2);world.add(g);PK.zips.push({g,s,A});frame(null)};
+ zipRig(AI('Wave zip'),m.spots.find(q=>q.n==='Wave zip'),-7,-2.4,12,-1.6);
  /* ---- the shark lagoon: a slide tower at its west end, a zipline out to a pontoon, a crane with a hook over a raft, the reef and the net
     between it and the cove, signs ---- */
  {const LA=AI('Shark jump'),LZ=AI('Shark zip'),LC=AI('Crane hook');
@@ -1933,16 +1948,8 @@ function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
    bar(PM.steel,x0,PK_D+1,-.75,-6.2,TH+.5,-.75,.03);bar(PM.steel,x0,PK_D+1,.75,-6.2,TH+.5,.75,.03);for(const x of [-22,-14])cy(.1,.1,(x-x0)/(-6.2-x0)*H,PM.steel,x,PK_D+(x-x0)/(-6.2-x0)*H/2,0,{},6)}
   frame(null);{const s=m.spots.find(q=>q.n==='Shark jump');chute(LA,s,0x3a4a5a,x=>x>34&&x<62?-5:PK_D)}
   /* the zipline: a pole with a platform at 10 m and a ladder, an A-frame at the top, the cable down to a post on the far end of the pontoon */
-  {const s=m.spots.find(q=>q.n==='Shark zip'),a=x=>s.zy0+(x-s.zx0)*s.zuy/s.zux;frame(LZ);
-   for(const [x,z] of [[-2.8,-1.2],[-2.8,1.2],[1.4,-1.2],[1.4,1.2]])cy(.14,.14,9.19,PM.steel,x,PK_D+4.595,z,{cast:1},8);bz(-3,1.6,9.7,10,-1.4,1.4,M.plank,{cast:1});
-   for(const z of [-1.35,1.35])railRun(-2.9,z,1.5,z,10,PM.steel,1.5);railRun(-2.9,-1.35,-2.9,1.35,10,PM.steel,1.5);
-   for(let k=0;k<32;k++)bar(PM.steel,-3.25,PK_D+.3+k*.29,-.3,-3.25,PK_D+.3+k*.29,.3,.02);for(const z of [-.3,.3])bar(PM.steel,-3.25,PK_D,z,-3.25,10.8,z,.03);
-   for(const z of [-1.3,1.3])bar(M.yel,-.6,10,z,-.6,a(-.6)+.25,0,.08,{cast:1});bar(M.iron,-.6,a(-.6),0,s.zx1+.3,a(s.zx1+.3),0,.022);
-   for(const z of [-2.4,2.4])bar(M.yel,s.zx1+.3,.45,z,s.zx1+.3,a(s.zx1+.3)+.3,0,.09,{cast:1});
-   const bxp=s.zx0+s.zux*(s.zL-1.05);B.add(new THREE.BoxGeometry(.5,.24,.24),M.red,bxp,a(bxp),0,{rz:Math.atan2(s.zuy,s.zux)});
-   const g=new THREE.Group(),add=(geo,mt,x,y,z,rx)=>{const o=new THREE.Mesh(geo,mt);o.position.set(x,y,z);if(rx)o.rotation.x=rx;o.castShadow=true;g.add(o);return o};
-   for(const x of [-.14,.14])add(new THREE.CylinderGeometry(.065,.065,.05,12),M.iron,x,0,0,PI/2);for(const z of [-.04,.04])add(new THREE.BoxGeometry(.42,.2,.015),M.orange,0,-.05,z);
-   add(new THREE.CylinderGeometry(.015,.015,.3,6),M.iron,0,-.2,0);add(new THREE.CylinderGeometry(.022,.022,.56,8),M.black,0,-.34,0,PI/2);world.add(g);PK.zip={g,s,A:LZ};frame(null)}
+  zipRig(LZ,m.spots.find(q=>q.n==='Shark zip'),-3,1.6,10,.45);
+
   /* pontoons: plastic dock cubes, the big one in the middle, a raft under the crane */
   const dock=(A,x0,x1,z0,z1,top)=>{frame(A);for(let x=x0;x<x1-.01;x+=.5)for(let z=z0;z<z1-.01;z+=.5){const c=((x-x0)/.5+(z-z0)/.5)%2<1?0xf4f2ee:0xf2c12e;
     B.add(ubox(.49,.6,.49,1),M.paint,x+.25,top-.3,z+.25,pc(c))}frame(null)};
@@ -2052,6 +2059,66 @@ function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  /* tiki torches by the paths, lit after dusk */
  for(const [x,z] of [[-38,-10],[-38,10],[14,-26],[14,26],[86,-26],[86,26],[-22,48],[60,48],[112,44],[112,86],[130,-20],[250,-20],[176,-16],[-30,-50],[60,-50],[100,-62],[180,28],[180,90],[211.5,28],[211.5,90],[294,28],[294,92]]){
   bar(M.dwood,x,PK_D,z,x,PK_D+1.9,z,.05,{cast:1});cy(.12,.09,.25,M.dwood,x,PK_D+2,z);if(!day){glow(x,PK_D+2.35,z);pools.push(new V3(x,PK_D,z))}}
+ /* ---- the open deck, filled: gardens in stone kerbs, cabanas, snack huts with picnic tables, a beach volleyball court, a kids' splash pad, showers.
+    all of it kept out of the lanes and off the side the cameras look from ---- */
+ const DQ=rng(77),dq=(a,b)=>a+(b-a)*DQ(),FLW=[0xd8392f,0xff8ab0,0xf2c12e,0xffffff,0xff7a1a,0x8b5cff];
+ const flipG=g=>{const ix=g.index.array;for(let i=0;i<ix.length;i+=3){const t=ix[i];ix[i]=ix[i+2];ix[i+2]=t}g.computeVertexNormals();return g};
+ const garden=(cx,cz,rx,rz,o={})=>{const sh=new THREE.Shape();sh.absellipse(0,0,rx,rz,0,TAU,false);const ho=new THREE.Path();ho.absellipse(0,0,rx-.3,rz-.3,0,TAU,true);sh.holes.push(ho);
+   B.add(new THREE.ExtrudeGeometry(sh,{depth:.4,bevelEnabled:false,curveSegments:28}).rotateX(-PI/2),M.paint,cx,PK_D,cz,pc(0xd9c7a0));
+   const so=new THREE.Shape();so.absellipse(0,0,rx-.3,rz-.3,0,TAU,false);B.add(new THREE.ShapeGeometry(so,28).rotateX(-PI/2),M.paint,cx,PK_D+.34,cz,pc(0x4f7a2e));
+   const inE=(u,v)=>(u*u)/((rx-.9)**2)+(v*v)/((rz-.9)**2)<1,pt=()=>{for(let k=0;k<20;k++){const u=dq(-rx,rx),v=dq(-rz,rz);if(inE(u,v))return [cx+u,cz+v]}return [cx,cz]};
+   const area=rx*rz,top=PK_D+.34;
+   for(let i=0;i<Math.round(area*(o.lawn?.07:.35))+2;i++){const [x,z]=pt(),sz=dq(.45,1.1);B.add(new THREE.IcosahedronGeometry(1,sz>.85?1:0),DQ()<.5?M.green:M.dgreen,x,top+sz*.3,z,{sx:sz,sy:sz*.75,sz:sz,ry:DQ()*6,cast:1});
+    if(DQ()<.6)for(let j=0;j<4;j++)B.add(new THREE.OctahedronGeometry(.11),M.paint,x+dq(-sz,sz)*.8,top+sz*.55+dq(0,.25),z+dq(-sz,sz)*.8,pc(FLW[DQ()*FLW.length|0]))}
+   for(let i=0;i<Math.round(area*(o.lawn?.03:.15))+1;i++){const [x,z]=pt();B.add(crownGeo(7,1.4,DQ()*99|0),M.frond,x,top+.5,z,{sy:.7,ry:DQ()*6})}
+   if(!o.low)for(let i=0;i<(o.palms??Math.min(2,Math.round(area/18)));i++){const [x,z]=pt();palm(x,top,z,dq(6,9),dq(.4,1.4),DQ()*TAU,DQ()*99|0)}};
+ const cabana=(x,z,ry,c)=>{frame({o:[x,z],yaw:ry});bz(-2,2,PK_D,PK_D+.15,-2,2,M.plank,{cast:1});for(const [u,v] of [[-1.85,-1.85],[1.85,-1.85],[-1.85,1.85],[1.85,1.85]])bar(M.dwood,u,PK_D+.15,v,u,PK_D+2.9,v,.08,{cast:1});
+   B.add(new THREE.ConeGeometry(3.1,1.6,4,1,true).rotateY(PI/4),M.thatch,0,PK_D+3.6,0,{cast:1});B.add(flipG(new THREE.ConeGeometry(3.1,1.6,4,1,true).rotateY(PI/4)),M.dwood,0,PK_D+3.6,0);
+   for(const v of [-1.9,1.9])B.add(new THREE.PlaneGeometry(.9,2.6,1,1),M.flag,1.4,PK_D+1.55,v,pc(c));lounger(-.4,-.8,0,c);lounger(-.4,.8,0,0xffffff);frame(null)};
+ const hut=(x,z,ry,label,c)=>{frame({o:[x,z],yaw:ry});ub(3.4,2.3,2.6,1.2,M.plank,0,PK_D+1.15,0,{cast:1});bz(1.7,2.3,PK_D+.95,PK_D+1.05,-1.3,1.3,M.dwood);
+   bz(1.7,1.74,PK_D+1.1,PK_D+1.9,-1.1,1.1,M.black);B.add(new THREE.ConeGeometry(3.2,1.5,4,1,true).rotateY(PI/4),M.thatch,0,PK_D+3.1,0,{cast:1});B.add(flipG(new THREE.ConeGeometry(3.2,1.5,4,1,true).rotateY(PI/4)),M.dwood,0,PK_D+3.1,0);
+   B.add(new THREE.PlaneGeometry(2.6,.55),new THREE.MeshBasicMaterial({map:cTex(256,52,(g,w,h)=>{g.fillStyle=c;g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='900 34px sans-serif';g.textAlign='center';g.fillText(label,w/2,40)},1)}),1.76,PK_D+2.25,0,{ry:PI/2});
+   if(!day)glow(2.3,PK_D+2.3,0);frame(null)};
+ const picnic=(x,z,ry)=>{frame({o:[x,z],yaw:ry});bz(-1,1,PK_D+.72,PK_D+.78,-.45,.45,M.plank,{cast:1});for(const v of [-.75,.75])bz(-1,1,PK_D+.42,PK_D+.47,v-.15,v+.15,M.plank);
+   for(const u of [-.8,.8])for(const v of [-.6,.6])bar(M.dwood,u,PK_D,v,u,PK_D+.72,v*.4,.04);parasol(0,0,pick([M.sR,M.sB,M.sY,M.sG]));frame(null)};
+ const shower=(x,z)=>{bar(PM.steel,x,PK_D,z,x,PK_D+2.5,z,.05,{cast:1});bar(PM.steel,x,PK_D+2.5,z,x+.6,PK_D+2.5,z,.03);cy(.16,.05,.08,PM.steel,x+.6,PK_D+2.42,z);cy(.5,.5,.03,M.paint,x+.4,PK_D+.015,z,pc(0x9fdbe6),16)};
+ const volley=(cx,cz)=>{const sh=new THREE.Shape(),W=9,D=5;sh.moveTo(-W,-D);sh.lineTo(W,-D);sh.lineTo(W,D);sh.lineTo(-W,D);sh.lineTo(-W,-D);const ho=new THREE.Path();ho.moveTo(-W+.3,-D+.3);ho.lineTo(-W+.3,D-.3);ho.lineTo(W-.3,D-.3);ho.lineTo(W-.3,-D+.3);ho.closePath();sh.holes.push(ho);
+   B.add(new THREE.ExtrudeGeometry(sh,{depth:.25,bevelEnabled:false}).rotateX(-PI/2),M.dwood,cx,PK_D,cz);const sg=new THREE.PlaneGeometry(2*W-.6,2*D-.6).rotateX(-PI/2);uvS(sg,4,2);B.add(sg,PM.sand,cx,PK_D+.2,cz);
+   for(const v of [-4.2,4.2])bar(M.white,cx,PK_D+.2,cz+v,cx,PK_D+2.65,cz+v,.05,{cast:1});
+   const nt=cTex(64,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.strokeStyle='rgba(20,20,20,.9)';g.lineWidth=3;for(let i=0;i<=w;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}}),
+    ng=new THREE.PlaneGeometry(8.4,1).rotateY(PI/2);uvS(ng,8.4/.5,2);B.add(ng,new THREE.MeshStandardMaterial({map:nt,transparent:true,alphaTest:.3,side:THREE.DoubleSide,roughness:1}),cx,PK_D+2.1,cz);
+   bz(cx-.02,cx+.02,PK_D+2.55,PK_D+2.62,cz-4.2,cz+4.2,M.white);B.add(new THREE.SphereGeometry(.11,10,8),M.paint,cx+3.2,PK_D+3.4,cz+.8,pc(0xf2c12e))};
+ const pad=(cx,cz)=>{for(const [r,y,c] of [[6,.04,0x2f9ae0],[4.2,.08,0x3dc0d0],[2.2,.12,0xf2c12e]])cy(r,r,y,M.paint,cx,PK_D+y/2,cz,pc(c),32);
+   for(const [u,v,h,c] of [[0,0,2.2,0xd8392f],[3,1.5,1.4,0xff8ab0],[-2.6,2,1.6,0x27a37a],[1.5,-3,1.2,0xff7a1a],[-2,-2.6,1.8,0x8b5cff]]){cy(.12,.18,h,M.white,cx+u,PK_D+h/2,cz+v,{cast:1});
+    B.add(new THREE.SphereGeometry(h*.45,14,8,0,TAU,0,PI/2),M.paint,cx+u,PK_D+h,cz+v,Object.assign({cast:1},pc(c)));BCH.fx.push({w:new V3(cx+u,PK_D+h,cz+v),k:3})}};
+ /* the north-west, behind the lazy river: a volleyball court, a row of cabanas, snack huts with picnic tables, the splash pad, gardens and showers */
+ volley(5,-92);for(const x of [-45,-33,-21])cabana(x,-78,PI/2,pick([0xd8392f,0x2f9ae0,0xf2c12e,0x27a37a]));
+ hut(30,-114,-PI/2,'SMOOTHIES','#27a37a');hut(42,-114,-PI/2,'ICE CREAM','#ff8ab0');hut(54,-114,-PI/2,'TACOS','#ff7a1a');for(const x of [28,36,44,52,60])picnic(x,-105,0);
+ pad(-35,-112);for(const [x,z,rx,rz] of [[20,-120,8,3],[86,-116,5,4],[-8,-116,6,3.5],[-52,-90,3,6],[-52,-122,4,3],[72,-74,6,3]])garden(x,z,rx,rz);
+ shower(-12,-82);shower(58,-82);
+ /* lawns: big grassed beds with palm clumps, a couple of loungers on them */
+ for(const [x,z,rx,rz,n] of [[62,-96,15,9,4],[-15,-100,9,6,3],[-40,66,7,13,3],[280,-55,12,8,3],[110,-34,7,5,2]]){garden(x,z,rx,rz,{lawn:1,palms:n});lounger(x-rx*.4,z+rz*.35,PI/2,0xffffff);lounger(x-rx*.4+1,z+rz*.35,PI/2,0x2f9ae0)}
+ /* the entrance fountain */
+ {const x=-28;cy(4,4.2,.6,M.stone,x,PK_D+.3,0,{cast:1},28);cy(3.6,3.6,.06,M.paint,x,PK_D+.5,0,pc(0x3dc0d0),28);cy(.5,.7,1.6,M.stone,x,PK_D+1.1,0,{},14);cy(1.4,.3,.35,M.stone,x,PK_D+1.95,0,{},18);
+  BCH.fx.push({w:new V3(x,PK_D+2.3,0),k:3,jet:1},{w:new V3(x,PK_D+.8,0),k:3})}
+ /* hedges along the back of the north-west, benches along the paths, pots of flowers by the little slides */
+ for(let x=-55;x<90;x+=1.1){if(x>-14&&x<-6)continue;const sz=dq(.6,.85);B.add(new THREE.IcosahedronGeometry(1,0),DQ()<.5?M.green:M.dgreen,x,PK_D+sz*.55,-69.5+dq(-.2,.2),{sx:sz,sy:sz*.9,sz:sz*.8,ry:DQ()*6})}
+ const bench=(x,z,ry)=>{frame({o:[x,z],yaw:ry});bz(-.9,.9,PK_D+.42,PK_D+.48,-.25,.25,M.plank,{cast:1});bz(-.9,.9,PK_D+.6,PK_D+.9,-.27,-.22,M.plank);for(const u of [-.75,.75])bz(u-.04,u+.04,PK_D,PK_D+.44,-.22,.22,M.iron);frame(null)};
+ for(let x=-50;x<90;x+=15){bench(x+7,-46.5,0);bench(x,-33.5,PI)}
+ for(let x=-22;x<118;x+=7){if(x>52&&x<62)continue;cy(.45,.35,.6,M.paint,x,PK_D+.3,93,pc(0xd9a06a),10);B.add(new THREE.IcosahedronGeometry(.5,0),M.green,x,PK_D+.75,93,{sy:.8});B.add(new THREE.OctahedronGeometry(.1),M.paint,x+.2,PK_D+1,93.2,pc(FLW[DQ()*FLW.length|0]))}
+ /* between the lazy river and the wave pool: a line of gardens with showers between */
+ for(const [x,rx] of [[-45,6],[-20,7],[10,6],[40,7],[70,6]])garden(x,-40,rx,3.4);for(const x of [-32,25,55])shower(x,-40);
+ /* round the entrance and the snack bar: tall planting on the far side, low on the near one */
+ garden(-30,-12,5,3);garden(-2,-14,6,3);garden(-30,12,5,3,{low:1});garden(-2,14,5,2.5,{low:1});hut(-44,-13,PI,'TICKETS','#2f6fd8');hut(-44,13,PI,'LOCKERS','#2f6fd8');
+ /* the south-west: cabanas by the fence, gardens, a towel hut by the little slides' loungers */
+ for(const z of [40,52,64])cabana(-50,z,PI,pick([0xd8392f,0x2f9ae0,0xf2c12e,0x27a37a]));garden(-38,80,6,5);garden(-48,90,5,3.5);garden(-36,34,5,3);
+ garden(-10,38,6,4);garden(8,38,5,3.5);hut(-16,45,-PI/2,'TOWELS','#d8392f');
+ /* by the shark jump: burgers and drinks, tables, a garden */
+ hut(128,92,PI/2,'BURGERS','#d8392f');hut(140,92,PI/2,'DRINKS','#2f9ae0');for(const x of [124,132,140])picnic(x,83,0);garden(134,70,8,4);
+ /* east of the lagoon: gardens, cabanas looking over the water, a surf shop */
+ for(const [x,z,rx,rz] of [[272,-40,8,4],[286,-70,6,6],[268,-100,7,5],[285,-118,6,3]])garden(x,z,rx,rz);for(const z of [-55,-85])cabana(262,z,0,pick([0xd8392f,0x2f9ae0,0xf2c12e]));hut(290,-95,PI,'SURF SHOP','#2f6fd8');
+ /* towels on the lagoon's sand */
+ const TW=[[244.6,-50],[249,-70],[244.8,-90],[170,-120],[182,-120.5],[194,-120]];for(const [x,z] of TW){B.add(new THREE.BoxGeometry(1.9,.02,.9),M.paint,x,PK_D+.01,z,Object.assign({ry:z<-110?0:PI/2},pc(pick([0xd8392f,0x2f9ae0,0xf2c12e,0xff8ab0,0x27a37a]))));parasol(x+.9,z+.9,pick([M.sR,M.sB,M.sY,M.sG]))}
  /* ---- people: sunbathers, swimmers, people in the queues and on the decks, lifeguards, riders coming down the slides, rings on the river ---- */
  const rq=rng(m.seed*7+(day?1:dusk?2:3)),pq=a=>a[rq()*a.length|0],SK=[0xf1c9a5,0xe0ac80,0xc68a5e,0x9a6440,0x6e4428,0xf6d8bf],HR=[0x2a1d14,0x4a3020,0x8a5a2a,0xd8b060,0x1a1a1a,0xb0b0b0,0xa04020],
   CL=[0xd8392f,0x2f6fd8,0xf2c12e,0x27a37a,0xff8ab0,0xffffff,0x1c1c22,0xff7a1a,0x8b5cff,0x3dc0d0];
@@ -2068,6 +2135,12 @@ function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  {const A=AI('Kicker');for(const x of [-9,-7,-5])PL(A,x,PK_D+(x+10.8)/9.6*7.7,0,PI/2,'stand');PL(AI('Speed slide'),-1,11.2,1,PI/2,'stand');PL(AI('Mini kicker'),.5,5.2,-1,PI/2,'stand',{kid:1});
   PL(AI('The Volcano'),-4.5,30.2,-1.2,PI/2,'stand');PL(AI('The Volcano'),-5.6,30.2,-.4,PI/2,'stand');PL(AI('Volcano 15 m'),-3,15.2,1,PI/2,'stand');
   PL(AI('5 m platform'),-1.5,5,1,PI/2,'stand');{const A=AI('Blob'),bp=PL(A,-3,4.6,.4,PI/2,'stand',{keep:1});if(bp)PK.jumper={p:bp,a:WP(A,-3,4.6,.4),c:WP(A,.9,.85,.2),t:9}}PL(AI('Cliff top'),-6,28,1.5,PI/2,'sit');PL(AI('Cliff ledge'),-4,20,-1.5,PI/2,'stand')}
+ /* people round the new bits: a volleyball game, kids on the splash pad, queues at the huts, people in the cabanas and on the towels */
+ for(const [x,z] of [[1,-94],[1.5,-89.5],[9,-95],[8.5,-90]])P(x,PK_D+.2,z,x<5?-PI/2:PI/2,'stand');
+ for(let i=0;i<5;i++)P(-35+dq(-4,4),PK_D+.12,-112+dq(-4,4),dq(0,TAU),'stand',{kid:1});
+ for(const [x,z] of [[30,-110.5],[42,-110],[54,-110.8],[-41.5,-13],[128,89],[140,88.5],[290-2.5,-95],[-16,47.7]])P(x,PK_D,z,dq(0,TAU),'stand');
+ for(const [x,z] of [[-45,-78],[-21,-78],[-50,52],[262,-85]])P(x+(z>0?.4:0),PK_D+.57,z,z>0?PI:z<-80?0:PI/2,'lie');
+ for(const [x,z] of TW)if(rq()<.7)P(x,PK_D+.05,z,z<-110?0:PI/2,'lie');
  /* the galleon's crew: one at the wheel, two on the main deck; someone watching the sharks from the lagoon's side */
  {const CX=250;P(CX,6,73.6,PI,'stand',{keep:1});P(CX+2,3.5,59.5,-PI/2,'stand');P(CX-2.5,3.5,68,PI/2,'sit');P(181,PK_D,46,-PI/2,'stand');P(181,PK_D,66.5,-PI/2,'stand',{kid:1})}
  /* riders: someone coming down each slide now and then, out of sight between goes */
@@ -2077,7 +2150,7 @@ function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
  pplInit(world);critInit(world);
  /* ---- movers: the wave pool's surface (and its physics, where you are), the rings, the helicopter ---- */
  for(const A of AREAS)for(const b of A.b)if(b.id){b.mv=1;b.bx0=b.x0;b.bx1=b.x1;b.btop=b.top;b.bbot=b.bot}
- const byId=(A,id)=>A.b.find(b=>b.id===id),RA=AI('River bridge'),HA=AI('Helicopter'),WA=AI('Snack bar roof');
+ const byId=(A,id)=>A.b.find(b=>b.id===id),RA=AI('River bridge'),HA=AI('Helicopter'),WA=AI('Wave zip');
  BCH.dyn=[
   {f:(t,o)=>o.set(0,0,0),bx:[],cr:[],upd:t=>{const x=curArea===AREAS.indexOf(WA)?(st==='crash'?rp[2].x:st==='air'||st==='dive'?ch.P.x:W[2].x):-99;for(const w of WA.water)w.top=PKW(x,t)}},
   ...[0,1,2,3,4].map(k=>({f:(t,o)=>o.set(((t*.9+k*17.2)%86+86)%86-10,.035*Math.sin(t*1.3+k),0),bx:[byId(RA,'ring'+k)],cr:[],g:PK.rings[k].g,gx:0,gy:0,gz:0})),
@@ -2099,7 +2172,9 @@ function buildPark(m){newWorld();const v=mapVar(m),T=THEMES[v.theme],K=v.k,day=K
 /* the park, alive: the swell, things bobbing on it, riders down the slides, rings on the river, the blob and the helicopter's rotors */
 function parkFrame(t,gdt){const PK=BCH&&BCH.park;if(!PK)return;const PM=parkMats();PM.water.map.offset.x+=gdt*.01;PM.film.map.offset.y-=gdt*1.6;PM.lagoon.map.offset.y+=gdt*.004;
  if(PK.waves){const P=PK.waves.P;for(let i=0;i<P.count;i++)P.setY(i,PKW(P.getX(i),t));P.needsUpdate=true}
- for(const f of PK.inf){f.g.position.y=f.y+PKW(f.x,t)*.8;f.g.rotation.z=.06*Math.cos(.5236*(f.x-20)-2.094*t)}
+ for(const f of PK.inf){const on=curArea===f.ai&&spot&&spot.t==='tramp'&&Math.abs(spot.x-f.x)<.6;f.k=f.k??1;f.k+=((on?0:1)-f.k)*Math.min(1,gdt*3);
+  const bob=PKW(f.x,t)*.8*f.k,b=f.b,dp=b.top-b.t0;b.t0=f.t00+bob;if(!(st==='bounce'&&ch.tb===b))b.top=b.t0;if(f.hb)f.hb.top=f.h0+bob;
+  f.g.position.y=f.y+bob+(st==='bounce'&&ch.tb===b?dp:0);f.g.rotation.z=.06*f.k*Math.cos(.5236*(f.x-20)-2.094*t)}
  /* riders: a go every so often. down the track, off the lip on a ballistic arc, gone at the splash */
  for(const R of PK.riders){const p=R.p,c=(t+R.ph)%(R.T+12),P=R.sl,ts=P.L/6;
   if(c<ts){const s=P.L*(c/ts)**1.6,q=slideAt(P,s,_sl),w=areaW(R.A,_v.set(q.x-q.ty*.15,q.y+q.tx*.15,0),_bq);p.x=w.x;p.y=w.y;p.z=w.z;p.ry=R.A.yaw+PI/2;p.hide=false}
@@ -2108,8 +2183,9 @@ function parkFrame(t,gdt){const PK=BCH&&BCH.park;if(!PK)return;const PM=parkMats
  for(const g of PK.rings){if(g.p){const w=g.g.getWorldPosition(_bq);g.p.x=w.x;g.p.y=w.y-.05;g.p.z=w.z;g.p.ry=g.k+t*.1;g.p.hide=w.x<-29||w.x>89}}
  if(PK.heli){PK.heli.rot.rotation.y+=gdt*32;PK.heli.tr.rotation.x+=gdt*58}
  /* the zipline's trolley: where you are on the cable, then running on down to the stop once you let go */
- if(PK.zip){const Z=PK.zip,s=Z.s;let u=0;if(!replay&&spot&&spot.t==='zip'&&(st==='ready'||st==='swing'||st==='menu')){u=ch.zs||0;Z.r=null}
-  else if(!replay&&spot&&spot.t==='zip'){if(!Z.r)Z.r={s:ch.zs||0,u:ch.zu||0};const R2=Z.r;R2.u=Math.max(0,R2.u+(-G*s.zuy-ZDRAG*R2.u*R2.u-.12)*gdt);R2.s=Math.min(s.zL,R2.s+R2.u*gdt);u=R2.s}
+ for(const Z of PK.zips||[]){const s=Z.s,on=!replay&&spot&&spot.t==='zip'&&spot.zx0===s.zx0&&spot.zy0===s.zy0;let u=0;
+  if(on&&(st==='ready'||st==='swing'||st==='menu')){u=ch.zs||0;Z.r=null}
+  else{if(on&&!Z.r)Z.r={s:ch.zs||0,u:ch.zu||0};const R2=Z.r;if(R2){R2.u=Math.max(0,R2.u+(-G*s.zuy-ZDRAG*R2.u*R2.u-.12)*gdt);R2.s=Math.min(s.zL,R2.s+R2.u*gdt);u=R2.s}}
   areaW(Z.A,_v.set(s.zx0+s.zux*u,s.zy0+s.zuy*u,0),Z.g.position)}
  /* the sharks: round and round their loops, fins up, tails going. the one that's after you leaves its loop and comes straight at you */
  if(PK.sharks){const A=PK.att,K=ch.shk;if(A){A.t+=gdt;if(A.t>A.T+6||(A.done&&A.t>A.tr+3))PK.att=null}
@@ -2124,7 +2200,7 @@ function parkFrame(t,gdt){const PK=BCH&&BCH.park;if(!PK)return;const PM=parkMats
  if(PK.fl){PK.flash=Math.max(0,(PK.flash||0)-gdt);PK.fl.visible=PK.flash>0;PK.fl.material.opacity=PK.flash/.18}
  if(PK.flag){const P=PK.flag.geometry.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i)+1.2;P.setZ(i,.12*x*Math.sin(t*5-x*2.2))}P.needsUpdate=true}
  /* the crater: the lava crawls, steam rolls up off it, now and then it spits */
- if(PK.crater&&AA){const C=PK.crater;PM.lava.map.offset.x+=gdt*.012;PM.lava.map.offset.y+=gdt*.007;const l=areaL(AA,_v.set(C.x,C.y,0),_bq);
+ if(PK.crater&&AA){const C=PK.crater;if(C.sp.visible){C.sp.getWorldPosition(_ba);C.sp.material.opacity=C.sp.userData.o*clamp((cam.position.distanceTo(_ba)-22)/30,0,1)}PM.lava.map.offset.x+=gdt*.012;PM.lava.map.offset.y+=gdt*.007;const l=areaL(AA,_v.set(C.x,C.y,0),_bq);
   if(Math.abs(l.x)<150&&Math.abs(l.z)<120){C.acc=(C.acc||0)+gdt*7;while(C.acc>=1){C.acc--;const a=Math.random()*TAU,d=Math.random()*5;
     fxEmit(5,l.x+Math.cos(a)*d,l.y+.3,l.z+Math.sin(a)*d,R3()*.5,1.6+Math.random()*1.4,R3()*.5,5+Math.random()*3,1.6+Math.random()*1.4,BCH.K==='night'?[.55,.4,.34]:[.82*fxB,.8*fxB,.78*fxB]);
     if(Math.random()<.3)fxEmit(4,l.x+Math.cos(a)*d,l.y+.1,l.z+Math.sin(a)*d,R3()*.6,1.5+Math.random()*2.5,R3()*.6,1.5+Math.random(),.05,[1,.55,.15])}}}
@@ -5181,7 +5257,7 @@ const FXN=900,fxG=new THREE.BufferGeometry(),fxP=new Float32Array(FXN*3).fill(-1
  fxV=new Float32Array(FXN*3),fxL=new Float32Array(FXN).fill(9),fxM=new Float32Array(FXN).fill(1),fxK=new Uint8Array(FXN),fxS0=new Float32Array(FXN),fxY=new Float32Array(FXN);let fxI=0,fxOn=false;
 [['position',fxP,3],['aC',fxC,3],['aA',fxA,1],['aS',fxS,1]].forEach(([n,a,k])=>fxG.setAttribute(n,new THREE.BufferAttribute(a,k)));
 const fxU={uH:{value:300}},fxPts=new THREE.Points(fxG,new THREE.ShaderMaterial({uniforms:fxU,transparent:true,depthWrite:false,
- vertexShader:'attribute vec3 aC;attribute float aA,aS;uniform float uH;varying vec3 vC;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=min(90.,aS*uH*projectionMatrix[1][1]/max(.2,-mv.z));vC=aC;vA=aA;}',
+ vertexShader:'attribute vec3 aC;attribute float aA,aS;uniform float uH;varying vec3 vC;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=min(90.,aS*uH*projectionMatrix[1][1]/max(.2,-mv.z));vC=aC;vA=aA*clamp((-mv.z-aS*2.)/(2.+aS*3.),0.,1.);}',
  fragmentShader:'varying vec3 vC;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d)*4.;if(r>1.)discard;gl_FragColor=vec4(vC,vA*(1.-r));}'}));
 fxPts.frustumCulled=false;fxPts.renderOrder=4;scene.add(fxPts);
 function fxEmit(k,x,y,z,vx,vy,vz,life,size,c,top){const i=fxI;fxI=(fxI+1)%FXN;const q=i*3,j=.9+Math.random()*.2;fxP[q]=x;fxP[q+1]=y;fxP[q+2]=z;fxV[q]=vx;fxV[q+1]=vy;fxV[q+2]=vz;
