@@ -222,6 +222,9 @@ h3{font:900 italic 28px Rubik,system-ui,sans-serif;margin:0}
 #setHost .srow{padding:10px 0}#setHost .srow span{font-size:16px}#setHost #setBody{column-gap:40px}
 @media (min-width:600px){#setHost #setBody{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
 #cardWrap{z-index:40}
+/* installed on iPhone with the see-through status bar, the page starts under the status bar but its height stops that much short of the bottom of the
+   screen, leaving a strip. vpfix (set from script when that gap is measured) stretches the game and every full-screen layer to the real screen height */
+html.vpfix #stage,html.vpfix #touch,html.vpfix .scr,html.vpfix #page,html.vpfix #boot,html.vpfix #capO,html.vpfix #wipe,html.vpfix #setWrap,html.vpfix #fpkWrap{bottom:auto;height:var(--fixH)}
 #wipe{position:fixed;inset:0;z-index:150;background:#140f33;opacity:0;transition:opacity .17s;pointer-events:none}#wipe.on{opacity:1;pointer-events:auto}
 #coach{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 16px);z-index:8;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;padding:0 calc(var(--sr) + 110px) 0 calc(var(--sl) + 110px);text-align:center}
 #coach b{font:900 italic clamp(26px,6vmin,38px)/1.08 Rubik,system-ui,sans-serif;text-shadow:0 3px 16px rgba(0,0,0,.65);text-wrap:balance}#coach b.ok{color:var(--mint)}#coach b.bad{color:var(--pink)}
@@ -256,6 +259,15 @@ html.lt #fpHint,html.lt #hint{font-size:21px}html.lt #flash em{font-size:16px}ht
 @media (orientation:portrait){#capO{flex-direction:column;gap:18px}#capV canvas{height:min(62vh,640px)}}
 @media (orientation:landscape) and (max-height:520px){.card.clipcard{width:min(640px,100%);display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:center;text-align:left}.clipcard .cvid{grid-row:1/6;max-height:calc(100vh - 70px);margin:0}.clipcard h3{font-size:24px}.clipcard .row{width:100%}}
 html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition-duration:.01ms!important}
+
+/* landscape only: phones and tablets held upright get a turn-sideways screen and the game holds still underneath */
+#rotO{display:none}
+@media (orientation:portrait) and (pointer:coarse){#rotO{display:flex;position:fixed;inset:0;z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#120c2a;color:#fff;font:600 15px/1.3 system-ui,-apple-system,sans-serif;text-align:center;padding:30px}
+ #rotO b{font-size:22px;font-weight:800;letter-spacing:.01em}#rotO span{opacity:.6}
+ #rotO .rph{width:58px;height:100px;border:4px solid #3ef0b0;border-radius:14px;position:relative;margin-bottom:18px;animation:rotPh 2.4s ease-in-out infinite}
+ #rotO .rph:after{content:'';position:absolute;left:50%;bottom:6px;width:16px;height:4px;margin-left:-8px;border-radius:2px;background:#3ef0b0}}
+@keyframes rotPh{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){#rotO .rph{animation:none;transform:rotate(-90deg)}}
 </style></head><body>
 <div id="boot" aria-hidden="true"><div class="logo">STICK<span>IT</span></div><div class="bbar"><i></i></div><p id="bootT">Loading</p></div>
 <script>/* loading bar: creeps toward 85% while three.js downloads, the game fills the rest once the first frame is drawn */{let p=0;const b=document.querySelector('#boot .bbar i');window.__bootI=setInterval(()=>{p+=(85-p)*.05;b.style.width=p+'%'},60)}</script>
@@ -308,6 +320,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 <div id="capO" hidden><div id="capV"></div><div class="capc"><b id="capT">Saving clip</b><div class="bbar"><i id="capBar"></i></div><p>Recording your replay as a video</p><button class="sm" id="capX">Cancel</button></div></div>
 <div id="cardWrap" class="scr" hidden><div class="card" id="card"></div></div>
 <div id="wipe" hidden></div>
+<div id="rotO" aria-live="polite"><div class="rph"></div><b>Turn your phone sideways</b><span>Stick It plays in landscape</span></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
@@ -5626,7 +5639,7 @@ function score(a,j){const halves=Math.round(Math.abs(ch.th-ch.base)/PI)+ch.preH,
 
 /* crouch + lean pose; returns flip angle. Lean always tips toward the drop (+x) */
 function chargePose(t,c,lam,fs,wob,fx,fy,ph,raw){const w1=wob*Math.sin(stT*15),w2=wob*Math.sin(stT*15+1.4);let th;
- if(t==='hand'){cur.splice(0,15,...HANDP);cur[0]=.45*c+.6*w1;cur[1]=.45*c-.6*w1;cur[2]=cur[3]=.25*c;cur[6]=cur[7]=.8*c;th=PI+.18*c*fs-lam;handDraw(cur,th,ph)}
+ if(t==='hand'){cur.splice(0,15,...HANDP);cur[0]=.45*c+.6*w1;cur[1]=.45*c-.6*w1;cur[2]=cur[3]=.25*c;/* arms stay locked: the push comes from the shoulders opening, a slight soft elbow only */cur[4]=cur[5]=PI-.14*c;cur[6]=cur[7]=.1*c;th=PI+.18*c*fs-lam;handDraw(cur,th,ph)}
  else{const fl=isFlatT(t),ln=.35*c*(fl?.4:1),lt=fs>0?.5*lam:-lam;mix(STAND,CROUCH,c*(fl?.8:1),cur);
   /* lean from the hips, not the ankles: the hips fold so the shins stay at a lean a flat-footed ankle allows. tipping forward still rolls you onto your toes, half as fast */
   if(!raw)for(let s=0;s<2;s++)cur[s]+=Math.max(0,cur[2+s]-cur[s]+ln+lt-SHIN);
@@ -6282,6 +6295,10 @@ function setHome(){const b=$('#setBody');if(b.parentNode.id!=='setP')$('#setP').
 /* ---------- about ---------- */
 const standalone=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches;
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function vpFix(){const h=document.documentElement;if(navigator.standalone!==true){h.classList.remove('vpfix');return}
+ const lo=Math.min(screen.width,screen.height),hi=Math.max(screen.width,screen.height),H=innerHeight>=innerWidth?hi:lo,d=H-innerHeight;
+ if(d>2&&d<140){h.style.setProperty('--fixH',H+'px');h.classList.add('vpfix')}else h.classList.remove('vpfix')}
+vpFix();addEventListener('resize',vpFix);addEventListener('orientationchange',()=>setTimeout(vpFix,300));
 function pgAbout(el){
  el.innerHTML=`<div class="pgw about"><div class="abhd"><div class="logo">STICK<span>IT</span></div><div><b>Stick It ${VER}</b><p>Rooftop flips. Land on your feet or eat concrete.</p></div></div>
  ${standalone()?'':`<div class="inst"><p><b>Play it full screen.</b> ${isIOS?'Tap the Share button, then <b>Add to Home Screen</b>. It works offline once it\'s on your Home Screen.':'Use your browser\'s menu to <b>Install</b> or <b>Add to Home Screen</b>. It works offline once installed.'}</p></div>`}
@@ -6484,7 +6501,8 @@ addEventListener('resize',resize);resize();
 let last=performance.now(),acc=0,clock=0,slo=1;
 /* game time per real second: the air is a touch slowed, a bail runs at full speed, and the slow mo setting eases the air down to SLOMO */
 const SLOMO=.55,tScale=()=>(st==='air'||st==='bounce'?AIR_TS:1)*slo;
-function loop(now){requestAnimationFrame(loop);if(stageEl.clientWidth!==rsW||stageEl.clientHeight!==rsH)resize();let dt=Math.min(.05,(now-last)/1000);last=now;if(paused)dt=0;clock+=dt;if(SCR&&(st!=='crash'||replay||paused||!S.snd))bodySfx.scrapeOff();
+const rotMQ=matchMedia('(orientation:portrait) and (pointer:coarse)');
+function loop(now){requestAnimationFrame(loop);if(stageEl.clientWidth!==rsW||stageEl.clientHeight!==rsH)resize();let dt=Math.min(.05,(now-last)/1000);last=now;if(paused||rotMQ.matches)dt=0;clock+=dt;if(SCR&&(st!=='crash'||replay||paused||!S.snd))bodySfx.scrapeOff();
  if(replay){const f=replay.f,end=f[f.length-1][0],t0r=replay.t;replay.t=Math.min(end,replay.t+dt);replaySnd(t0r,replay.t);replayPose();if(replay.t>=end)endReplay()}
  else if(world){slo=st==='crash'?1:slo+((S.slo&&(st==='air'||st==='bounce')?SLOMO:1)-slo)*Math.min(1,dt*9);acc+=dt*tScale();let n=0;while(acc>=STEP&&n<20){for(let i=0;i<15;i++)Wr[i].copy(W[i]);step(STEP);acc-=STEP;n++}
   if(st==='air'&&mode==='level'){const fl=Math.floor((Math.abs(ch.th-ch.base)+.5)/TAU)+ch.preH/2,hf=Math.floor((ch.ph-ch.ph0+.3)/PI);$('#trick').textContent=(fl?fl+(fl>1?' flips':' flip'):'')+(hf?(fl?' · ':'')+(hf/2)+' twist':'')}}
