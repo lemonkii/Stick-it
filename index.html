@@ -635,8 +635,11 @@ const head=new THREE.Group();CH.add(head);
 {const p=(g,m,x,y,z,sx,sy,sz)=>{const o=part(g,m,head);o.position.set(x,y,z);o.scale.set(sx,sy,sz);return o};
  part(headGeo(),new THREE.MeshStandardMaterial({map:faceTex(),roughness:.62}),head);
  for(const z of [-1,1]){const e=p(G_SPH,'skin',-.008,-.012,z*.103,.022,.036,.011);e.rotation.z=.18}
- const d=p(G_DOME,mats.capT,-.004,.022,0,.125,.122,.114);d.rotation.z=.13;
- const br=p(G_BRIM,'cap',.1,.05,0,1,1,1);br.rotation.z=-.13;const bt=p(G_SPH,'cap',.012,.143,0,.013,.008,.013);bt.rotation.z=.13;}
+ const d=p(G_DOME,mats.capT,-.004,.022,0,.125,.122,.114);d.rotation.z=.08;
+ /* worn backwards: the curved peak over the nape, the snapback's strap and opening over the forehead */
+ const br=p(G_BRIM,'cap',-.104,.046,0,1,1,1);br.rotation.set(0,PI,-.1);const bt=p(G_SPH,'cap',.008,.144,0,.013,.008,.013);bt.rotation.z=.08;
+ const gap=p(G_SPH,new THREE.MeshStandardMaterial({color:0x2b1d14,roughness:.9}),.121,.052,0,.007,.021,.026);gap.rotation.z=.1;
+ const strap=p(G_SPH,new THREE.MeshStandardMaterial({color:0x2a2a30,roughness:.6}),.124,.037,0,.006,.006,.034);}
 const pair=f=>[f(),f()];
 const uarm=pair(()=>part(G_UARM,'skin')),sleeve=pair(()=>part(G_SLEEVE,'shirt')),farm=pair(()=>part(G_FARM,'skin')),hand=pair(()=>part(G_SPH,'skin')),
  thigh=pair(()=>part(G_THIGH,'pants')),shin=pair(()=>part(G_SHIN,'pants')),
