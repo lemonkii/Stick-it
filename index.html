@@ -348,12 +348,14 @@ if(S.shape!==undefined||S.tw!==undefined){if(S.tw||S.shape)S.f1=S.tw===1?3:S.tw=
 if(S.fs>0){for(let l=0;l<S.fs;l++)S.coins+=(l+1)*150;S.fs=0;save()}
 const OUTFITS=[
  {n:'Tangerine',p:0,shirt:0xff7a1a,pants:0x262640,cap:0x1d1d2c,shoe:0xf4f4f4},
- {n:'Mint condition',p:150,shirt:0x3dffc0,pants:0x1b2a3a,cap:0xffffff,shoe:0x151515},
- {n:'Night shift',p:300,shirt:0x24243a,pants:0x141420,cap:0xff3d7f,shoe:0xff3d7f},
- {n:'Traffic cone',p:450,shirt:0xff5a1f,pants:0xff5a1f,cap:0xfff1a8,shoe:0x222222},
- {n:'Grape soda',p:650,shirt:0x8b5cff,pants:0x2a1a55,cap:0x3dffc0,shoe:0xffffff},
- {n:'Gold rush',p:900,shirt:0xffc94d,pants:0x3a2a12,cap:0x111111,shoe:0xffc94d}];
-const upCost=l=>(l+1)*150;
+ {n:'Mint condition',p:600,shirt:0x3dffc0,pants:0x1b2a3a,cap:0xffffff,shoe:0x151515},
+ {n:'Night shift',p:1200,shirt:0x24243a,pants:0x141420,cap:0xff3d7f,shoe:0xff3d7f},
+ {n:'Traffic cone',p:1800,shirt:0xff5a1f,pants:0xff5a1f,cap:0xfff1a8,shoe:0x222222},
+ {n:'Grape soda',p:2600,shirt:0x8b5cff,pants:0x2a1a55,cap:0x3dffc0,shoe:0xffffff},
+ {n:'Gold rush',p:3600,shirt:0xffc94d,pants:0x3a2a12,cap:0x111111,shoe:0xffc94d}];
+/* the economy: a free play landing pays its points / COINDIV in coins (a clean double, ~450 points, is 7), a career level 10 + score / 12 (at most 300).
+   outfits and Spring legs cost enough that the good ones take a few hours of play */
+const COINDIV=60,upCost=l=>(l+1)*400;
 
 /* ---------- audio ---------- */
 let AC=null;
@@ -1287,7 +1289,12 @@ function addBar(x,y,base){const g=new THREE.Group();for(const zz of [-.95,.95])r
 function addRod(x,y,r,grab){CR.push({x,y,r,grab:!!grab})}
 function rodClear(){CR.forEach(c=>{if(c.grab)for(const k of [.6,1.2,1.9])if(CB.some(b=>inside(_f.set(c.x,c.y-k,0),b,0)))c.grab=false})}
 function addVoidBar(bx,by,wx){const g=new THREE.Group();rod(steelM,bx,by,-1.15,bx,by,1.15,.035,g);addRod(bx,by,.035,1);for(const z of [-1.15,1.15]){rod(steelM,bx,by,z,wx-.05,by+1,z,.05,g);rod(steelM,wx-.05,by+1,z,wx-.4,by+1,z,.06,g)}world.add(g)}
-function addBackdrop(r,x0,x1,street,o={}){for(let i=0;i<(o.n||80);i++){const w=4+r()*9,d=4+r()*9,h=18+r()*62,x=x0-40+r()*(x1-x0+80),z=-14-r()*90-d/2;const m=new THREE.Mesh(bgeo(w,h,d),bgM[i%3]);m.position.set(x,h/2,z);world.add(m)}
+function addBackdrop(r,x0,x1,street,o={}){
+ /* the skyline ring: towers out to 200 m in every direction except over the line you jump along and the street in front of it, merged into one mesh per
+    window colour so it's three draws however many towers */
+ if(o.ring){const cx=(x0+x1)/2,G=[[],[],[]];for(let i=0;i<(o.ring===true?170:o.ring);i++){const a=r()*TAU,R=26+Math.sqrt(r())*175,x=cx+Math.cos(a)*R*1.35,z=Math.sin(a)*R;
+   if(z>-18&&z<ZD[1]+14&&x>x0-14&&x<x1+14)continue;const w=6+r()*10,d=6+r()*10,h=10+r()*r()*95,g=bgeo(w,h,d).toNonIndexed();g.translate(x,h/2,z);G[i%3].push(g)}
+  G.forEach((L,k)=>{if(!L.length)return;const m=new THREE.Mesh(mergeG(L),bgM[k]);L.forEach(g=>g.dispose());m.raycast=()=>{};world.add(m)})}for(let i=0;i<(o.n||80);i++){const w=4+r()*9,d=4+r()*9,h=18+r()*62,x=x0-40+r()*(x1-x0+80),z=-14-r()*90-d/2;const m=new THREE.Mesh(bgeo(w,h,d),bgM[i%3]);m.position.set(x,h/2,z);world.add(m)}
  if(street){const fx=o.fx??x1;for(let i=0;i<(o.nf||14);i++){const w=3+r()*6,h=8+r()*16,x=x0-30+r()*(fx-x0+60);const m=new THREE.Mesh(bgeo(w,h,6),bgM[i%3]);m.position.set(x,h/2,ZD[1]+4+r()*6);world.add(m)}
 }
  const st=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshStandardMaterial({color:street?0x1a1430:0x23212c,roughness:1}));st.rotation.x=-PI/2;st.position.y=o.py??(street?0:-.06);world.add(st)}
@@ -1300,7 +1307,7 @@ function buildWorld(lv){newWorld();CB=lv.b;FOAMB=[];const r=rng(lv.n*31+5);
   const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(.9,-.28);sh.lineTo(0,-.56);const fl=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:i===lv.jumps.length-1?0xffc94d:0xff3d7f,side:THREE.DoubleSide,emissive:0x551030}));
   fl.position.set(j.fx,t+2.55,-1.6);fl.userData.flag=1;g.add(fl);world.add(g);zoneMs.push(z);
   if(j.type==='bar')addBar(j.bx,j.by,lv.b[j.from].top)});
- addBackdrop(r,-16,lv.b[lv.b.length-1].x1,true);
+ addBackdrop(r,-16,lv.b[lv.b.length-1].x1,true,{ring:true});
  rodClear();ghost=new THREE.Mesh(new THREE.BoxGeometry(.06,.04,2.4),new THREE.MeshBasicMaterial({color:0xff3d7f}));ghost.visible=false;world.add(ghost)}
 /* the city is big and you're often high above the roof under you: a wider shadow (44 m, not 28), the light further back so the crane and the
    helicopter overhead still cast, deep enough to reach the street from the top of the towers */
@@ -5553,7 +5560,7 @@ function land(b,nf){if(b.tramp&&st==='air'){bounceIn(b,nf);return}if(b.boat){boa
  if(Math.abs(a)>(b.rod?.6:sand?.92:.78)||!twOk){ch.why=!twOk?'twist':'angle';crash();return}
  const fx=b.rod?b.rod.x:(W[13].x+W[14].x)/2;ch.foot.set(fx,b.top,0);ch.lb=b;ch.lbo=b.rod?[b.rod.x,b.rod.y]:[b.x0,b.top];ch.landTh=a;ch.landPose=cur.slice();ch.imp=clamp((-ch.v.y-7)/11,0,1);camKick(1+3*ch.imp);mix(LAND,HEAVY,ch.imp,ch.lp);ch.ph=ch.ph0+Math.round(d/PI)*PI;ch.tw=false;stT=0;
  $('#trick').textContent='';sfx.land(ch.imp);if(sand){bodySfx.sand(ch.imp);sandIn(fx,b.top,ch.imp)}
- if(mode==='free'){st='landed';sfx.win();const r=score(a,null);if(AREAS)crowd(1,fx,b.top,r.pts);const coins=Math.floor(r.pts/30);S.coins+=coins;const best=r.pts>S.freeBest;if(best)S.freeBest=r.pts;S.seenFree=1;statLand(r.pts,b.top);save();
+ if(mode==='free'){st='landed';sfx.win();const r=score(a,null);if(AREAS)crowd(1,fx,b.top,r.pts);const coins=Math.floor(r.pts/COINDIV);S.coins+=coins;const best=r.pts>S.freeBest;if(best)S.freeBest=r.pts;S.seenFree=1;statLand(r.pts,b.top);save();
   return}
  hint('');const j=J();markGhost();
  if(b===lvl.b[j.from]){st='short';toast('TOO SHORT','Free retry');return}
@@ -5579,9 +5586,9 @@ function bounceOut(){const b=ch.tb,pump=ch.pDn>=(ch.ap||ch.tIn-TAP),push=!pump&&
  const dir=(S.fl==='back'?1:-1)*(Math.cos(ch.ph)>0?1:-1);ground(cur,ch.th,ch.ph,ch.foot.x,b.t0);worldPt(PC,gP,ZERO,ch.th,ch.ph,ch.P);
  ch.v.set(vx,vy,0);ch.Lm=dir*SPIN0*1.15;ch.from=cur.slice();ch.sw=push?0:1;toAir();ch.pk=pump&&ch.hold?1:0;if(pump)sfx.pump();if((pump||push)&&!S.seenTr){S.seenTr=1;save()}}
 function stickIt(b){ch.foot.y=b.t0;ch.lb=b;ch.landTh=wrap(ch.th);ch.landPose=cur.slice();ch.imp=0;mix(LAND,HEAVY,0,ch.lp);ch.ph=ch.ph0+Math.round((ch.ph-ch.ph0)/PI)*PI;stT=0;st='landed';sfx.land();
- if(mode==='free'){sfx.win();const r=score(ch.landTh,null);S.coins+=Math.floor(r.pts/30);if(r.pts>S.freeBest)S.freeBest=r.pts;S.seenFree=1;statLand(r.pts,null);save()}}
+ if(mode==='free'){sfx.win();const r=score(ch.landTh,null);S.coins+=Math.floor(r.pts/COINDIV);if(r.pts>S.freeBest)S.freeBest=r.pts;S.seenFree=1;statLand(r.pts,null);save()}}
 /* foam pit: whatever you land on, you sink in. half points and no clean-landing bonus */
-function foamIn(b){if(mode==='free'){const r=score(9,null),pts=Math.round(r.pts*.5/5)*5;S.coins+=Math.floor(pts/30);if(pts>S.freeBest)S.freeBest=pts;S.seenFree=1;statLand(pts,null);save()}
+function foamIn(b){if(mode==='free'){const r=score(9,null),pts=Math.round(r.pts*.5/5)*5;S.coins+=Math.floor(pts/COINDIV);if(pts>S.freeBest)S.freeBest=pts;S.seenFree=1;statLand(pts,null);save()}
  st='crash';stT=0;ch.soft=1;for(let i=0;i<15;i++){rp[i].copy(W[i]);rq[i].copy(Wp[i])}STK.forEach(s=>s[2]=rp[s[0]].distanceTo(rp[s[1]]));ragSettle();
  $('#trick').textContent='';$('#meter').hidden=true;$('#fpHint').textContent='';sfx.foam();splash(W[2].x,b.top)}
 /* the swan dive's rotation. it goes the way your flip button points: front, or back (a back swan: lay back, arch over head first, roll out as a backflip).
@@ -6022,7 +6029,7 @@ function waterIn(b){const a=wrap(ch.th),dF=Math.abs(a),head=dF>PI/2,dev=head?PI-
  const tag=dev<.45?(head?['Rip entry','rip',1.4]:['Pencil','pencil',1.2]):null;
  st='dive';stT=0;ch.wb=b;ch.head=head;$('#trick').textContent='';$('#meter').hidden=true;$('#fpHint').textContent='';
  splashAt(x,b.top,z,(tag?.3:.6)*(.4+.6*k),!!tag,b.lava);bodySfx.splash(k,!!tag);camKick(.4+k);
- if(mode==='free'&&!doom){const r=score(head?wrap(a-PI):a,null);let pts=r.pts;if(tag)pts=Math.round(pts*tag[2]/5)*5;S.coins+=Math.floor(pts/30);if(pts>S.freeBest)S.freeBest=pts;S.seenFree=1;if(tag)S.seenDive=1;S.stats.dv++;statLand(pts,b.top);save();
+ if(mode==='free'&&!doom){const r=score(head?wrap(a-PI):a,null);let pts=r.pts;if(tag)pts=Math.round(pts*tag[2]/5)*5;S.coins+=Math.floor(pts/COINDIV);if(pts>S.freeBest)S.freeBest=pts;S.seenFree=1;if(tag)S.seenDive=1;S.stats.dv++;statLand(pts,b.top);save();
   if(tag)sfx.win();if(AREAS){crowd(tag?1:.5,x,b.top,pts);beachHit(x,b.top,z,2)}}}
 /* the shark lagoon. going in sets the nearest shark on you, and it gets to you in a second and a half to two. land close enough to the side and
    you're out before it arrives: it comes, it snaps at nothing, it goes. anywhere else it takes you under */
@@ -6086,7 +6093,7 @@ function loseHeart(){hearts--;hud();if(hearts<=0){st='over';showCard(`<h2>Out of
 function showResult(){const r=lastRes;showCard(`<h2>${r.name}</h2><div class="pts">+${r.pts}</div><div class="tags"><span class="hot">${r.prec}</span>${r.tags.map(t=>`<span>${t}</span>`).join('')}</div>
  <button class="big" id="cA">${jIdx===lvl.jumps.length-1?'Finish level':'Next jump'}</button>${rec.length>4?'<div class="row"><button class="sm" id="cB">Instant replay</button></div>':''}`,{cA:nextJump,cB:()=>startReplay(rec)})}
 function nextJump(){hideCard();S.plays++;if(jIdx>=lvl.jumps.length-1){levelDone();return}jIdx++;st='walk';stT=0;ch.ph=0;ghost.visible=false;camGoal=fitJump(J());hud()}
-function levelDone(){st='done';const n=curLevel,par=lvl.jumps.length*150*(1+n*.04),stars=lvlScore>=par*1.8?3:lvlScore>=par?2:1,coins=Math.min(600,20+Math.round(lvlScore/6));
+function levelDone(){st='done';const n=curLevel,par=lvl.jumps.length*150*(1+n*.04),stars=lvlScore>=par*1.8?3:lvlScore>=par?2:1,coins=Math.min(300,10+Math.round(lvlScore/12));
  S.stars[n]=Math.max(S.stars[n]||0,stars);S.best[n]=Math.max(S.best[n]||0,lvlScore);S.unlocked=Math.max(S.unlocked,n+1);S.coins+=coins;save();sfx.coin();achCheck();
  showCard(`<h2>Level ${n} cleared</h2><div class="stars">${[1,2,3].map(i=>STAR(i<=stars)).join('')}</div><div class="pts">${lvlScore}</div><p class="tag">Best ${S.best[n]} · ★★ at ${Math.round(par)} · ★★★ at ${Math.round(par*1.8)}</p>
  <p class="coins" style="justify-content:center;width:100%;font-size:20px">${COIN}+${coins}</p><button class="big" id="cA">Level ${n+1}</button><div class="row"><button class="sm" id="cB">Retry</button><button class="sm" id="cC">Shop</button><button class="sm" id="cD">Menu</button></div>`,
@@ -6478,7 +6485,7 @@ function loop(now){requestAnimationFrame(loop);if(stageEl.clientWidth!==rsW||sta
  if(mode==='level'&&zoneMs[jIdx]&&(st==='ready'||st==='charge'||st==='swing'||st==='air'))zoneMs[jIdx].material.opacity=.35+Math.sin(clock*5)*.12;
  if(camGoal||mode==='free')updCam(dt);tutFrame();if(world&&$('#menu').hidden&&!paused&&!replay)S.stats.t+=dt;if(!pgSolid)R.render(scene,cam);if(CAP)clipFrame()}
 ctrlSync();a11y();menuRefresh();requestAnimationFrame(loop);bootDone();
-window.__g={get TUT(){return TUT},statLand,SCX,tutStart,go,back,achCheck,ACH,shellOff,titleGo,crash,bodySfx,set AC(v){AC=v;BUS=null;SCR=null;OUTG=null},get AC(){return AC},get OUTG(){return OUTG},wFloor,ac,get CSB(){return CSB},get CTS(){return CTS},get BUS(){return BUS},cityOne,trickScore:score,get AIR_F(){return airF()},CCAM,get stT(){return stT},bloodFrame,bloodClear,btx,decal,bFace,get decals(){return decals},DBG,anim,rp,rq,RN,STK,ragIter,ragStep,bodyFrame,RU,RF,RL,cam,drawBody,Wd,render(){R.render(scene,cam)},set hearts(v){hearts=v},set jIdx(v){jIdx=v},setupJump,set st(v){st=v},step,launch,launchBar,goSpot,startFree,ch,get st(){return st},get spot(){return spot},get lvl(){return lvl},get jIdx(){return jIdx},startLevel,press,holds,W,get hearts(){return hearts},get score(){return lvlScore},genLevel,S,MAPS,get mode(){return mode},get CR(){return CR},catchBar,rodHit,set paused(v){paused=v},snap(){camSnap=true},CRASHLOG,get rec(){return rec},get lastRec(){return lastRec},get replay(){return replay},startReplay,VJ,shoe,get CB(){return CB},get curMap(){return curMap},get world(){return world},get BCH(){return BCH},get replay(){return replay},get lastRec(){return lastRec},get decals2(){return decals},get RV(){return RV},get INFM(){return INFM},get AA(){return AA},get camP(){return camP},get GLM(){return GLM},get AREAS(){return AREAS},get CM(){return CM},get zipT(){return zipT},get curArea(){return curArea},get simT(){return simT},cityFrame,dynSet,get PPM(){return PPM},get STA(){return STA},get PBL(){return PBL},pplPen};
+window.__g={set menuT(v){menuT=v},get TUT(){return TUT},statLand,SCX,tutStart,go,back,achCheck,ACH,shellOff,titleGo,crash,bodySfx,set AC(v){AC=v;BUS=null;SCR=null;OUTG=null},get AC(){return AC},get OUTG(){return OUTG},wFloor,ac,get CSB(){return CSB},get CTS(){return CTS},get BUS(){return BUS},cityOne,trickScore:score,get AIR_F(){return airF()},CCAM,get stT(){return stT},bloodFrame,bloodClear,btx,decal,bFace,get decals(){return decals},DBG,anim,rp,rq,RN,STK,ragIter,ragStep,bodyFrame,RU,RF,RL,cam,drawBody,Wd,render(){R.render(scene,cam)},set hearts(v){hearts=v},set jIdx(v){jIdx=v},setupJump,set st(v){st=v},step,launch,launchBar,goSpot,startFree,ch,get st(){return st},get spot(){return spot},get lvl(){return lvl},get jIdx(){return jIdx},startLevel,press,holds,W,get hearts(){return hearts},get score(){return lvlScore},genLevel,S,MAPS,get mode(){return mode},get CR(){return CR},catchBar,rodHit,set paused(v){paused=v},snap(){camSnap=true},CRASHLOG,get rec(){return rec},get lastRec(){return lastRec},get replay(){return replay},startReplay,VJ,shoe,get CB(){return CB},get curMap(){return curMap},get world(){return world},get BCH(){return BCH},get replay(){return replay},get lastRec(){return lastRec},get decals2(){return decals},get RV(){return RV},get INFM(){return INFM},get AA(){return AA},get camP(){return camP},get GLM(){return GLM},get AREAS(){return AREAS},get CM(){return CM},get zipT(){return zipT},get curArea(){return curArea},get simT(){return simT},cityFrame,dynSet,get PPM(){return PPM},get STA(){return STA},get PBL(){return PBL},pplPen};
 }
 </script>
 </body></html>

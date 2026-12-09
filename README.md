@@ -118,7 +118,7 @@ A one-page 3D parkour flipping game. Hold to lean, release to jump, hold in the 
 - **Pages**: every menu opens as a full-screen page that slides in, with Back top left. Back, Escape or Backspace go one step back. To add a page: a button that calls `go('name')` and an entry in `PAGES` in `index.html`
   - Maps: all six maps with their picture and spot count, and a dropdown under each for its time of day or season. Tap the picture to play
   - Career: your level, stars, and every level so far
-  - Shop: Upgrades and Outfits
+  - Shop: Upgrades and Outfits. Coins: a free play landing pays its points / 60 (`COINDIV`), a career level 10 + score / 12 (up to 300), awards pay their listed coins. Outfits cost 600 to 3,600, each level of Spring legs (level + 1) × 400
   - Stats: tricks landed, bails, landing rate, flips, twists, best trick, biggest drop, time played and more, plus your best trick on each map. Counted from 1.0 on
   - Awards: 23 awards, each paying coins, with progress bars. Add one with a line in `ACH`
   - Settings: the same controls as the in-game panel (built from `SETS`), two columns when there's room. Adding a setting is one line there plus a default in `DEF`
