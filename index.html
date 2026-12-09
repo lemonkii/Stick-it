@@ -567,10 +567,13 @@ function burst(x,y){for(let i=0;i<CN;i++){cpos.set([x,y,-1],i*3);const a=Math.ra
 
 /* ---------- character ---------- */
 const mats={};['shirt','pants','skin','cap','shoe'].forEach(k=>mats[k]=new THREE.MeshStandardMaterial({roughness:.65}));mats.skin.color.set(0xd29a72);
-function dress(){const o=OUTFITS[S.outfit]||OUTFITS[0];mats.shirt.color.set(o.shirt);mats.pants.color.set(o.pants);mats.cap.color.set(o.cap);mats.shoe.color.set(o.shoe);if(BPARTS)for(const P of BPARTS)P.o.material.color.copy(P.o.material.userData.base.color)}dress();
+function dress(){const o=OUTFITS[S.outfit]||OUTFITS[0];mats.shirt.color.set(o.shirt);mats.pants.color.set(o.pants);mats.cap.color.set(o.cap);if(mats.capT)mats.capT.color.set(o.cap);mats.shoe.color.set(o.shoe);if(BPARTS)for(const P of BPARTS)P.o.material.color.copy(P.o.material.userData.base.color)}dress();
 /* body. limbs are tapered capsules whose rounded ends sit on the joints with matching radii, so shoulder, arm, elbow and forearm
    flow into each other with no lumps. the head is one sculpted surface with the face, brows and hair painted on */
 mats.sole=new THREE.MeshStandardMaterial({color:0xeeeae2,roughness:.85});
+mats.capT=new THREE.MeshStandardMaterial({roughness:.7,map:(()=>{const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,64);
+ for(let k=0;k<6;k++){const x=k*256/6;g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x-1,0,2,64);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(x+1.5,0,1,64);g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(x+21,14,2,0,TAU);g.fill()}
+ g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,58,256,6);const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;return t})()});dress();
 const CH=new THREE.Group();scene.add(CH);
 const lathe=(pts,n=22)=>new THREE.LatheGeometry(pts.map(([r,y])=>new THREE.Vector2(r,y)),n);
 const slathe=(pts,k=44,n=28)=>new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(([r,y])=>new THREE.Vector2(r,y))).getPoints(k),n);
@@ -579,10 +582,13 @@ function capsule(r0,r1,L,bu=0,bt=.4){const P=[],N=7;for(let k=0;k<=N;k++){const 
  for(let k=1;k<12;k++){const t=k/12;P.push([r0+(r1-r0)*t+bu*Math.sin(PI*t)*Math.exp(-(((t-bt)/.3)**2)),t*L])}
  for(let k=0;k<=N;k++){const a=PI/2*k/N;P.push([r1*Math.cos(a),L+r1*Math.sin(a)])}return lathe(P)}
 const part=(geo,m,par=CH,sh=true)=>{const o=new THREE.Mesh(geo,m.isMaterial?m:mats[m]);o.castShadow=sh;par.add(o);return o};
+/* the cap's peak: a rounded plate 8.5 cm long, curved down across its width like a worn-in cap */
+const G_BRIM=(()=>{const sh=new THREE.Shape(),N=28;sh.moveTo(0,-.096);for(let k=0;k<=N;k++){const a=-PI/2+PI*k/N;sh.lineTo(.086*Math.cos(a),.096*Math.sin(a))}sh.lineTo(0,-.096);
+ const g=new THREE.ExtrudeGeometry(sh,{depth:.008,bevelEnabled:false,curveSegments:28});g.rotateX(PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++){const z=P.getZ(i),x=P.getX(i);P.setY(i,P.getY(i)-2.4*z*z-.06*x*x)}g.computeVertexNormals();return g})();
 const G_SPH=new THREE.SphereGeometry(1,24,16),
  G_UARM=capsule(.054,.043,.3,.008,.42),G_FARM=capsule(.043,.032,.28,.007,.28),G_THIGH=capsule(.09,.062,.45,.009,.3),G_SHIN=capsule(.062,.045,.45,.006,.28),G_NECK=capsule(.057,.052,.15),
- G_SLEEVE=lathe((()=>{const P=[];for(let k=0;k<=7;k++){const a=-PI/2+PI/2*k/7;P.push([.066*Math.cos(a),.066*Math.sin(a)])}return P.concat([[.0655,.06],[.063,.11],[.061,.124],[.052,.129],[0,.13]])})()),
- G_SHIRT=slathe([[0,-.058],[.13,-.06],[.184,-.057],[.188,-.04],[.186,0],[.181,.05],[.168,.12],[.159,.21],[.166,.31],[.181,.41],[.187,.48],[.176,.535],[.135,.578],[.065,.6],[0,.606]]),
+ G_SLEEVE=lathe((()=>{const P=[];for(let k=0;k<=7;k++){const a=-PI/2+PI/2*k/7;P.push([.06*Math.cos(a),.06*Math.sin(a)])}return P.concat([[.0598,.06],[.0592,.112],[.0605,.124],[.052,.13],[0,.131]])})()),
+ G_SHIRT=slathe([[0,-.058],[.13,-.06],[.18,-.058],[.186,-.045],[.183,-.02],[.178,.05],[.166,.12],[.156,.21],[.166,.31],[.184,.41],[.193,.48],[.19,.53],[.158,.572],[.07,.598],[0,.604]]),
  G_HIPS=slathe([[0,-.17],[.075,-.163],[.142,-.135],[.172,-.085],[.176,-.035],[.174,-.012],[.155,.004],[0,.01]]),
  G_HALFDISC=new THREE.CylinderGeometry(1,1,1,20,1,false,PI/2,PI),G_DOME=new THREE.SphereGeometry(1,28,12,0,TAU,0,PI/2);
 /* sculpted head: an ellipsoid with a narrower jaw and fuller back, then nose, brow, sockets, cheekbones, lips and chin pushed in or out */
@@ -612,7 +618,7 @@ function faceTex(){const c=document.createElement('canvas');c.width=1024;c.heigh
  {const [mx,my]=P(0,-.4);x.strokeStyle='#7c4334';x.lineWidth=3.5;x.lineCap='round';x.beginPath();x.moveTo(mx-24,my-1);x.quadraticCurveTo(mx,my+5,mx+24,my-1);x.stroke();
   x.strokeStyle='rgba(190,115,92,.6)';x.lineWidth=3;x.beginPath();x.moveTo(mx-12,my+7);x.quadraticCurveTo(mx,my+10,mx+12,my+7);x.stroke()}
  const t=pxTex(c);t.anisotropy=8;return t}
-G_SHIRT.scale(.7,1,1);G_HIPS.scale(.7,1,1);
+G_SHIRT.scale(.67,1,1);G_HIPS.scale(.64,1,1);
 /* the spine bends: the shirt mesh is curved along its height (rounding forward in tucks, arching back in a layout) */
 const TP0=G_SHIRT.attributes.position.array.slice(),TN0=G_SHIRT.attributes.normal.array.slice(),SPN=64,SPY0=-.06,SPY1=.62,SPC=new Float32Array(SPN*2);let tBendC=0;
 const spS=y=>{const t=clamp((y-.05)/.4,0,1);return t*t*(3-2*t)};
@@ -624,12 +630,13 @@ function bendTorso(c){if(Math.abs(c-tBendC)<.002)return;tBendC=c;spineTab(c);con
  for(let i=0;i<p.length;i+=3){const x=TP0[i],y=TP0[i+1],a=c*spS(y),ca=Math.cos(a),sa=Math.sin(a);spineAt(y,_sp);p[i]=_sp.x+x*ca;p[i+1]=_sp.y-x*sa;p[i+2]=TP0[i+2];
   const nx=TN0[i],ny=TN0[i+1];n[i]=nx*ca+ny*sa;n[i+1]=-nx*sa+ny*ca;n[i+2]=TN0[i+2]}
  P.needsUpdate=N.needsUpdate=true}
-const torso=part(G_SHIRT,'shirt'),hips=part(G_HIPS,'pants'),neck=part(G_NECK,'skin');torso.frustumCulled=false;
+const torso=part(G_SHIRT,'shirt'),hips=part(G_HIPS,'pants'),neck=part(G_NECK,'skin'),collar=part(new THREE.TorusGeometry(.063,.013,6,24).rotateX(PI/2),'shirt',torso);collar.scale.set(1,1,1.1);spineTab(0);torso.frustumCulled=false;
 const head=new THREE.Group();CH.add(head);
 {const p=(g,m,x,y,z,sx,sy,sz)=>{const o=part(g,m,head);o.position.set(x,y,z);o.scale.set(sx,sy,sz);return o};
  part(headGeo(),new THREE.MeshStandardMaterial({map:faceTex(),roughness:.62}),head);
  for(const z of [-1,1]){const e=p(G_SPH,'skin',-.008,-.012,z*.103,.022,.036,.011);e.rotation.z=.18}
- const d=p(G_DOME,'cap',-.006,.026,0,.131,.136,.121);d.rotation.z=.1;const br=p(G_HALFDISC,'cap',-.078,.04,0,.115,.016,.104);br.rotation.z=-.16}
+ const d=p(G_DOME,mats.capT,-.004,.022,0,.125,.122,.114);d.rotation.z=.13;
+ const br=p(G_BRIM,'cap',.1,.05,0,1,1,1);br.rotation.z=-.13;const bt=p(G_SPH,'cap',.012,.143,0,.013,.008,.013);bt.rotation.z=.13;}
 const pair=f=>[f(),f()];
 const uarm=pair(()=>part(G_UARM,'skin')),sleeve=pair(()=>part(G_SLEEVE,'shirt')),farm=pair(()=>part(G_FARM,'skin')),hand=pair(()=>part(G_SPH,'skin')),
  thigh=pair(()=>part(G_THIGH,'pants')),shin=pair(()=>part(G_SHIN,'pants')),
@@ -752,7 +759,7 @@ function drawBody(J0){
  /* leaning past what the ankles allow: up onto the balls of the feet, heels off the ground (drawing only) */
  if(st!=='crash'){_pu.copy(_bu);_pf.copy(_bf);let lift=0,px=0,nx=0;for(let s=0;s<2;s++){const F=J[13+s];shoeFrame(F,J[11+s],_fx3,_fy3);footFit(F,_fx3,_fy3);shoePen(F,_fx3,_fy3,SPP);lift=Math.max(lift,SPP[0]);px=Math.max(px,SPP[2]);nx=Math.max(nx,SPP[1])}
   const sx=px-nx;if(lift>.001||Math.abs(sx)>.001){for(let i=0;i<15;i++){_LJ[i].copy(J0[i]);_LJ[i].y+=Math.max(0,lift);_LJ[i].x+=sx}J=_LJ}}
- bendTorso(bent?aC:0);for(const o of [torso,hips]){o.position.copy(J[2]);basis(o,_bf,_bu)}
+ bendTorso(bent?aC:0);for(const o of [torso,hips]){o.position.copy(J[2]);basis(o,_bf,_bu)}spineAt(.594,_sp);collar.position.set(_sp.x,_sp.y,0);collar.rotation.z=-(bent?aC:0);
  _pu.copy(_bu);_pf.copy(_bf);
  /* arms, hands and the head use the chest's frame, feet the pelvis's */
  if(bent){_bu.subVectors(J[1],J[2]).normalize();_bl.subVectors(J[3],J[4]);_bl.addScaledVector(_bu,-_bl.dot(_bu)).normalize();_bf.crossVectors(_bu,_bl)}
